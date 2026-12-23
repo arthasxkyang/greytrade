@@ -1,0 +1,2543 @@
+{
+  "types": {
+    "pistol": "手枪",
+    "shotgun": "霰弹枪",
+    "smg": "冲锋枪",
+    "sniper": "狙击枪",
+    "rifle": "步枪",
+    "mg": "机枪",
+    "rpg": "重型武器"
+  },
+  "goods": [
+    {
+      "id": "minecraft:iron_ingot",
+      "name": "铁锭",
+      "category": "矿石",
+      "count": 8,
+      "price": 32,
+      "note": "造枪、铁板、会员"
+    },
+    {
+      "id": "minecraft:copper_ingot",
+      "name": "铜锭",
+      "category": "矿石",
+      "count": 12,
+      "price": 48,
+      "note": "弹壳与流体管道"
+    },
+    {
+      "id": "create:zinc_ingot",
+      "name": "锌锭",
+      "category": "矿石",
+      "count": 2,
+      "price": 56,
+      "note": "黄铜与安山合金"
+    },
+    {
+      "id": "minecraft:gold_ingot",
+      "name": "金锭",
+      "category": "矿石",
+      "count": 2,
+      "price": 128,
+      "note": "精密构件与高级枪"
+    },
+    {
+      "id": "minecraft:diamond",
+      "name": "钻石",
+      "category": "矿石",
+      "count": 1,
+      "price": 160,
+      "note": "会员与高阶枪"
+    },
+    {
+      "id": "minecraft:lapis_lazuli",
+      "name": "青金石",
+      "category": "矿石",
+      "count": 12,
+      "price": 36,
+      "note": "步枪与特殊弹"
+    },
+    {
+      "id": "minecraft:redstone",
+      "name": "红石粉",
+      "category": "矿石",
+      "count": 16,
+      "price": 32,
+      "note": "电路与玫瑰石英"
+    },
+    {
+      "id": "minecraft:amethyst_shard",
+      "name": "紫水晶碎片",
+      "category": "矿石",
+      "count": 8,
+      "price": 40,
+      "note": "光学与枪械"
+    },
+    {
+      "id": "minecraft:coal",
+      "name": "煤炭",
+      "category": "矿石",
+      "count": 16,
+      "price": 32,
+      "note": "冶炼与蒸汽动力"
+    },
+    {
+      "id": "minecraft:andesite",
+      "name": "安山岩",
+      "category": "工厂",
+      "count": 32,
+      "price": 24,
+      "note": "安山合金基材"
+    },
+    {
+      "id": "create:andesite_alloy",
+      "name": "安山合金",
+      "category": "工厂",
+      "count": 8,
+      "price": 40,
+      "note": "传动与早期设备"
+    },
+    {
+      "id": "create:brass_ingot",
+      "name": "黄铜锭",
+      "category": "工厂",
+      "count": 4,
+      "price": 64,
+      "note": "精密机械与枪包"
+    },
+    {
+      "id": "create:iron_sheet",
+      "name": "铁板",
+      "category": "工厂",
+      "count": 8,
+      "price": 40,
+      "note": "螺旋桨轴承与电子管"
+    },
+    {
+      "id": "create:copper_sheet",
+      "name": "铜板",
+      "category": "工厂",
+      "count": 8,
+      "price": 40,
+      "note": "流体设备"
+    },
+    {
+      "id": "create:brass_sheet",
+      "name": "黄铜板",
+      "category": "工厂",
+      "count": 4,
+      "price": 72,
+      "note": "物流组件"
+    },
+    {
+      "id": "create:shaft",
+      "name": "传动杆",
+      "category": "工厂",
+      "count": 16,
+      "price": 28,
+      "note": "产线延伸"
+    },
+    {
+      "id": "create:cogwheel",
+      "name": "齿轮",
+      "category": "工厂",
+      "count": 8,
+      "price": 32,
+      "note": "调速与传动"
+    },
+    {
+      "id": "create:polished_rose_quartz",
+      "name": "磨制玫瑰石英",
+      "category": "工厂",
+      "count": 2,
+      "price": 56,
+      "note": "电子管与枪包"
+    },
+    {
+      "id": "create:electron_tube",
+      "name": "电子管",
+      "category": "工厂",
+      "count": 2,
+      "price": 64,
+      "note": "自动化控制"
+    },
+    {
+      "id": "create:precision_mechanism",
+      "name": "精密构件",
+      "category": "工厂",
+      "count": 1,
+      "price": 112,
+      "note": "后期机械与枪包"
+    },
+    {
+      "id": "create:sturdy_sheet",
+      "name": "坚固板",
+      "category": "工厂",
+      "count": 2,
+      "price": 96,
+      "note": "铁路与耐热机械"
+    },
+    {
+      "id": "minecraft:oak_log",
+      "name": "橡木原木",
+      "category": "航运",
+      "count": 16,
+      "price": 32,
+      "note": "船体与枪托"
+    },
+    {
+      "id": "minecraft:white_wool",
+      "name": "白色羊毛",
+      "category": "航运",
+      "count": 16,
+      "price": 40,
+      "note": "风帆与装饰"
+    },
+    {
+      "id": "minecraft:glass",
+      "name": "玻璃",
+      "category": "航运",
+      "count": 16,
+      "price": 20,
+      "note": "舷窗与温室"
+    },
+    {
+      "id": "minecraft:slime_ball",
+      "name": "黏液球",
+      "category": "航运",
+      "count": 8,
+      "price": 48,
+      "note": "黏合与装配"
+    },
+    {
+      "id": "minecraft:leather",
+      "name": "皮革",
+      "category": "航运",
+      "count": 8,
+      "price": 48,
+      "note": "飞行护目镜与装备"
+    },
+    {
+      "id": "minecraft:dried_kelp",
+      "name": "干海带",
+      "category": "航运",
+      "count": 12,
+      "price": 24,
+      "note": "制作两条传送带"
+    },
+    {
+      "id": "create:white_sail",
+      "name": "风帆",
+      "category": "航运",
+      "count": 8,
+      "price": 36,
+      "note": "风车、合成对称风帆"
+    },
+    {
+      "id": "aeronautics:wooden_propeller",
+      "name": "木制螺旋桨",
+      "category": "航运",
+      "count": 4,
+      "price": 56,
+      "note": "推进阵列"
+    },
+    {
+      "id": "aeronautics:propeller_bearing",
+      "name": "螺旋桨轴承",
+      "category": "航运",
+      "count": 1,
+      "price": 48,
+      "note": "飞行器推进"
+    },
+    {
+      "id": "create:track",
+      "name": "列车轨道",
+      "category": "航运",
+      "count": 32,
+      "price": 64,
+      "note": "路网延伸"
+    },
+    {
+      "id": "minecraft:gunpowder",
+      "name": "火药",
+      "category": "军需",
+      "count": 8,
+      "price": 32,
+      "note": "全部 24 种枪包弹药"
+    },
+    {
+      "id": "minecraft:paper",
+      "name": "纸",
+      "category": "军需",
+      "count": 32,
+      "price": 20,
+      "note": "图纸与包装"
+    },
+    {
+      "id": "minecraft:string",
+      "name": "线",
+      "category": "军需",
+      "count": 16,
+      "price": 24,
+      "note": "布料与弓具"
+    },
+    {
+      "id": "createbigcannons:cast_iron_ingot",
+      "name": "铸铁锭",
+      "category": "军需",
+      "count": 4,
+      "price": 40,
+      "note": "火炮铸造"
+    },
+    {
+      "id": "createbigcannons:steel_ingot",
+      "name": "钢锭",
+      "category": "军需",
+      "count": 4,
+      "price": 80,
+      "note": "重型炮件"
+    },
+    {
+      "id": "createbigcannons:guncotton",
+      "name": "火棉",
+      "category": "军需",
+      "count": 4,
+      "price": 64,
+      "note": "火炮发射药"
+    },
+    {
+      "id": "minecraft:quartz",
+      "name": "下界石英",
+      "category": "异界",
+      "count": 8,
+      "price": 48,
+      "note": "电子管与高端枪"
+    },
+    {
+      "id": "minecraft:glowstone_dust",
+      "name": "荧石粉",
+      "category": "异界",
+      "count": 8,
+      "price": 48,
+      "note": "照明与酿造"
+    },
+    {
+      "id": "minecraft:soul_sand",
+      "name": "灵魂沙",
+      "category": "异界",
+      "count": 8,
+      "price": 48,
+      "note": "培育与水电梯"
+    },
+    {
+      "id": "minecraft:nether_wart",
+      "name": "下界疣",
+      "category": "异界",
+      "count": 4,
+      "price": 72,
+      "note": "酿造起步"
+    },
+    {
+      "id": "minecraft:magma_cream",
+      "name": "岩浆膏",
+      "category": "异界",
+      "count": 4,
+      "price": 72,
+      "note": "抗火药水"
+    },
+    {
+      "id": "minecraft:blaze_rod",
+      "name": "烈焰棒",
+      "category": "异界",
+      "count": 1,
+      "price": 120,
+      "note": "酿造、狙击枪与弹药"
+    },
+    {
+      "id": "minecraft:ghast_tear",
+      "name": "恶魂之泪",
+      "category": "异界",
+      "count": 1,
+      "price": 192,
+      "note": "再生药水"
+    },
+    {
+      "id": "minecraft:ender_pearl",
+      "name": "末影珍珠",
+      "category": "异界",
+      "count": 2,
+      "price": 96,
+      "note": "探索与传送"
+    },
+    {
+      "id": "minecraft:crying_obsidian",
+      "name": "哭泣的黑曜石",
+      "category": "异界",
+      "count": 2,
+      "price": 96,
+      "note": "重生锚"
+    },
+    {
+      "id": "minecraft:netherite_scrap",
+      "name": "下界合金碎片",
+      "category": "异界",
+      "count": 1,
+      "price": 720,
+      "note": "高级枪械与合金"
+    },
+    {
+      "id": "greytrade:northern_permit",
+      "name": "北方兵器军火贸易许可",
+      "category": "许可",
+      "count": 1,
+      "price": 300,
+      "note": "每次开通或升档消耗一张"
+    }
+  ],
+  "guns": [
+    {
+      "id": "tacz:taurus943",
+      "name": ".22 943型 左轮手枪",
+      "type": "pistol",
+      "ammo": "tacz:22wmr",
+      "near_damage": 6,
+      "rpm": 180,
+      "capacity": 8,
+      "armor_ignore": 0.25,
+      "pellets": 1,
+      "modes": [
+        "semi"
+      ],
+      "explosion": null,
+      "headshot": 1.5,
+      "bolt": "open_bolt",
+      "tier": 3,
+      "price": 36,
+      "note": "开局箱同款，廉价补枪",
+      "first": 15,
+      "reload": 7.25
+    },
+    {
+      "id": "tacz:glock_17",
+      "name": "格洛克 17 手枪",
+      "type": "pistol",
+      "ammo": "tacz:9mm",
+      "near_damage": 7,
+      "rpm": 400,
+      "capacity": 17,
+      "armor_ignore": 0,
+      "pellets": 1,
+      "modes": [
+        "semi"
+      ],
+      "explosion": null,
+      "headshot": 1.5,
+      "bolt": "closed_bolt",
+      "tier": 3,
+      "price": 60,
+      "note": "17发，基础无穿甲",
+      "first": 18,
+      "reload": 1.88
+    },
+    {
+      "id": "tacz:m9a4",
+      "name": "伯莱塔 M9A4 手枪",
+      "type": "pistol",
+      "ammo": "tacz:9mm",
+      "near_damage": 7,
+      "rpm": 400,
+      "capacity": 17,
+      "armor_ignore": 0,
+      "pellets": 1,
+      "modes": [
+        "semi"
+      ],
+      "explosion": null,
+      "headshot": 1.5,
+      "bolt": "closed_bolt",
+      "tier": 3,
+      "price": 60,
+      "note": "17发，基础无穿甲",
+      "first": 18,
+      "reload": 2
+    },
+    {
+      "id": "1001:m1911",
+      "name": "【机械动力】活塞手枪",
+      "type": "pistol",
+      "ammo": "tacz:45acp",
+      "near_damage": 8.5,
+      "rpm": 510,
+      "capacity": 7,
+      "armor_ignore": 0.23,
+      "pellets": 1,
+      "modes": [
+        "semi"
+      ],
+      "explosion": null,
+      "headshot": 2.5,
+      "bolt": "closed_bolt",
+      "tier": 3,
+      "price": 72,
+      "note": "7发短程活塞，首段仅8格",
+      "first": 8,
+      "reload": 2.48
+    },
+    {
+      "id": "1001:m1911_a",
+      "name": "【安山科技】活塞手枪",
+      "type": "pistol",
+      "ammo": "tacz:45acp",
+      "near_damage": 8.5,
+      "rpm": 510,
+      "capacity": 7,
+      "armor_ignore": 0.23,
+      "pellets": 1,
+      "modes": [
+        "semi"
+      ],
+      "explosion": null,
+      "headshot": 2.5,
+      "bolt": "closed_bolt",
+      "tier": 3,
+      "price": 72,
+      "note": "7发短程活塞，首段仅8格",
+      "first": 8,
+      "reload": 2.48
+    },
+    {
+      "id": "tacz:m1911",
+      "name": "M1911 手枪",
+      "type": "pistol",
+      "ammo": "tacz:45acp",
+      "near_damage": 11,
+      "rpm": 350,
+      "capacity": 7,
+      "armor_ignore": 0.2,
+      "pellets": 1,
+      "modes": [
+        "semi"
+      ],
+      "explosion": null,
+      "headshot": 1.5,
+      "bolt": "closed_bolt",
+      "tier": 3,
+      "price": 84,
+      "note": "近距11点，7发需精打",
+      "first": 19,
+      "reload": 2
+    },
+    {
+      "id": "create_armorer:pistol_revolver_torque",
+      "name": "“扭矩” 转轮手枪",
+      "type": "pistol",
+      "ammo": "create_armorer:rbapb",
+      "near_damage": 18,
+      "rpm": 75,
+      "capacity": 4,
+      "armor_ignore": 0.4,
+      "pellets": 1,
+      "modes": [
+        "semi"
+      ],
+      "explosion": null,
+      "headshot": 2,
+      "bolt": "open_bolt",
+      "tier": 3,
+      "price": 96,
+      "note": "近距18点，4发慢射，任务可领",
+      "first": 25,
+      "reload": 2.58
+    },
+    {
+      "id": "tacz:rhino357",
+      "name": ".357 犀牛 左轮手枪",
+      "type": "pistol",
+      "ammo": "tacz:357mag",
+      "near_damage": 10.5,
+      "rpm": 200,
+      "capacity": 6,
+      "armor_ignore": 0.3,
+      "pellets": 1,
+      "modes": [
+        "semi"
+      ],
+      "explosion": null,
+      "headshot": 1.75,
+      "bolt": "open_bolt",
+      "tier": 2,
+      "price": 128,
+      "note": "25格首段，30%穿甲",
+      "first": 25,
+      "reload": 3.7
+    },
+    {
+      "id": "tacz:p320",
+      "name": "P320 手枪",
+      "type": "pistol",
+      "ammo": "tacz:45acp",
+      "near_damage": 10,
+      "rpm": 450,
+      "capacity": 12,
+      "armor_ignore": 0.2,
+      "pellets": 1,
+      "modes": [
+        "semi"
+      ],
+      "explosion": null,
+      "headshot": 1.75,
+      "bolt": "closed_bolt",
+      "tier": 2,
+      "price": 144,
+      "note": "12发弹匣与高频半自动",
+      "first": 20,
+      "reload": 2.48
+    },
+    {
+      "id": "tacz:hk_mk23",
+      "name": "MK23 进攻手枪",
+      "type": "pistol",
+      "ammo": "tacz:45acp",
+      "near_damage": 12,
+      "rpm": 50,
+      "capacity": 12,
+      "armor_ignore": 0.2,
+      "pellets": 1,
+      "modes": [
+        "semi",
+        "burst"
+      ],
+      "explosion": null,
+      "headshot": 1.75,
+      "bolt": "closed_bolt",
+      "tier": 2,
+      "price": 156,
+      "note": "单发12点，模式脚本另测",
+      "first": 20,
+      "reload": 2.48
+    },
+    {
+      "id": "tacz:cz75",
+      "name": "CZ 75 自动手枪",
+      "type": "pistol",
+      "ammo": "tacz:9mm",
+      "near_damage": 5,
+      "rpm": 900,
+      "capacity": 16,
+      "armor_ignore": 0.2,
+      "pellets": 1,
+      "modes": [
+        "auto"
+      ],
+      "explosion": null,
+      "headshot": 1.3,
+      "bolt": "closed_bolt",
+      "tier": 2,
+      "price": 168,
+      "note": "16发全自动，单发较低",
+      "first": 15,
+      "reload": 2.15
+    },
+    {
+      "id": "tacz:b93r",
+      "name": "B93R 冲锋手枪",
+      "type": "pistol",
+      "ammo": "tacz:9mm",
+      "near_damage": 7.5,
+      "rpm": 900,
+      "capacity": 20,
+      "armor_ignore": 0.2,
+      "pellets": 1,
+      "modes": [
+        "burst",
+        "semi"
+      ],
+      "explosion": null,
+      "headshot": 1.25,
+      "bolt": "closed_bolt",
+      "tier": 2,
+      "price": 180,
+      "note": "三连发，受点射间隔约束",
+      "first": 16,
+      "reload": 2.1
+    },
+    {
+      "id": "tacz:deagle_golden",
+      "name": ".357 黄金沙漠之鹰",
+      "type": "pistol",
+      "ammo": "tacz:357mag",
+      "near_damage": 12,
+      "rpm": 350,
+      "capacity": 9,
+      "armor_ignore": 0.2,
+      "pellets": 1,
+      "modes": [
+        "semi"
+      ],
+      "explosion": null,
+      "headshot": 1.8,
+      "bolt": "closed_bolt",
+      "tier": 2,
+      "price": 204,
+      "note": "9发中口径，兼顾容量",
+      "first": 18,
+      "reload": 2
+    },
+    {
+      "id": "tacz:deagle",
+      "name": ".50 沙漠之鹰",
+      "type": "pistol",
+      "ammo": "tacz:50ae",
+      "near_damage": 16,
+      "rpm": 300,
+      "capacity": 7,
+      "armor_ignore": 0.25,
+      "pellets": 1,
+      "modes": [
+        "semi"
+      ],
+      "explosion": null,
+      "headshot": 1.75,
+      "bolt": "closed_bolt",
+      "tier": 1,
+      "price": 256,
+      "note": "近距16点，重型副武器",
+      "first": 15,
+      "reload": 2
+    },
+    {
+      "id": "tacz:timeless50",
+      "name": "永恒 .50 Z型",
+      "type": "pistol",
+      "ammo": "tacz:50ae",
+      "near_damage": 16,
+      "rpm": 300,
+      "capacity": 8,
+      "armor_ignore": 0.25,
+      "pellets": 1,
+      "modes": [
+        "semi"
+      ],
+      "explosion": null,
+      "headshot": 1.5,
+      "bolt": "closed_bolt",
+      "tier": 1,
+      "price": 284,
+      "note": "同伤害，8发与较长首段",
+      "first": 20,
+      "reload": 2.48
+    },
+    {
+      "id": "tacz:lonetrail",
+      "name": ".30-06 孤星 手炮",
+      "type": "pistol",
+      "ammo": "tacz:30_06",
+      "near_damage": 24,
+      "rpm": 90,
+      "capacity": 1,
+      "armor_ignore": 0.4,
+      "pellets": 1,
+      "modes": [
+        "semi"
+      ],
+      "explosion": null,
+      "headshot": 1.75,
+      "bolt": "open_bolt",
+      "tier": 1,
+      "price": 300,
+      "note": "45格首段，单发后重装",
+      "first": 45,
+      "reload": 1.9
+    },
+    {
+      "id": "create_armorer:pistol_auto_stress",
+      "name": "“应力” 自动手枪",
+      "type": "pistol",
+      "ammo": "create_armorer:gas_pistol_ammo",
+      "near_damage": 7,
+      "rpm": 960,
+      "capacity": 16,
+      "armor_ignore": 0.2,
+      "pellets": 1,
+      "modes": [
+        "semi",
+        "auto"
+      ],
+      "explosion": null,
+      "headshot": 1.3,
+      "bolt": "closed_bolt",
+      "tier": 1,
+      "price": 336,
+      "note": "960转速档，单发7点",
+      "first": 15,
+      "reload": 2.15
+    },
+    {
+      "id": "tacz:taurus500",
+      "name": "金牛座 “狂暴猎手” 手炮",
+      "type": "pistol",
+      "ammo": "tacz:500mag",
+      "near_damage": 40,
+      "rpm": 120,
+      "capacity": 5,
+      "armor_ignore": 0.5,
+      "pellets": 1,
+      "modes": [
+        "semi"
+      ],
+      "explosion": null,
+      "headshot": 2,
+      "bolt": "open_bolt",
+      "tier": 1,
+      "price": 640,
+      "note": "40点与50%穿甲，5发",
+      "first": 40,
+      "reload": 2.72
+    },
+    {
+      "id": "tacz:db_short",
+      "name": "DB-2 杜林人",
+      "type": "shotgun",
+      "ammo": "tacz:12g",
+      "near_damage": 24,
+      "rpm": 150,
+      "capacity": 2,
+      "armor_ignore": 0.33,
+      "pellets": 16,
+      "modes": [
+        "burst",
+        "semi"
+      ],
+      "explosion": null,
+      "headshot": 1.25,
+      "bolt": "open_bolt",
+      "tier": 3,
+      "price": 96,
+      "note": "双发贴身自卫",
+      "first": 5,
+      "reload": 2.3
+    },
+    {
+      "id": "tacz:db_long",
+      "name": "DB-4 乌萨斯",
+      "type": "shotgun",
+      "ammo": "tacz:12g",
+      "near_damage": 30,
+      "rpm": 100,
+      "capacity": 2,
+      "armor_ignore": 0.33,
+      "pellets": 10,
+      "modes": [
+        "semi"
+      ],
+      "explosion": null,
+      "headshot": 1.2,
+      "bolt": "open_bolt",
+      "tier": 3,
+      "price": 116,
+      "note": "双发，首段延长至16格",
+      "first": 16,
+      "reload": 2.3
+    },
+    {
+      "id": "create_armorer:shotgun_db_stone",
+      "name": "“磐石” 双管霰弹枪",
+      "type": "shotgun",
+      "ammo": "tacz:12g",
+      "near_damage": 36,
+      "rpm": 300,
+      "capacity": 2,
+      "armor_ignore": 0.3,
+      "pellets": 12,
+      "modes": [
+        "semi"
+      ],
+      "explosion": null,
+      "headshot": 1.5,
+      "bolt": "open_bolt",
+      "tier": 3,
+      "price": 128,
+      "note": "双发36点，续战受限",
+      "first": 7,
+      "reload": 2.3
+    },
+    {
+      "id": "create_armorer:shotgun_pump_bearing",
+      "name": "“轴承” 泵动式霰弹枪",
+      "type": "shotgun",
+      "ammo": "tacz:12g",
+      "near_damage": 32,
+      "rpm": 300,
+      "capacity": 4,
+      "armor_ignore": 0.2,
+      "pellets": 8,
+      "modes": [
+        "semi"
+      ],
+      "explosion": null,
+      "headshot": 1.5,
+      "bolt": "manual_action",
+      "tier": 2,
+      "price": 176,
+      "note": "4发，首段10格",
+      "first": 10,
+      "reload": 1.92
+    },
+    {
+      "id": "tacz:m870",
+      "name": "M870 霰弹枪",
+      "type": "shotgun",
+      "ammo": "tacz:12g",
+      "near_damage": 36,
+      "rpm": 180,
+      "capacity": 5,
+      "armor_ignore": 0.25,
+      "pellets": 9,
+      "modes": [
+        "semi"
+      ],
+      "explosion": null,
+      "headshot": 1.33,
+      "bolt": "manual_action",
+      "tier": 2,
+      "price": 200,
+      "note": "5发，首段18格",
+      "first": 18,
+      "reload": 0.67
+    },
+    {
+      "id": "tacz:m1014",
+      "name": "M1014 战斗霰弹枪",
+      "type": "shotgun",
+      "ammo": "tacz:12g",
+      "near_damage": 40,
+      "rpm": 200,
+      "capacity": 6,
+      "armor_ignore": 0.25,
+      "pellets": 8,
+      "modes": [
+        "semi"
+      ],
+      "explosion": null,
+      "headshot": 1.33,
+      "bolt": "closed_bolt",
+      "tier": 2,
+      "price": 252,
+      "note": "6发半自动，单发40点",
+      "first": 14,
+      "reload": 0.67
+    },
+    {
+      "id": "1001:m870",
+      "name": "【机械动力】石磨霰弹枪",
+      "type": "shotgun",
+      "ammo": "tacz:12g",
+      "near_damage": 48,
+      "rpm": 180,
+      "capacity": 5,
+      "armor_ignore": 0.75,
+      "pellets": 12,
+      "modes": [
+        "semi"
+      ],
+      "explosion": null,
+      "headshot": 1.7,
+      "bolt": "manual_action",
+      "tier": 1,
+      "price": 368,
+      "note": "贴脸48点与75%穿甲，5格即衰减",
+      "first": 5,
+      "reload": 0.67
+    },
+    {
+      "id": "1001:m870_a",
+      "name": "【安山科技】石磨霰弹枪",
+      "type": "shotgun",
+      "ammo": "tacz:12g",
+      "near_damage": 48,
+      "rpm": 180,
+      "capacity": 5,
+      "armor_ignore": 0.75,
+      "pellets": 12,
+      "modes": [
+        "semi"
+      ],
+      "explosion": null,
+      "headshot": 1.7,
+      "bolt": "manual_action",
+      "tier": 1,
+      "price": 368,
+      "note": "贴脸48点与75%穿甲，5格即衰减",
+      "first": 5,
+      "reload": 0.67
+    },
+    {
+      "id": "tacz:aa12",
+      "name": "AA12 霰弹枪",
+      "type": "shotgun",
+      "ammo": "tacz:12g",
+      "near_damage": 30,
+      "rpm": 350,
+      "capacity": 8,
+      "armor_ignore": 0.0,
+      "pellets": 10,
+      "modes": [
+        "semi",
+        "auto"
+      ],
+      "explosion": null,
+      "headshot": 1.33,
+      "bolt": "open_bolt",
+      "tier": 1,
+      "price": 400,
+      "note": "8发全自动，基础无穿甲",
+      "first": 15,
+      "reload": 3.65
+    },
+    {
+      "id": "tacz:spas_12",
+      "name": "SPAS-12 多功能霰弹枪",
+      "type": "shotgun",
+      "ammo": "tacz:12g",
+      "near_damage": 64,
+      "rpm": 200,
+      "capacity": 5,
+      "armor_ignore": 0.25,
+      "pellets": 8,
+      "modes": [
+        "semi",
+        "burst"
+      ],
+      "explosion": null,
+      "headshot": 1.33,
+      "bolt": "manual_action",
+      "tier": 1,
+      "price": 448,
+      "note": "首段64点，另有低伤模式",
+      "first": 15,
+      "reload": 0.67
+    },
+    {
+      "id": "tacz:uzi",
+      "name": "乌兹冲锋枪",
+      "type": "smg",
+      "ammo": "tacz:9mm",
+      "near_damage": 6.5,
+      "rpm": 600,
+      "capacity": 20,
+      "armor_ignore": 0.15,
+      "pellets": 1,
+      "modes": [
+        "auto"
+      ],
+      "explosion": null,
+      "headshot": 1.25,
+      "bolt": "open_bolt",
+      "tier": 3,
+      "price": 152,
+      "note": "20发，低成本全自动",
+      "first": 24,
+      "reload": 2.83
+    },
+    {
+      "id": "tacz:hk_mp5a5",
+      "name": "MP5A5 冲锋枪",
+      "type": "smg",
+      "ammo": "tacz:9mm",
+      "near_damage": 6,
+      "rpm": 820,
+      "capacity": 30,
+      "armor_ignore": 0.15,
+      "pellets": 1,
+      "modes": [
+        "auto",
+        "burst",
+        "semi"
+      ],
+      "explosion": null,
+      "headshot": 1.25,
+      "bolt": "closed_bolt",
+      "tier": 3,
+      "price": 184,
+      "note": "30发，易补给",
+      "first": 18,
+      "reload": 3.03
+    },
+    {
+      "id": "tacz:ump45",
+      "name": "UMP45 冲锋枪",
+      "type": "smg",
+      "ammo": "tacz:45acp",
+      "near_damage": 9,
+      "rpm": 660,
+      "capacity": 25,
+      "armor_ignore": 0.2,
+      "pellets": 1,
+      "modes": [
+        "auto",
+        "burst"
+      ],
+      "explosion": null,
+      "headshot": 1.5,
+      "bolt": "closed_bolt",
+      "tier": 2,
+      "price": 256,
+      "note": "9点，首段30格",
+      "first": 30,
+      "reload": 2.87
+    },
+    {
+      "id": "create_armorer:smg_auto_crank",
+      "name": "“曲柄” 冲锋枪",
+      "type": "smg",
+      "ammo": "create_armorer:gas_pistol_ammo",
+      "near_damage": 9.5,
+      "rpm": 720,
+      "capacity": 30,
+      "armor_ignore": 0.2,
+      "pellets": 1,
+      "modes": [
+        "auto",
+        "semi"
+      ],
+      "explosion": null,
+      "headshot": 1.5,
+      "bolt": "closed_bolt",
+      "tier": 2,
+      "price": 320,
+      "note": "30发，首段30格，使用气动弹",
+      "first": 30,
+      "reload": 2.38
+    },
+    {
+      "id": "tacz:vector45",
+      "name": "维克托 冲锋枪",
+      "type": "smg",
+      "ammo": "tacz:45acp",
+      "near_damage": 7,
+      "rpm": 1200,
+      "capacity": 20,
+      "armor_ignore": 0.2,
+      "pellets": 1,
+      "modes": [
+        "auto",
+        "burst",
+        "semi"
+      ],
+      "explosion": null,
+      "headshot": 1.25,
+      "bolt": "closed_bolt",
+      "tier": 1,
+      "price": 456,
+      "note": "1200转速档，弹匣仅20发",
+      "first": 15,
+      "reload": 2.47
+    },
+    {
+      "id": "tacz:p90",
+      "name": "P90 冲锋枪",
+      "type": "smg",
+      "ammo": "tacz:57x28",
+      "near_damage": 5.5,
+      "rpm": 810,
+      "capacity": 50,
+      "armor_ignore": 0.7,
+      "pellets": 1,
+      "modes": [
+        "auto",
+        "burst"
+      ],
+      "explosion": null,
+      "headshot": 1.25,
+      "bolt": "closed_bolt",
+      "tier": 1,
+      "price": 504,
+      "note": "50发与70%穿甲",
+      "first": 14,
+      "reload": 3.04
+    },
+    {
+      "id": "tacz:springfield1873",
+      "name": "春田 1873 活门步枪",
+      "type": "sniper",
+      "ammo": "tacz:45_70",
+      "near_damage": 35,
+      "rpm": 90,
+      "capacity": 1,
+      "armor_ignore": 0.25,
+      "pellets": 1,
+      "modes": [
+        "semi"
+      ],
+      "explosion": null,
+      "headshot": 1.5,
+      "bolt": "open_bolt",
+      "tier": 3,
+      "price": 80,
+      "note": "近距35点，单装填且原配方仅3铁加原木",
+      "first": 40,
+      "reload": 2.5
+    },
+    {
+      "id": "create_armorer:sniper_semi_clockwork",
+      "name": "“发条” 转轮狙击步枪",
+      "type": "sniper",
+      "ammo": "create_armorer:rbapb",
+      "near_damage": 18,
+      "rpm": 120,
+      "capacity": 8,
+      "armor_ignore": 0.4,
+      "pellets": 1,
+      "modes": [
+        "semi"
+      ],
+      "explosion": null,
+      "headshot": 2,
+      "bolt": "open_bolt",
+      "tier": 3,
+      "price": 180,
+      "note": "8发中速，首段60格",
+      "first": 60,
+      "reload": 3.21
+    },
+    {
+      "id": "create_armorer:sniper_semi_m1",
+      "name": "“经典 M1” 半自动步枪",
+      "type": "sniper",
+      "ammo": "create_armorer:rbapb",
+      "near_damage": 14,
+      "rpm": 300,
+      "capacity": 8,
+      "armor_ignore": 0.35,
+      "pellets": 1,
+      "modes": [
+        "semi"
+      ],
+      "explosion": null,
+      "headshot": 2.25,
+      "bolt": "open_bolt",
+      "tier": 3,
+      "price": 216,
+      "note": "8发半自动，首段伤害14点",
+      "first": 60,
+      "reload": 2.25
+    },
+    {
+      "id": "tacz:kar98",
+      "name": "毛瑟 KAR98K 制式步枪",
+      "type": "sniper",
+      "ammo": "tacz:792x57",
+      "near_damage": 26,
+      "rpm": 250,
+      "capacity": 4,
+      "armor_ignore": 0.4,
+      "pellets": 1,
+      "modes": [
+        "semi"
+      ],
+      "explosion": null,
+      "headshot": 1.85,
+      "bolt": "manual_action",
+      "tier": 2,
+      "price": 300,
+      "note": "26点与40%穿甲，需拉栓",
+      "first": 40,
+      "reload": 3.05
+    },
+    {
+      "id": "tacz:m700",
+      "name": "M700 狙击步枪",
+      "type": "sniper",
+      "ammo": "tacz:30_06",
+      "near_damage": 24,
+      "rpm": 180,
+      "capacity": 5,
+      "armor_ignore": 0.5,
+      "pellets": 1,
+      "modes": [
+        "semi"
+      ],
+      "explosion": null,
+      "headshot": 2,
+      "bolt": "manual_action",
+      "tier": 2,
+      "price": 336,
+      "note": "24点与50%穿甲，首段48格",
+      "first": 48,
+      "reload": 3.45
+    },
+    {
+      "id": "1001:ai_awp",
+      "name": "【机械动力】锻锤狙击步枪",
+      "type": "sniper",
+      "ammo": "tacz:338",
+      "near_damage": 42,
+      "rpm": 171,
+      "capacity": 5,
+      "armor_ignore": 0.6,
+      "pellets": 1,
+      "modes": [
+        "semi"
+      ],
+      "explosion": null,
+      "headshot": 2,
+      "bolt": "manual_action",
+      "tier": 2,
+      "price": 600,
+      "note": "42点与60%穿甲，80格首段，需拉栓",
+      "first": 80,
+      "reload": 3.25
+    },
+    {
+      "id": "1001:ai_awp_a",
+      "name": "【安山科技】锻锤狙击步枪",
+      "type": "sniper",
+      "ammo": "tacz:338",
+      "near_damage": 42,
+      "rpm": 171,
+      "capacity": 5,
+      "armor_ignore": 0.6,
+      "pellets": 1,
+      "modes": [
+        "semi"
+      ],
+      "explosion": null,
+      "headshot": 2,
+      "bolt": "manual_action",
+      "tier": 2,
+      "price": 600,
+      "note": "42点与60%穿甲，80格首段，需拉栓",
+      "first": 80,
+      "reload": 3.25
+    },
+    {
+      "id": "tacz:ai_awp",
+      "name": "精密国际 AWM 狙击步枪",
+      "type": "sniper",
+      "ammo": "tacz:338",
+      "near_damage": 42,
+      "rpm": 171,
+      "capacity": 5,
+      "armor_ignore": 0.6,
+      "pellets": 1,
+      "modes": [
+        "semi"
+      ],
+      "explosion": null,
+      "headshot": 2,
+      "bolt": "manual_action",
+      "tier": 2,
+      "price": 600,
+      "note": "42点与60%穿甲，80格首段，需拉栓",
+      "first": 80,
+      "reload": 3.25
+    },
+    {
+      "id": "tacz:m95",
+      "name": "M95 .50口径反器材步枪",
+      "type": "sniper",
+      "ammo": "tacz:50bmg",
+      "near_damage": 75,
+      "rpm": 151,
+      "capacity": 5,
+      "armor_ignore": 0.75,
+      "pellets": 1,
+      "modes": [
+        "semi"
+      ],
+      "explosion": null,
+      "headshot": 2.5,
+      "bolt": "manual_action",
+      "tier": 1,
+      "price": 1200,
+      "note": "75点与75%穿甲，5发慢速拉栓",
+      "first": 75,
+      "reload": 5.23
+    },
+    {
+      "id": "tacz:m107",
+      "name": "M107 .50口径反器材步枪",
+      "type": "sniper",
+      "ammo": "tacz:50bmg",
+      "near_damage": 50,
+      "rpm": 400,
+      "capacity": 10,
+      "armor_ignore": 0.5,
+      "pellets": 1,
+      "modes": [
+        "semi"
+      ],
+      "explosion": null,
+      "headshot": 1.5,
+      "bolt": "manual_action",
+      "tier": 1,
+      "price": 1320,
+      "note": "首段50点，10发，空仓换弹5.25秒",
+      "first": 65,
+      "reload": 5.25
+    },
+    {
+      "id": "tacz:sks_tactical",
+      "name": "SKS 战术步枪",
+      "type": "rifle",
+      "ammo": "tacz:762x39",
+      "near_damage": 11,
+      "rpm": 510,
+      "capacity": 10,
+      "armor_ignore": 0.25,
+      "pellets": 1,
+      "modes": [
+        "semi"
+      ],
+      "explosion": null,
+      "headshot": 2,
+      "bolt": "closed_bolt",
+      "tier": 3,
+      "price": 168,
+      "note": "10发半自动，首段55格",
+      "first": 55,
+      "reload": 2.84
+    },
+    {
+      "id": "tacz:m16a4",
+      "name": "M16A4 制式步枪",
+      "type": "rifle",
+      "ammo": "tacz:556x45",
+      "near_damage": 8,
+      "rpm": 400,
+      "capacity": 30,
+      "armor_ignore": 0.25,
+      "pellets": 1,
+      "modes": [
+        "burst",
+        "semi"
+      ],
+      "explosion": null,
+      "headshot": 1.35,
+      "bolt": "closed_bolt",
+      "tier": 3,
+      "price": 208,
+      "note": "远程点射，非全自动",
+      "first": 45,
+      "reload": 2.65
+    },
+    {
+      "id": "tacz:m4a1",
+      "name": "M4A1 卡宾枪",
+      "type": "rifle",
+      "ammo": "tacz:556x45",
+      "near_damage": 6.5,
+      "rpm": 810,
+      "capacity": 30,
+      "armor_ignore": 0.2,
+      "pellets": 1,
+      "modes": [
+        "auto",
+        "semi"
+      ],
+      "explosion": null,
+      "headshot": 1.5,
+      "bolt": "closed_bolt",
+      "tier": 3,
+      "price": 224,
+      "note": "30发，25格首段",
+      "first": 25,
+      "reload": 2.2
+    },
+    {
+      "id": "1001:scar_l",
+      "name": "【机械动力】铁路轻型突击步枪",
+      "type": "rifle",
+      "ammo": "tacz:556x45",
+      "near_damage": 7.5,
+      "rpm": 650,
+      "capacity": 30,
+      "armor_ignore": 0.25,
+      "pellets": 1,
+      "modes": [
+        "auto",
+        "burst",
+        "semi"
+      ],
+      "explosion": null,
+      "headshot": 1.75,
+      "bolt": "closed_bolt",
+      "tier": 3,
+      "price": 240,
+      "note": "轻型全自动，常规穿甲",
+      "first": 30,
+      "reload": 2.3
+    },
+    {
+      "id": "1001:scar_l_a",
+      "name": "【安山科技】铁路轻型突击步枪",
+      "type": "rifle",
+      "ammo": "tacz:556x45",
+      "near_damage": 7.5,
+      "rpm": 650,
+      "capacity": 30,
+      "armor_ignore": 0.25,
+      "pellets": 1,
+      "modes": [
+        "auto",
+        "burst",
+        "semi"
+      ],
+      "explosion": null,
+      "headshot": 1.75,
+      "bolt": "closed_bolt",
+      "tier": 3,
+      "price": 240,
+      "note": "轻型全自动，常规穿甲",
+      "first": 30,
+      "reload": 2.3
+    },
+    {
+      "id": "tacz:scar_l",
+      "name": "SCAR-L 突击步枪",
+      "type": "rifle",
+      "ammo": "tacz:556x45",
+      "near_damage": 7.5,
+      "rpm": 650,
+      "capacity": 30,
+      "armor_ignore": 0.25,
+      "pellets": 1,
+      "modes": [
+        "auto",
+        "burst",
+        "semi"
+      ],
+      "explosion": null,
+      "headshot": 1.75,
+      "bolt": "closed_bolt",
+      "tier": 3,
+      "price": 240,
+      "note": "轻型全自动，常规穿甲",
+      "first": 30,
+      "reload": 2.3
+    },
+    {
+      "id": "tacz:type_81",
+      "name": "81-1式 制式步枪",
+      "type": "rifle",
+      "ammo": "tacz:762x39",
+      "near_damage": 9,
+      "rpm": 630,
+      "capacity": 30,
+      "armor_ignore": 0.2,
+      "pellets": 1,
+      "modes": [
+        "auto",
+        "semi"
+      ],
+      "explosion": null,
+      "headshot": 1.5,
+      "bolt": "closed_bolt",
+      "tier": 3,
+      "price": 248,
+      "note": "自动穿甲20%，半自动另有加成",
+      "first": 25,
+      "reload": 2.6
+    },
+    {
+      "id": "tacz:aug",
+      "name": "AUG 突击步枪",
+      "type": "rifle",
+      "ammo": "tacz:556x45",
+      "near_damage": 7,
+      "rpm": 710,
+      "capacity": 30,
+      "armor_ignore": 0.25,
+      "pellets": 1,
+      "modes": [
+        "auto",
+        "semi"
+      ],
+      "explosion": null,
+      "headshot": 1.5,
+      "bolt": "closed_bolt",
+      "tier": 3,
+      "price": 260,
+      "note": "30发与25%穿甲",
+      "first": 28,
+      "reload": 3
+    },
+    {
+      "id": "1001:mk18",
+      "name": "【机械动力】游骑兵-18突击步枪",
+      "type": "rifle",
+      "ammo": "tacz:762x39",
+      "near_damage": 9,
+      "rpm": 600,
+      "capacity": 30,
+      "armor_ignore": 0.25,
+      "pellets": 1,
+      "modes": [
+        "auto",
+        "semi"
+      ],
+      "explosion": null,
+      "headshot": 1.5,
+      "bolt": "closed_bolt",
+      "tier": 2,
+      "price": 296,
+      "note": "近距9点，25%穿甲",
+      "first": 30,
+      "reload": 2.6
+    },
+    {
+      "id": "1001:mk18_a",
+      "name": "【安山科技】游骑兵-18突击步枪",
+      "type": "rifle",
+      "ammo": "tacz:762x39",
+      "near_damage": 9,
+      "rpm": 600,
+      "capacity": 30,
+      "armor_ignore": 0.25,
+      "pellets": 1,
+      "modes": [
+        "auto",
+        "semi"
+      ],
+      "explosion": null,
+      "headshot": 1.5,
+      "bolt": "closed_bolt",
+      "tier": 2,
+      "price": 296,
+      "note": "近距9点，25%穿甲",
+      "first": 30,
+      "reload": 2.6
+    },
+    {
+      "id": "tacz:ak47",
+      "name": "AKM 突击步枪",
+      "type": "rifle",
+      "ammo": "tacz:762x39",
+      "near_damage": 9,
+      "rpm": 600,
+      "capacity": 30,
+      "armor_ignore": 0.25,
+      "pellets": 1,
+      "modes": [
+        "auto",
+        "semi"
+      ],
+      "explosion": null,
+      "headshot": 1.5,
+      "bolt": "closed_bolt",
+      "tier": 2,
+      "price": 296,
+      "note": "近距9点，25%穿甲",
+      "first": 30,
+      "reload": 2.6
+    },
+    {
+      "id": "tacz:g36k",
+      "name": "G36K 突击步枪",
+      "type": "rifle",
+      "ammo": "tacz:556x45",
+      "near_damage": 7,
+      "rpm": 780,
+      "capacity": 30,
+      "armor_ignore": 0.2,
+      "pellets": 1,
+      "modes": [
+        "auto",
+        "semi"
+      ],
+      "explosion": null,
+      "headshot": 1.5,
+      "bolt": "closed_bolt",
+      "tier": 2,
+      "price": 308,
+      "note": "45格衰减阈值，穿甲20%",
+      "first": 45,
+      "reload": 2.97
+    },
+    {
+      "id": "tacz:m16a1",
+      "name": "M16A1 制式步枪",
+      "type": "rifle",
+      "ammo": "tacz:556x45",
+      "near_damage": 8.5,
+      "rpm": 750,
+      "capacity": 20,
+      "armor_ignore": 0.25,
+      "pellets": 1,
+      "modes": [
+        "auto",
+        "semi"
+      ],
+      "explosion": null,
+      "headshot": 1.5,
+      "bolt": "closed_bolt",
+      "tier": 2,
+      "price": 324,
+      "note": "首段8.5点，20发",
+      "first": 45,
+      "reload": 2.65
+    },
+    {
+      "id": "create_armorer:rifle_assult_crane",
+      "name": "“起重机” 突击步枪",
+      "type": "rifle",
+      "ammo": "create_armorer:slap",
+      "near_damage": 10,
+      "rpm": 600,
+      "capacity": 10,
+      "armor_ignore": 0.3,
+      "pellets": 1,
+      "modes": [
+        "auto",
+        "semi"
+      ],
+      "explosion": null,
+      "headshot": 1.5,
+      "bolt": "open_bolt",
+      "tier": 2,
+      "price": 336,
+      "note": "脱壳弹，10发与30%穿甲",
+      "first": 35,
+      "reload": 2.63
+    },
+    {
+      "id": "create_armorer:rifle_assult_roller",
+      "name": "“辊压机” 突击步枪",
+      "type": "rifle",
+      "ammo": "create_armorer:slap",
+      "near_damage": 7.5,
+      "rpm": 600,
+      "capacity": 10,
+      "armor_ignore": 0.2,
+      "pellets": 1,
+      "modes": [
+        "auto"
+      ],
+      "explosion": null,
+      "headshot": 1.5,
+      "bolt": "closed_bolt",
+      "tier": 2,
+      "price": 352,
+      "note": "小弹匣，连射加速脚本",
+      "first": 35,
+      "reload": 2.6
+    },
+    {
+      "id": "tacz:qbz_95",
+      "name": "95式 “长弓” 突击步枪",
+      "type": "rifle",
+      "ammo": "tacz:58x42",
+      "near_damage": 7.5,
+      "rpm": 660,
+      "capacity": 30,
+      "armor_ignore": 0.4,
+      "pellets": 1,
+      "modes": [
+        "auto",
+        "semi",
+        "burst"
+      ],
+      "explosion": null,
+      "headshot": 1.5,
+      "bolt": "closed_bolt",
+      "tier": 2,
+      "price": 376,
+      "note": "25格与40%穿甲",
+      "first": 25,
+      "reload": 2.63
+    },
+    {
+      "id": "tacz:hk416d",
+      "name": "HK-416A5 突击步枪",
+      "type": "rifle",
+      "ammo": "tacz:556x45",
+      "near_damage": 6.5,
+      "rpm": 943,
+      "capacity": 30,
+      "armor_ignore": 0.2,
+      "pellets": 1,
+      "modes": [
+        "auto",
+        "semi"
+      ],
+      "explosion": null,
+      "headshot": 1.5,
+      "bolt": "closed_bolt",
+      "tier": 2,
+      "price": 400,
+      "note": "高频射击，基础穿甲20%",
+      "first": 30,
+      "reload": 2.3
+    },
+    {
+      "id": "tacz:qbz_191",
+      "name": "191式 突击步枪",
+      "type": "rifle",
+      "ammo": "tacz:58x42",
+      "near_damage": 7.5,
+      "rpm": 750,
+      "capacity": 30,
+      "armor_ignore": 0.4,
+      "pellets": 1,
+      "modes": [
+        "auto",
+        "semi"
+      ],
+      "explosion": null,
+      "headshot": 1.5,
+      "bolt": "closed_bolt",
+      "tier": 1,
+      "price": 476,
+      "note": "40格与40%穿甲",
+      "first": 40,
+      "reload": 2.23
+    },
+    {
+      "id": "tacz:spr15hb",
+      "name": "SPR-15 HB “射手座” 反狙击步枪",
+      "type": "rifle",
+      "ammo": "tacz:556x45",
+      "near_damage": 10,
+      "rpm": 700,
+      "capacity": 15,
+      "armor_ignore": 0.3,
+      "pellets": 1,
+      "modes": [
+        "semi",
+        "burst"
+      ],
+      "explosion": null,
+      "headshot": 1.75,
+      "bolt": "closed_bolt",
+      "tier": 1,
+      "price": 504,
+      "note": "15发，二连发或半自动11点",
+      "first": 40,
+      "reload": 2.46
+    },
+    {
+      "id": "tacz:fn_fal",
+      "name": "FN FAL 战斗步枪",
+      "type": "rifle",
+      "ammo": "tacz:308",
+      "near_damage": 13,
+      "rpm": 350,
+      "capacity": 20,
+      "armor_ignore": 0.4,
+      "pellets": 1,
+      "modes": [
+        "semi",
+        "auto"
+      ],
+      "explosion": null,
+      "headshot": 1.8,
+      "bolt": "closed_bolt",
+      "tier": 1,
+      "price": 536,
+      "note": "半自动13点，自动11点",
+      "first": 45,
+      "reload": 2.8
+    },
+    {
+      "id": "tacz:hk_g3",
+      "name": "G3 战斗步枪",
+      "type": "rifle",
+      "ammo": "tacz:308",
+      "near_damage": 12,
+      "rpm": 350,
+      "capacity": 20,
+      "armor_ignore": 0.5,
+      "pellets": 1,
+      "modes": [
+        "semi",
+        "auto"
+      ],
+      "explosion": null,
+      "headshot": 1.5,
+      "bolt": "closed_bolt",
+      "tier": 1,
+      "price": 560,
+      "note": "半自动12点，自动10点",
+      "first": 35,
+      "reload": 3.15
+    },
+    {
+      "id": "1001:scar_h",
+      "name": "【机械动力】列车头战斗步枪",
+      "type": "rifle",
+      "ammo": "tacz:308",
+      "near_damage": 14,
+      "rpm": 570,
+      "capacity": 20,
+      "armor_ignore": 0.5,
+      "pellets": 1,
+      "modes": [
+        "semi",
+        "auto"
+      ],
+      "explosion": null,
+      "headshot": 1.5,
+      "bolt": "closed_bolt",
+      "tier": 1,
+      "price": 600,
+      "note": "14点与50%穿甲，20发",
+      "first": 35,
+      "reload": 2.53
+    },
+    {
+      "id": "1001:scar_h_a",
+      "name": "【安山科技】列车头战斗步枪",
+      "type": "rifle",
+      "ammo": "tacz:308",
+      "near_damage": 14,
+      "rpm": 570,
+      "capacity": 20,
+      "armor_ignore": 0.5,
+      "pellets": 1,
+      "modes": [
+        "semi",
+        "auto"
+      ],
+      "explosion": null,
+      "headshot": 1.5,
+      "bolt": "closed_bolt",
+      "tier": 1,
+      "price": 600,
+      "note": "14点与50%穿甲，20发",
+      "first": 35,
+      "reload": 2.53
+    },
+    {
+      "id": "tacz:scar_h",
+      "name": "SCAR-H 战斗步枪",
+      "type": "rifle",
+      "ammo": "tacz:308",
+      "near_damage": 14,
+      "rpm": 570,
+      "capacity": 20,
+      "armor_ignore": 0.5,
+      "pellets": 1,
+      "modes": [
+        "semi",
+        "auto"
+      ],
+      "explosion": null,
+      "headshot": 1.5,
+      "bolt": "closed_bolt",
+      "tier": 1,
+      "price": 600,
+      "note": "14点与50%穿甲，20发",
+      "first": 35,
+      "reload": 2.53
+    },
+    {
+      "id": "tacz:mk14",
+      "name": "MK14 EBR 精确射手步枪",
+      "type": "rifle",
+      "ammo": "tacz:308",
+      "near_damage": 16,
+      "rpm": 300,
+      "capacity": 10,
+      "armor_ignore": 0.5,
+      "pellets": 1,
+      "modes": [
+        "semi",
+        "auto"
+      ],
+      "explosion": null,
+      "headshot": 1.75,
+      "bolt": "closed_bolt",
+      "tier": 1,
+      "price": 636,
+      "note": "首段60格，半自动16点，自动11点",
+      "first": 60,
+      "reload": 2.4
+    },
+    {
+      "id": "tacz:rpk",
+      "name": "RPK 轻机枪",
+      "type": "mg",
+      "ammo": "tacz:762x39",
+      "near_damage": 10,
+      "rpm": 630,
+      "capacity": 40,
+      "armor_ignore": 0.3,
+      "pellets": 1,
+      "modes": [
+        "auto",
+        "semi"
+      ],
+      "explosion": null,
+      "headshot": 1.5,
+      "bolt": "closed_bolt",
+      "tier": 3,
+      "price": 352,
+      "note": "40发，单发10点",
+      "first": 36,
+      "reload": 3.69
+    },
+    {
+      "id": "tacz:m249",
+      "name": "M249 机枪",
+      "type": "mg",
+      "ammo": "tacz:556x45",
+      "near_damage": 7,
+      "rpm": 750,
+      "capacity": 75,
+      "armor_ignore": 0.3,
+      "pellets": 1,
+      "modes": [
+        "auto"
+      ],
+      "explosion": null,
+      "headshot": 1.5,
+      "bolt": "open_bolt",
+      "tier": 3,
+      "price": 408,
+      "note": "75发，单发7点",
+      "first": 35,
+      "reload": 7.57
+    },
+    {
+      "id": "create_armorer:mg_platemag_flywheel",
+      "name": "“飞轮” 通用机枪",
+      "type": "mg",
+      "ammo": "create_armorer:slap",
+      "near_damage": 13,
+      "rpm": 600,
+      "capacity": 50,
+      "armor_ignore": 0.3,
+      "pellets": 1,
+      "modes": [
+        "auto",
+        "semi"
+      ],
+      "explosion": null,
+      "headshot": 1.5,
+      "bolt": "open_bolt",
+      "tier": 2,
+      "price": 624,
+      "note": "50发与13点单发",
+      "first": 35,
+      "reload": 3.25
+    },
+    {
+      "id": "tacz:fn_evolys",
+      "name": "FN EVOLYS 机枪",
+      "type": "mg",
+      "ammo": "tacz:308",
+      "near_damage": 12,
+      "rpm": 750,
+      "capacity": 75,
+      "armor_ignore": 0.4,
+      "pellets": 1,
+      "modes": [
+        "auto"
+      ],
+      "explosion": null,
+      "headshot": 1.6,
+      "bolt": "open_bolt",
+      "tier": 2,
+      "price": 756,
+      "note": "75发与40%穿甲",
+      "first": 40,
+      "reload": 6.69
+    },
+    {
+      "id": "tacz:minigun",
+      "name": "M134 转管机枪",
+      "type": "mg",
+      "ammo": "tacz:308",
+      "near_damage": 8,
+      "rpm": 1200,
+      "capacity": null,
+      "armor_ignore": 0.5,
+      "pellets": 1,
+      "modes": [
+        "auto",
+        "burst"
+      ],
+      "explosion": null,
+      "headshot": 1.5,
+      "bolt": "open_bolt",
+      "tier": 1,
+      "price": 1920,
+      "note": "背包供弹，高射速和热量约束",
+      "first": 50,
+      "reload": 2.6
+    },
+    {
+      "id": "tacz:m320",
+      "name": "M320 榴弹发射器",
+      "type": "rpg",
+      "ammo": "tacz:40mm",
+      "near_damage": 10,
+      "rpm": 150,
+      "capacity": 1,
+      "armor_ignore": 0.0,
+      "pellets": 1,
+      "modes": [
+        "semi"
+      ],
+      "explosion": {
+        "explode": true,
+        "damage": 50,
+        "radius": 6,
+        "knockback": true,
+        "delay": 30
+      },
+      "headshot": 1.0,
+      "bolt": "open_bolt",
+      "tier": 3,
+      "price": 448,
+      "note": "单发榴弹，爆炸半径6格",
+      "first": null,
+      "reload": 3
+    },
+    {
+      "id": "create_armorer:gl_revolver_devastator",
+      "name": "“爆裂者” 榴弹发射器",
+      "type": "rpg",
+      "ammo": "create_armorer:gernade",
+      "near_damage": 10,
+      "rpm": 120,
+      "capacity": 8,
+      "armor_ignore": 0,
+      "pellets": 1,
+      "modes": [
+        "semi"
+      ],
+      "explosion": {
+        "explode": true,
+        "damage": 50,
+        "radius": 4,
+        "knockback": false,
+        "delay": 30
+      },
+      "headshot": 1.5,
+      "bolt": "closed_bolt",
+      "tier": 2,
+      "price": 680,
+      "note": "8发榴弹，半径4格，可连续控场",
+      "first": 50,
+      "reload": 3.5
+    },
+    {
+      "id": "tacz:rpg7",
+      "name": "RPG-7 火箭筒",
+      "type": "rpg",
+      "ammo": "tacz:rpg_rocket",
+      "near_damage": 20,
+      "rpm": 150,
+      "capacity": 1,
+      "armor_ignore": 0.0,
+      "pellets": 1,
+      "modes": [
+        "semi"
+      ],
+      "explosion": {
+        "explode": true,
+        "damage": 120,
+        "radius": 3,
+        "knockback": true,
+        "destroy_block": true,
+        "delay": 30
+      },
+      "headshot": 1,
+      "bolt": "open_bolt",
+      "tier": 2,
+      "price": 780,
+      "note": "单发爆炸120，配置允许破坏方块",
+      "first": null,
+      "reload": 3.2
+    },
+    {
+      "id": "create_armorer:cannon_40mm_salamander",
+      "name": "“火蜥蜴” 肩扛式 40mm 野战炮",
+      "type": "rpg",
+      "ammo": "create_armorer:40mmhe",
+      "near_damage": 200,
+      "rpm": 60,
+      "capacity": 1,
+      "armor_ignore": 0.7,
+      "pellets": 1,
+      "modes": [
+        "semi"
+      ],
+      "explosion": {
+        "explode": true,
+        "damage": 100,
+        "radius": 3,
+        "knockback": true,
+        "delay": 30
+      },
+      "headshot": 2,
+      "bolt": "open_bolt",
+      "tier": 1,
+      "price": 1440,
+      "note": "直击200与70%穿甲，空仓换弹4.5秒",
+      "first": 200,
+      "reload": 4.5
+    }
+  ],
+  "ammo": [
+    {
+      "id": "create_armorer:40mmhe",
+      "name": "40mm 高爆弹",
+      "count": 2,
+      "price": 180
+    },
+    {
+      "id": "create_armorer:gas_pistol_ammo",
+      "name": "气动手枪弹",
+      "count": 30,
+      "price": 20
+    },
+    {
+      "id": "create_armorer:gernade",
+      "name": "气动榴弹",
+      "count": 4,
+      "price": 44
+    },
+    {
+      "id": "create_armorer:rbapb",
+      "name": "凸缘钝头穿甲弹",
+      "count": 16,
+      "price": 24
+    },
+    {
+      "id": "create_armorer:slap",
+      "name": "次口径脱壳穿甲弹",
+      "count": 30,
+      "price": 28
+    },
+    {
+      "id": "tacz:12g",
+      "name": "12 号口径霰弹",
+      "count": 12,
+      "price": 84
+    },
+    {
+      "id": "tacz:22wmr",
+      "name": ".22 温彻斯特 马格南 手枪弹",
+      "count": 32,
+      "price": 12
+    },
+    {
+      "id": "tacz:308",
+      "name": ".308 温彻斯特 步枪弹",
+      "count": 30,
+      "price": 76
+    },
+    {
+      "id": "tacz:30_06",
+      "name": ".30-06 春田 步枪弹",
+      "count": 12,
+      "price": 36
+    },
+    {
+      "id": "tacz:338",
+      "name": ".338 拉普马格南 狙击弹",
+      "count": 6,
+      "price": 44
+    },
+    {
+      "id": "tacz:357mag",
+      "name": ".357 马格南 手枪弹",
+      "count": 18,
+      "price": 40
+    },
+    {
+      "id": "tacz:40mm",
+      "name": "40mm 榴弹",
+      "count": 3,
+      "price": 72
+    },
+    {
+      "id": "tacz:45_70",
+      "name": ".45-70“政府”步枪弹",
+      "count": 12,
+      "price": 48
+    },
+    {
+      "id": "tacz:45acp",
+      "name": ".45 ACP 手枪弹",
+      "count": 24,
+      "price": 32
+    },
+    {
+      "id": "tacz:500mag",
+      "name": ".500 马格南 手枪弹",
+      "count": 8,
+      "price": 56
+    },
+    {
+      "id": "tacz:50ae",
+      "name": ".50 AE 手枪弹",
+      "count": 12,
+      "price": 48
+    },
+    {
+      "id": "tacz:50bmg",
+      "name": ".50 BMG 狙击弹",
+      "count": 5,
+      "price": 128
+    },
+    {
+      "id": "tacz:556x45",
+      "name": "5.56x45mm 步枪弹",
+      "count": 30,
+      "price": 44
+    },
+    {
+      "id": "tacz:57x28",
+      "name": "5.7x28mm 穿甲弹",
+      "count": 36,
+      "price": 56
+    },
+    {
+      "id": "tacz:58x42",
+      "name": "5.8x42mm 步枪弹",
+      "count": 30,
+      "price": 48
+    },
+    {
+      "id": "tacz:762x39",
+      "name": "7.62x39mm 步枪弹",
+      "count": 30,
+      "price": 52
+    },
+    {
+      "id": "tacz:792x57",
+      "name": "8mm 毛瑟 步枪弹",
+      "count": 12,
+      "price": 24
+    },
+    {
+      "id": "tacz:9mm",
+      "name": "9mm 手枪弹",
+      "count": 30,
+      "price": 24
+    },
+    {
+      "id": "tacz:rpg_rocket",
+      "name": "RPG-7 火箭弹",
+      "count": 2,
+      "price": 144
+    }
+  ],
+  "levels": [
+    {
+      "type": "pistol",
+      "tier": 3,
+      "iron": 0,
+      "diamond": 0,
+      "permits": 0
+    },
+    {
+      "type": "pistol",
+      "tier": 2,
+      "iron": 96,
+      "diamond": 3,
+      "permits": 1
+    },
+    {
+      "type": "pistol",
+      "tier": 1,
+      "iron": 256,
+      "diamond": 10,
+      "permits": 1
+    },
+    {
+      "type": "shotgun",
+      "tier": 3,
+      "iron": 96,
+      "diamond": 3,
+      "permits": 1
+    },
+    {
+      "type": "shotgun",
+      "tier": 2,
+      "iron": 192,
+      "diamond": 7,
+      "permits": 1
+    },
+    {
+      "type": "shotgun",
+      "tier": 1,
+      "iron": 384,
+      "diamond": 16,
+      "permits": 1
+    },
+    {
+      "type": "smg",
+      "tier": 3,
+      "iron": 144,
+      "diamond": 5,
+      "permits": 1
+    },
+    {
+      "type": "smg",
+      "tier": 2,
+      "iron": 256,
+      "diamond": 10,
+      "permits": 1
+    },
+    {
+      "type": "smg",
+      "tier": 1,
+      "iron": 448,
+      "diamond": 20,
+      "permits": 1
+    },
+    {
+      "type": "sniper",
+      "tier": 3,
+      "iron": 192,
+      "diamond": 7,
+      "permits": 1
+    },
+    {
+      "type": "sniper",
+      "tier": 2,
+      "iron": 320,
+      "diamond": 14,
+      "permits": 1
+    },
+    {
+      "type": "sniper",
+      "tier": 1,
+      "iron": 576,
+      "diamond": 26,
+      "permits": 1
+    },
+    {
+      "type": "rifle",
+      "tier": 3,
+      "iron": 256,
+      "diamond": 10,
+      "permits": 1
+    },
+    {
+      "type": "rifle",
+      "tier": 2,
+      "iron": 384,
+      "diamond": 16,
+      "permits": 1
+    },
+    {
+      "type": "rifle",
+      "tier": 1,
+      "iron": 640,
+      "diamond": 30,
+      "permits": 1
+    },
+    {
+      "type": "mg",
+      "tier": 3,
+      "iron": 320,
+      "diamond": 14,
+      "permits": 1
+    },
+    {
+      "type": "mg",
+      "tier": 2,
+      "iron": 512,
+      "diamond": 22,
+      "permits": 1
+    },
+    {
+      "type": "mg",
+      "tier": 1,
+      "iron": 768,
+      "diamond": 36,
+      "permits": 1
+    },
+    {
+      "type": "rpg",
+      "tier": 3,
+      "iron": 384,
+      "diamond": 16,
+      "permits": 1
+    },
+    {
+      "type": "rpg",
+      "tier": 2,
+      "iron": 640,
+      "diamond": 30,
+      "permits": 1
+    },
+    {
+      "type": "rpg",
+      "tier": 1,
+      "iron": 1024,
+      "diamond": 48,
+      "permits": 1
+    }
+  ],
+  "permit": 300,
+  "profiles": {
+    "补给": [
+      6800,
+      2500,
+      600,
+      100,
+      0,
+      0
+    ],
+    "遗迹": [
+      3500,
+      3500,
+      2200,
+      650,
+      140,
+      10
+    ],
+    "险地": [
+      1000,
+      3000,
+      3400,
+      1900,
+      600,
+      100
+    ]
+  },
+  "finds": [
+    {
+      "id": "greytrade:worn_gauge",
+      "color": "灰",
+      "name": "磨损压力表",
+      "price": 12
+    },
+    {
+      "id": "greytrade:copper_relay",
+      "color": "绿",
+      "name": "铜芯继电器",
+      "price": 24
+    },
+    {
+      "id": "greytrade:survey_lens",
+      "color": "蓝",
+      "name": "测绘镜组",
+      "price": 48
+    },
+    {
+      "id": "greytrade:gyro_core",
+      "color": "紫",
+      "name": "陀螺仪芯",
+      "price": 96
+    },
+    {
+      "id": "greytrade:route_cipher",
+      "color": "金",
+      "name": "旧航线密匣",
+      "price": 240
+    },
+    {
+      "id": "greytrade:prototype_regulator",
+      "color": "红",
+      "name": "原型调速器",
+      "price": 600
+    }
+  ]
+}

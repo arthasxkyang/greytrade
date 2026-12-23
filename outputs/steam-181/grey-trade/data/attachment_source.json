@@ -1,0 +1,6197 @@
+{
+  "source": {
+    "packs": [
+      "tacz_default_gun",
+      "Create Armorer-v1.2.0.1-for117+1.21.1.zip",
+      "Create_Skin_Gun+1.21.1.zip"
+    ],
+    "resource_count": 790,
+    "resource_index_sha256": "eeb75fd5a915730ed152667d7abb35a4a992158c58e91c3bd7cb9cee2b5f5c15",
+    "verified_server_files": 657,
+    "mod": "tacz-neoforge-1.21.1-1.1.8-hotfix-r7.jar",
+    "tag_count": 129,
+    "unknown_tags": [
+      "1001:oem_scope"
+    ],
+    "unknown_ids": [
+      "1001:oem_muzzle_lyr",
+      "tacz:muzzle_duckbill_sg"
+    ],
+    "unreferenced_data": [
+      "tacz:muzzle_duckbill_sg_data",
+      "tacz:scope_standard_8x_data"
+    ]
+  },
+  "attachments": [
+    {
+      "id": "1001:grip_cobra",
+      "name": "SI 三角阻手",
+      "type": "grip",
+      "data_id": "tacz:grip_cobra_data",
+      "display": "tacz:grip_cobra_display",
+      "zoom": [],
+      "recipe": false,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [],
+      "stats": {
+        "weight": 0.08,
+        "ads": {
+          "multiplier": 0.85
+        }
+      }
+    },
+    {
+      "id": "1001:laser_compact",
+      "name": "米利泰克 小型激光指示器",
+      "type": "laser",
+      "data_id": "tacz:laser_compact_data",
+      "display": "tacz:laser_compact_display",
+      "zoom": [],
+      "recipe": false,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [],
+      "stats": {
+        "weight": 0.13,
+        "aim_inaccuracy": {
+          "multiplier": 0.6
+        },
+        "inaccuracy": {
+          "multiplier": 0.7
+        },
+        "sneak_inaccuracy": {
+          "multiplier": 0.7
+        }
+      }
+    },
+    {
+      "id": "1001:muzzle_choke_sg",
+      "name": "扼流器",
+      "type": "muzzle",
+      "data_id": "tacz:muzzle_choke_sg_data",
+      "display": "tacz:muzzle_choke_sg_display",
+      "zoom": [],
+      "recipe": false,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [],
+      "stats": {
+        "ads": {
+          "addend": 0.05
+        },
+        "inaccuracy": {
+          "multiplier": 0.65
+        },
+        "aim_inaccuracy": {
+          "multiplier": 0.65
+        },
+        "sneak_inaccuracy": {
+          "multiplier": 0.65
+        },
+        "lie_inaccuracy": {
+          "multiplier": 0.65
+        },
+        "recoil": {
+          "pitch": {
+            "multiplier": 1.45
+          },
+          "yaw": {
+            "multiplier": 1.45
+          }
+        }
+      }
+    },
+    {
+      "id": "1001:muzzle_silencer_wraith",
+      "name": "幽灵 手枪消音器",
+      "type": "muzzle",
+      "data_id": "tacz:muzzle_silencer_wraith_data",
+      "display": "tacz:muzzle_silencer_wraith_display",
+      "zoom": [],
+      "recipe": false,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [],
+      "stats": {
+        "weight": 0.35,
+        "ads": {
+          "addend": 0.04
+        },
+        "head_shot": {
+          "addend": 0.25
+        },
+        "effective_range": {
+          "multiplier": 1.15
+        },
+        "aim_inaccuracy": {
+          "multiplier": 0.75
+        },
+        "ammo_speed": {
+          "multiplier": 1.2
+        },
+        "silence": {
+          "distance_addend": -20,
+          "use_silence_sound": true
+        }
+      }
+    },
+    {
+      "id": "1001:scope_create2x",
+      "name": "光学2x瞄具",
+      "type": "scope",
+      "data_id": "1001:scope_create2x_data",
+      "display": "1001:scope_create2x_display",
+      "zoom": [
+        2.5
+      ],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:ai_awp",
+        "1001:ai_awp_a",
+        "1001:mk18",
+        "1001:mk18_a",
+        "1001:scar_h",
+        "1001:scar_h_a",
+        "1001:scar_l",
+        "1001:scar_l_a",
+        "create_armorer:cannon_40mm_salamander",
+        "create_armorer:gl_revolver_devastator",
+        "create_armorer:mg_platemag_flywheel",
+        "create_armorer:rifle_assult_crane",
+        "create_armorer:rifle_assult_roller",
+        "create_armorer:shotgun_pump_bearing",
+        "create_armorer:smg_auto_crank",
+        "create_armorer:sniper_semi_clockwork",
+        "create_armorer:sniper_semi_m1",
+        "tacz:ai_awp",
+        "tacz:ak47",
+        "tacz:aug",
+        "tacz:fn_evolys",
+        "tacz:fn_fal",
+        "tacz:g36k",
+        "tacz:hk_g3",
+        "tacz:lonetrail",
+        "tacz:m107",
+        "tacz:m16a4",
+        "tacz:m700",
+        "tacz:m95",
+        "tacz:mk14",
+        "tacz:qbz_191",
+        "tacz:qbz_95",
+        "tacz:rpk",
+        "tacz:scar_h",
+        "tacz:scar_l",
+        "tacz:sks_tactical",
+        "tacz:spr15hb"
+      ],
+      "stats": {
+        "weight": 0.25,
+        "ads": {
+          "addend": 0.03
+        }
+      }
+    },
+    {
+      "id": "1001:scope_create3x",
+      "name": "标准1-4倍变倍瞄具",
+      "type": "scope",
+      "data_id": "1001:scope_create3x_data",
+      "display": "1001:scope_create3x_display",
+      "zoom": [
+        1.5,
+        4.5
+      ],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:ai_awp",
+        "1001:ai_awp_a",
+        "1001:mk18",
+        "1001:mk18_a",
+        "1001:scar_h",
+        "1001:scar_h_a",
+        "1001:scar_l",
+        "1001:scar_l_a",
+        "create_armorer:cannon_40mm_salamander",
+        "create_armorer:gl_revolver_devastator",
+        "create_armorer:mg_platemag_flywheel",
+        "create_armorer:rifle_assult_crane",
+        "create_armorer:rifle_assult_roller",
+        "create_armorer:shotgun_pump_bearing",
+        "create_armorer:smg_auto_crank",
+        "create_armorer:sniper_semi_clockwork",
+        "create_armorer:sniper_semi_m1",
+        "tacz:ai_awp",
+        "tacz:ak47",
+        "tacz:aug",
+        "tacz:fn_evolys",
+        "tacz:fn_fal",
+        "tacz:g36k",
+        "tacz:hk_g3",
+        "tacz:lonetrail",
+        "tacz:m107",
+        "tacz:m16a4",
+        "tacz:m700",
+        "tacz:m95",
+        "tacz:mk14",
+        "tacz:qbz_191",
+        "tacz:qbz_95",
+        "tacz:rpk",
+        "tacz:scar_h",
+        "tacz:scar_l",
+        "tacz:sks_tactical",
+        "tacz:spr15hb"
+      ],
+      "stats": {
+        "weight": 0.25,
+        "ads": {
+          "addend": 0.04
+        }
+      }
+    },
+    {
+      "id": "1001:scope_create8x",
+      "name": "标准4-8倍变倍瞄具",
+      "type": "scope",
+      "data_id": "1001:scope_create8x_data",
+      "display": "1001:scope_create8x_display",
+      "zoom": [
+        5,
+        10
+      ],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:ai_awp",
+        "1001:ai_awp_a",
+        "1001:mk18",
+        "1001:mk18_a",
+        "1001:scar_h",
+        "1001:scar_h_a",
+        "1001:scar_l",
+        "1001:scar_l_a",
+        "create_armorer:cannon_40mm_salamander",
+        "create_armorer:gl_revolver_devastator",
+        "create_armorer:mg_platemag_flywheel",
+        "create_armorer:rifle_assult_crane",
+        "create_armorer:rifle_assult_roller",
+        "create_armorer:shotgun_pump_bearing",
+        "create_armorer:smg_auto_crank",
+        "create_armorer:sniper_semi_clockwork",
+        "create_armorer:sniper_semi_m1",
+        "tacz:ai_awp",
+        "tacz:ak47",
+        "tacz:aug",
+        "tacz:fn_evolys",
+        "tacz:fn_fal",
+        "tacz:g36k",
+        "tacz:hk_g3",
+        "tacz:lonetrail",
+        "tacz:m107",
+        "tacz:m16a4",
+        "tacz:m700",
+        "tacz:m95",
+        "tacz:mk14",
+        "tacz:qbz_191",
+        "tacz:qbz_95",
+        "tacz:rpk",
+        "tacz:scar_h",
+        "tacz:scar_l",
+        "tacz:sks_tactical",
+        "tacz:spr15hb"
+      ],
+      "stats": {
+        "weight": 0.4,
+        "ads": {
+          "addend": 0.08
+        }
+      }
+    },
+    {
+      "id": "1001:sight_coyote",
+      "name": "反射红点瞄具",
+      "type": "scope",
+      "data_id": "1001:sight_coyote_data",
+      "display": "1001:sight_coyote_display",
+      "zoom": [
+        1.5
+      ],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:ai_awp",
+        "1001:ai_awp_a",
+        "1001:mk18",
+        "1001:mk18_a",
+        "1001:scar_h",
+        "1001:scar_h_a",
+        "1001:scar_l",
+        "1001:scar_l_a",
+        "create_armorer:cannon_40mm_salamander",
+        "create_armorer:gl_revolver_devastator",
+        "create_armorer:mg_platemag_flywheel",
+        "create_armorer:rifle_assult_crane",
+        "create_armorer:rifle_assult_roller",
+        "create_armorer:shotgun_pump_bearing",
+        "create_armorer:smg_auto_crank",
+        "create_armorer:sniper_semi_clockwork",
+        "create_armorer:sniper_semi_m1",
+        "tacz:ai_awp",
+        "tacz:ak47",
+        "tacz:aug",
+        "tacz:fn_evolys",
+        "tacz:fn_fal",
+        "tacz:g36k",
+        "tacz:hk_g3",
+        "tacz:lonetrail",
+        "tacz:m107",
+        "tacz:m16a4",
+        "tacz:m700",
+        "tacz:m95",
+        "tacz:mk14",
+        "tacz:qbz_191",
+        "tacz:qbz_95",
+        "tacz:rpk",
+        "tacz:scar_h",
+        "tacz:scar_l",
+        "tacz:sks_tactical",
+        "tacz:spr15hb"
+      ],
+      "stats": {
+        "weight": 0.25,
+        "ads": {
+          "addend": -0.03
+        }
+      }
+    },
+    {
+      "id": "1001:stock_tactical_spas_12",
+      "name": "弗兰基 战术枪托",
+      "type": "stock",
+      "data_id": "tacz:stock_tactical_spas_12_data",
+      "display": "tacz:stock_tactical_spas_12_display",
+      "zoom": [],
+      "recipe": false,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [],
+      "stats": {
+        "weight": 0.3,
+        "recoil": {
+          "pitch": {
+            "multiplier": 0.8
+          },
+          "yaw": {
+            "multiplier": 0.8
+          }
+        },
+        "inaccuracy": {
+          "multiplier": 0.7
+        }
+      }
+    },
+    {
+      "id": "create_armorer:extended_mag_ca_1",
+      "name": "安山合金弹匣",
+      "type": "extended_mag",
+      "data_id": "create_armorer:extended_mag_ca_1_data",
+      "display": "create_armorer:extended_mag_ca_1_display",
+      "zoom": [],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "create_armorer:mg_platemag_flywheel",
+        "create_armorer:pistol_auto_stress",
+        "create_armorer:rifle_assult_crane",
+        "create_armorer:rifle_assult_roller",
+        "create_armorer:shotgun_pump_bearing",
+        "create_armorer:smg_auto_crank",
+        "create_armorer:sniper_semi_clockwork"
+      ],
+      "stats": {
+        "weight": 0.2,
+        "ads": {
+          "addend": -0.03
+        },
+        "extended_mag_level": 1
+      }
+    },
+    {
+      "id": "create_armorer:extended_mag_ca_2",
+      "name": "铜制弹匣",
+      "type": "extended_mag",
+      "data_id": "create_armorer:extended_mag_ca_2_data",
+      "display": "create_armorer:extended_mag_ca_2_display",
+      "zoom": [],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "create_armorer:mg_platemag_flywheel",
+        "create_armorer:pistol_auto_stress",
+        "create_armorer:rifle_assult_crane",
+        "create_armorer:rifle_assult_roller",
+        "create_armorer:shotgun_pump_bearing",
+        "create_armorer:smg_auto_crank",
+        "create_armorer:sniper_semi_clockwork"
+      ],
+      "stats": {
+        "weight": 0.2,
+        "ads": {
+          "addend": 0.02
+        },
+        "extended_mag_level": 2
+      }
+    },
+    {
+      "id": "create_armorer:extended_mag_ca_3",
+      "name": "黄铜弹匣",
+      "type": "extended_mag",
+      "data_id": "create_armorer:extended_mag_ca_3_data",
+      "display": "create_armorer:extended_mag_ca_3_display",
+      "zoom": [],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "create_armorer:mg_platemag_flywheel",
+        "create_armorer:pistol_auto_stress",
+        "create_armorer:rifle_assult_crane",
+        "create_armorer:rifle_assult_roller",
+        "create_armorer:shotgun_pump_bearing",
+        "create_armorer:smg_auto_crank",
+        "create_armorer:sniper_semi_clockwork"
+      ],
+      "stats": {
+        "weight": 0.2,
+        "ads": {
+          "addend": 0.05
+        },
+        "extended_mag_level": 3
+      }
+    },
+    {
+      "id": "create_armorer:grip_gantry_shaft",
+      "name": "起重机杆握把",
+      "type": "grip",
+      "data_id": "create_armorer:grip_gantry_shaft_data",
+      "display": "create_armorer:grip_gantry_shaft_display",
+      "zoom": [],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:scar_h",
+        "1001:scar_h_a",
+        "1001:scar_l",
+        "1001:scar_l_a",
+        "create_armorer:rifle_assult_crane",
+        "create_armorer:sniper_semi_clockwork",
+        "create_armorer:sniper_semi_m1",
+        "tacz:aa12",
+        "tacz:fn_evolys",
+        "tacz:fn_fal",
+        "tacz:g36k",
+        "tacz:hk416d",
+        "tacz:hk_g3",
+        "tacz:hk_mp5a5",
+        "tacz:m16a4",
+        "tacz:m249",
+        "tacz:m4a1",
+        "tacz:mk14",
+        "tacz:qbz_191",
+        "tacz:qbz_95",
+        "tacz:scar_h",
+        "tacz:scar_l",
+        "tacz:sks_tactical",
+        "tacz:spr15hb",
+        "tacz:ump45"
+      ],
+      "stats": {
+        "weight": 0.75,
+        "ads": {
+          "multiplier": 1.1
+        },
+        "inaccuracy": {
+          "multiplier": 1.2
+        },
+        "recoil": {
+          "yaw": {
+            "multiplier": 0.75
+          },
+          "pitch": {
+            "multiplier": 0.5
+          }
+        }
+      }
+    },
+    {
+      "id": "create_armorer:grip_shaft",
+      "name": "传动轴斜握把",
+      "type": "grip",
+      "data_id": "create_armorer:grip_shaft_data",
+      "display": "create_armorer:grip_shaft_display",
+      "zoom": [],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:scar_h",
+        "1001:scar_h_a",
+        "1001:scar_l",
+        "1001:scar_l_a",
+        "create_armorer:rifle_assult_crane",
+        "create_armorer:sniper_semi_clockwork",
+        "create_armorer:sniper_semi_m1",
+        "tacz:aa12",
+        "tacz:fn_evolys",
+        "tacz:fn_fal",
+        "tacz:g36k",
+        "tacz:hk416d",
+        "tacz:hk_g3",
+        "tacz:hk_mp5a5",
+        "tacz:m16a4",
+        "tacz:m249",
+        "tacz:m4a1",
+        "tacz:mk14",
+        "tacz:qbz_191",
+        "tacz:qbz_95",
+        "tacz:scar_h",
+        "tacz:scar_l",
+        "tacz:sks_tactical",
+        "tacz:spr15hb",
+        "tacz:ump45"
+      ],
+      "stats": {
+        "weight": 0.6,
+        "ads": {
+          "multiplier": 0.75
+        },
+        "recoil": {
+          "yaw": {
+            "multiplier": 1.2
+          },
+          "pitch": {
+            "multiplier": 0.75
+          }
+        }
+      }
+    },
+    {
+      "id": "create_armorer:grip_wooden",
+      "name": "木质握把",
+      "type": "grip",
+      "data_id": "create_armorer:grip_wooden_data",
+      "display": "create_armorer:grip_wooden_display",
+      "zoom": [],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:scar_h",
+        "1001:scar_h_a",
+        "1001:scar_l",
+        "1001:scar_l_a",
+        "create_armorer:rifle_assult_crane",
+        "create_armorer:sniper_semi_clockwork",
+        "create_armorer:sniper_semi_m1",
+        "tacz:aa12",
+        "tacz:fn_evolys",
+        "tacz:fn_fal",
+        "tacz:g36k",
+        "tacz:hk416d",
+        "tacz:hk_g3",
+        "tacz:hk_mp5a5",
+        "tacz:m16a4",
+        "tacz:m249",
+        "tacz:m4a1",
+        "tacz:mk14",
+        "tacz:qbz_191",
+        "tacz:qbz_95",
+        "tacz:scar_h",
+        "tacz:scar_l",
+        "tacz:sks_tactical",
+        "tacz:spr15hb",
+        "tacz:ump45"
+      ],
+      "stats": {
+        "weight": 0.6,
+        "ads": {
+          "multiplier": 0.75
+        },
+        "recoil": {
+          "yaw": {
+            "multiplier": 1.25
+          },
+          "pitch": {
+            "multiplier": 0.75
+          }
+        }
+      }
+    },
+    {
+      "id": "create_armorer:muzzle_refit_ap_grenade",
+      "name": "“爆裂者”改装：穿甲弹头",
+      "type": "muzzle",
+      "data_id": "create_armorer:muzzle_refit_ap_grenade_data",
+      "display": "create_armorer:muzzle_refit_ap_grenade_display",
+      "zoom": [],
+      "recipe": false,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "create_armorer:gl_revolver_devastator"
+      ],
+      "stats": {
+        "weight": 0.5,
+        "recoil": {
+          "yaw": {
+            "multiplier": 2
+          },
+          "pitch": {
+            "multiplier": 2
+          }
+        },
+        "armor_ignore": {
+          "addend": 0.25
+        },
+        "explosion": {
+          "explode": true,
+          "radius": {
+            "addend": -3
+          },
+          "damage": {
+            "addend": -40
+          },
+          "knockback": true,
+          "destroy_block": true,
+          "delay": {}
+        },
+        "inaccuracy": {
+          "multiplier": 0
+        },
+        "aim_inaccuracy": {
+          "multiplier": 0
+        },
+        "ammo_speed": {
+          "addend": 60
+        },
+        "damage": {
+          "addend": 40
+        },
+        "head_shot": {
+          "addend": 0.5
+        }
+      }
+    },
+    {
+      "id": "create_armorer:muzzle_refit_bigger_cylinder",
+      "name": "“飞轮”改装：大号气缸",
+      "type": "muzzle",
+      "data_id": "create_armorer:muzzle_refit_bigger_cylinder_data",
+      "display": "create_armorer:muzzle_refit_bigger_cylinder_display",
+      "zoom": [],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "create_armorer:mg_platemag_flywheel"
+      ],
+      "stats": {
+        "weight": 0.75,
+        "recoil": {
+          "yaw": {
+            "multiplier": 2
+          },
+          "pitch": {
+            "multiplier": 2
+          }
+        },
+        "inaccuracy": {
+          "addend": 2
+        },
+        "ammo_speed": {
+          "addend": 60
+        },
+        "effective_range": {
+          "addend": 10
+        },
+        "rpm": {
+          "addend": 120
+        },
+        "silence": {
+          "distance_addend": 10,
+          "use_silence_sound": false
+        },
+        "damage": {
+          "addend": 1
+        },
+        "head_shot": {
+          "addend": -0.25
+        }
+      }
+    },
+    {
+      "id": "create_armorer:muzzle_refit_brass_retractor",
+      "name": "“轴承”改装：黄铜收束器",
+      "type": "muzzle",
+      "data_id": "create_armorer:muzzle_refit_brass_retractor_data",
+      "display": "create_armorer:muzzle_refit_brass_retractor_display",
+      "zoom": [],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "create_armorer:shotgun_pump_bearing"
+      ],
+      "stats": {
+        "weight": 0.75,
+        "inaccuracy": {
+          "addend": -1
+        },
+        "aim_inaccuracy": {
+          "addend": -1
+        },
+        "recoil": {
+          "yaw": {
+            "addend": 0.25
+          },
+          "pitch": {
+            "addend": 0.5
+          }
+        },
+        "melee": {
+          "distance": 3,
+          "range_angle": 25,
+          "damage": 8.5,
+          "knockback": 0.6,
+          "prep": 0.17
+        },
+        "armor_ignore": {
+          "addend": 0.1
+        }
+      }
+    },
+    {
+      "id": "create_armorer:muzzle_refit_energy_blade",
+      "name": "原子分解机改装：能量刀刃",
+      "type": "muzzle",
+      "data_id": "create_armorer:muzzle_refit_energy_blade_data",
+      "display": "create_armorer:muzzle_refit_energy_blade_display",
+      "zoom": [],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [],
+      "stats": {
+        "weight": 1,
+        "melee": {
+          "distance": 1,
+          "range_angle": 45,
+          "cooldown": 0,
+          "damage": 22,
+          "knockback": 0.1,
+          "prep": 0.17,
+          "effects": [
+            {
+              "id": "minecraft:nausea",
+              "time": 6,
+              "amplifier": 1,
+              "hide_particles": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "create_armorer:muzzle_refit_iron_spike",
+      "name": "扳手改装：铁制攻击头",
+      "type": "muzzle",
+      "data_id": "create_armorer:muzzle_refit_iron_spike_data",
+      "display": "create_armorer:muzzle_refit_iron_spike_display",
+      "zoom": [],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": true,
+      "guns": [],
+      "stats": {
+        "weight": 1,
+        "melee": {
+          "distance": 1,
+          "range_angle": 45,
+          "cooldown": 0,
+          "damage": 22,
+          "knockback": 0.1,
+          "prep": 0.17,
+          "effects": [
+            {
+              "id": "minecraft:nausea",
+              "time": 6,
+              "amplifier": 1,
+              "hide_particles": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "create_armorer:muzzle_refit_lava_perfusion_bottle",
+      "name": "“起重机”改装：岩浆灌注瓶",
+      "type": "muzzle",
+      "data_id": "create_armorer:muzzle_refit_lava_perfusion_bottle_data",
+      "display": "create_armorer:muzzle_refit_lava_perfusion_bottle_display",
+      "zoom": [],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "create_armorer:rifle_assult_crane"
+      ],
+      "stats": {
+        "weight": 1.3,
+        "armor_ignore": {
+          "addend": -0.1
+        },
+        "ignite": {
+          "entity": true,
+          "block": false
+        },
+        "rpm": {
+          "addend": -120
+        },
+        "head_shot": {
+          "addend": 0.2
+        },
+        "damage": {
+          "addend": -1
+        }
+      }
+    },
+    {
+      "id": "create_armorer:refit_blasting_protocol",
+      "name": "“火蜥蜴”改装：爆破协议",
+      "type": "muzzle",
+      "data_id": "create_armorer:refit_blasting_protocol_data",
+      "display": "create_armorer:refit_blasting_protocol_display",
+      "zoom": [],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "create_armorer:cannon_40mm_salamander"
+      ],
+      "stats": {
+        "explosion": {
+          "explode": true,
+          "destroy_block": true
+        }
+      }
+    },
+    {
+      "id": "create_armorer:scope_telephoto",
+      "name": "长焦镜头",
+      "type": "scope",
+      "data_id": "create_armorer:scope_telephoto_data",
+      "display": "create_armorer:scope_telephoto_display",
+      "zoom": [
+        4,
+        8
+      ],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:ai_awp",
+        "1001:ai_awp_a",
+        "1001:mk18",
+        "1001:mk18_a",
+        "1001:scar_h",
+        "1001:scar_h_a",
+        "1001:scar_l",
+        "1001:scar_l_a",
+        "create_armorer:cannon_40mm_salamander",
+        "create_armorer:gl_revolver_devastator",
+        "create_armorer:mg_platemag_flywheel",
+        "create_armorer:rifle_assult_crane",
+        "create_armorer:rifle_assult_roller",
+        "create_armorer:shotgun_pump_bearing",
+        "create_armorer:smg_auto_crank",
+        "create_armorer:sniper_semi_clockwork",
+        "create_armorer:sniper_semi_m1",
+        "tacz:ai_awp",
+        "tacz:ak47",
+        "tacz:aug",
+        "tacz:fn_evolys",
+        "tacz:fn_fal",
+        "tacz:g36k",
+        "tacz:hk_g3",
+        "tacz:lonetrail",
+        "tacz:m107",
+        "tacz:m16a4",
+        "tacz:m700",
+        "tacz:m95",
+        "tacz:mk14",
+        "tacz:qbz_191",
+        "tacz:qbz_95",
+        "tacz:rpk",
+        "tacz:scar_h",
+        "tacz:scar_l",
+        "tacz:sks_tactical",
+        "tacz:spr15hb"
+      ],
+      "stats": {
+        "weight": 1.0,
+        "ads_addend": 0.15
+      }
+    },
+    {
+      "id": "create_armorer:sight_medium_distance",
+      "name": "中距镜头",
+      "type": "scope",
+      "data_id": "create_armorer:sight_medium_distance_data",
+      "display": "create_armorer:sight_medium_distance_display",
+      "zoom": [
+        2.5,
+        4
+      ],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:ai_awp",
+        "1001:ai_awp_a",
+        "1001:mk18",
+        "1001:mk18_a",
+        "1001:scar_h",
+        "1001:scar_h_a",
+        "1001:scar_l",
+        "1001:scar_l_a",
+        "create_armorer:cannon_40mm_salamander",
+        "create_armorer:gl_revolver_devastator",
+        "create_armorer:mg_platemag_flywheel",
+        "create_armorer:rifle_assult_crane",
+        "create_armorer:rifle_assult_roller",
+        "create_armorer:shotgun_pump_bearing",
+        "create_armorer:smg_auto_crank",
+        "create_armorer:sniper_semi_clockwork",
+        "create_armorer:sniper_semi_m1",
+        "tacz:ai_awp",
+        "tacz:ak47",
+        "tacz:aug",
+        "tacz:fn_evolys",
+        "tacz:fn_fal",
+        "tacz:g36k",
+        "tacz:hk_g3",
+        "tacz:lonetrail",
+        "tacz:m107",
+        "tacz:m16a4",
+        "tacz:m700",
+        "tacz:m95",
+        "tacz:mk14",
+        "tacz:qbz_191",
+        "tacz:qbz_95",
+        "tacz:rpk",
+        "tacz:scar_h",
+        "tacz:scar_l",
+        "tacz:sks_tactical",
+        "tacz:spr15hb"
+      ],
+      "stats": {
+        "weight": 0.5,
+        "ads_addend": 0.03
+      }
+    },
+    {
+      "id": "create_armorer:sight_reflex",
+      "name": "反射式瞄准镜",
+      "type": "scope",
+      "data_id": "create_armorer:sight_reflex_data",
+      "display": "create_armorer:sight_reflex_display",
+      "zoom": [
+        1.5
+      ],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:ai_awp",
+        "1001:ai_awp_a",
+        "1001:mk18",
+        "1001:mk18_a",
+        "1001:scar_h",
+        "1001:scar_h_a",
+        "1001:scar_l",
+        "1001:scar_l_a",
+        "create_armorer:cannon_40mm_salamander",
+        "create_armorer:gl_revolver_devastator",
+        "create_armorer:mg_platemag_flywheel",
+        "create_armorer:rifle_assult_crane",
+        "create_armorer:rifle_assult_roller",
+        "create_armorer:shotgun_pump_bearing",
+        "create_armorer:smg_auto_crank",
+        "create_armorer:sniper_semi_clockwork",
+        "create_armorer:sniper_semi_m1",
+        "tacz:ai_awp",
+        "tacz:ak47",
+        "tacz:aug",
+        "tacz:fn_evolys",
+        "tacz:fn_fal",
+        "tacz:g36k",
+        "tacz:hk_g3",
+        "tacz:lonetrail",
+        "tacz:m107",
+        "tacz:m16a4",
+        "tacz:m700",
+        "tacz:m95",
+        "tacz:mk14",
+        "tacz:qbz_191",
+        "tacz:qbz_95",
+        "tacz:rpk",
+        "tacz:scar_h",
+        "tacz:scar_l",
+        "tacz:sks_tactical",
+        "tacz:spr15hb"
+      ],
+      "stats": {
+        "weight": 0.25,
+        "ads_addend": -0.1
+      }
+    },
+    {
+      "id": "create_armorer:sight_simple",
+      "name": "简易机械瞄具",
+      "type": "scope",
+      "data_id": "create_armorer:sight_simple_data",
+      "display": "create_armorer:sight_simple_display",
+      "zoom": [
+        1.25
+      ],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:ai_awp",
+        "1001:ai_awp_a",
+        "1001:mk18",
+        "1001:mk18_a",
+        "1001:scar_h",
+        "1001:scar_h_a",
+        "1001:scar_l",
+        "1001:scar_l_a",
+        "create_armorer:cannon_40mm_salamander",
+        "create_armorer:gl_revolver_devastator",
+        "create_armorer:mg_platemag_flywheel",
+        "create_armorer:rifle_assult_crane",
+        "create_armorer:rifle_assult_roller",
+        "create_armorer:shotgun_pump_bearing",
+        "create_armorer:smg_auto_crank",
+        "create_armorer:sniper_semi_clockwork",
+        "create_armorer:sniper_semi_m1",
+        "tacz:ai_awp",
+        "tacz:ak47",
+        "tacz:aug",
+        "tacz:fn_evolys",
+        "tacz:fn_fal",
+        "tacz:g36k",
+        "tacz:hk_g3",
+        "tacz:lonetrail",
+        "tacz:m107",
+        "tacz:m16a4",
+        "tacz:m700",
+        "tacz:m95",
+        "tacz:mk14",
+        "tacz:qbz_191",
+        "tacz:qbz_95",
+        "tacz:rpk",
+        "tacz:scar_h",
+        "tacz:scar_l",
+        "tacz:sks_tactical",
+        "tacz:spr15hb"
+      ],
+      "stats": {
+        "weight": 0.3,
+        "ads_addend": -0.05
+      }
+    },
+    {
+      "id": "create_armorer:sight_standard",
+      "name": "标准镜头",
+      "type": "scope",
+      "data_id": "create_armorer:sight_standard_data",
+      "display": "create_armorer:sight_standard_display",
+      "zoom": [
+        2
+      ],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:ai_awp",
+        "1001:ai_awp_a",
+        "1001:mk18",
+        "1001:mk18_a",
+        "1001:scar_h",
+        "1001:scar_h_a",
+        "1001:scar_l",
+        "1001:scar_l_a",
+        "create_armorer:cannon_40mm_salamander",
+        "create_armorer:gl_revolver_devastator",
+        "create_armorer:mg_platemag_flywheel",
+        "create_armorer:rifle_assult_crane",
+        "create_armorer:rifle_assult_roller",
+        "create_armorer:shotgun_pump_bearing",
+        "create_armorer:smg_auto_crank",
+        "create_armorer:sniper_semi_clockwork",
+        "create_armorer:sniper_semi_m1",
+        "tacz:ai_awp",
+        "tacz:ak47",
+        "tacz:aug",
+        "tacz:fn_evolys",
+        "tacz:fn_fal",
+        "tacz:g36k",
+        "tacz:hk_g3",
+        "tacz:lonetrail",
+        "tacz:m107",
+        "tacz:m16a4",
+        "tacz:m700",
+        "tacz:m95",
+        "tacz:mk14",
+        "tacz:qbz_191",
+        "tacz:qbz_95",
+        "tacz:rpk",
+        "tacz:scar_h",
+        "tacz:scar_l",
+        "tacz:sks_tactical",
+        "tacz:spr15hb"
+      ],
+      "stats": {
+        "weight": 0.5,
+        "ads_addend": -0.07
+      }
+    },
+    {
+      "id": "tacz:ammo_mod_fmj",
+      "name": "全金属被甲弹",
+      "type": "extended_mag",
+      "data_id": "tacz:ammo_mod_fmj_data",
+      "display": "tacz:ammo_mod_fmj_display",
+      "zoom": [],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:ai_awp",
+        "1001:ai_awp_a",
+        "1001:m1911",
+        "1001:m1911_a",
+        "1001:m870",
+        "1001:m870_a",
+        "1001:scar_h",
+        "1001:scar_h_a",
+        "1001:scar_l",
+        "1001:scar_l_a",
+        "tacz:aa12",
+        "tacz:ai_awp",
+        "tacz:ak47",
+        "tacz:aug",
+        "tacz:b93r",
+        "tacz:cz75",
+        "tacz:db_long",
+        "tacz:db_short",
+        "tacz:deagle",
+        "tacz:deagle_golden",
+        "tacz:fn_evolys",
+        "tacz:fn_fal",
+        "tacz:g36k",
+        "tacz:glock_17",
+        "tacz:hk416d",
+        "tacz:hk_g3",
+        "tacz:hk_mk23",
+        "tacz:hk_mp5a5",
+        "tacz:kar98",
+        "tacz:lonetrail",
+        "tacz:m1014",
+        "tacz:m107",
+        "tacz:m16a1",
+        "tacz:m16a4",
+        "tacz:m1911",
+        "tacz:m249",
+        "tacz:m4a1",
+        "tacz:m700",
+        "tacz:m870",
+        "tacz:m95",
+        "tacz:m9a4",
+        "tacz:mk14",
+        "tacz:p320",
+        "tacz:qbz_191",
+        "tacz:qbz_95",
+        "tacz:rhino357",
+        "tacz:rpk",
+        "tacz:scar_h",
+        "tacz:scar_l",
+        "tacz:sks_tactical",
+        "tacz:spas_12",
+        "tacz:spr15hb",
+        "tacz:springfield1873",
+        "tacz:taurus500",
+        "tacz:timeless50",
+        "tacz:type_81",
+        "tacz:ump45",
+        "tacz:uzi",
+        "tacz:vector45"
+      ],
+      "stats": {
+        "weight": 0.6,
+        "ads": {
+          "addend": 0.02
+        },
+        "pierce": {
+          "function": "if (x > 2) then y = x + 2 else y = x end"
+        },
+        "armor_ignore": {
+          "function": "if (x > 0.5) then y = x*1.5 else y = x*1.75 end"
+        },
+        "damage": {
+          "multiplier": 0.9
+        },
+        "ammo_speed": {
+          "multiplier": 1.1
+        },
+        "extended_mag_level": 3
+      }
+    },
+    {
+      "id": "tacz:ammo_mod_he",
+      "name": "高爆弹",
+      "type": "extended_mag",
+      "data_id": "tacz:ammo_mod_he_data",
+      "display": "tacz:ammo_mod_he_display",
+      "zoom": [],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:ai_awp",
+        "1001:ai_awp_a",
+        "1001:m870",
+        "1001:m870_a",
+        "1001:scar_h",
+        "1001:scar_h_a",
+        "1001:scar_l",
+        "1001:scar_l_a",
+        "tacz:ai_awp",
+        "tacz:deagle",
+        "tacz:deagle_golden",
+        "tacz:hk_mk23",
+        "tacz:m1014",
+        "tacz:m107",
+        "tacz:m870",
+        "tacz:m95",
+        "tacz:mk14",
+        "tacz:rpk",
+        "tacz:scar_h",
+        "tacz:spas_12",
+        "tacz:taurus500",
+        "tacz:timeless50"
+      ],
+      "stats": {
+        "weight": 0.6,
+        "explosion": {
+          "explode": true
+        },
+        "armor_ignore": {
+          "multiplier": 0.5
+        },
+        "head_shot": {
+          "function": "y = 1"
+        },
+        "pierce": {
+          "function": "y = 1"
+        },
+        "rpm": {
+          "multiplier": 0.85
+        },
+        "extended_mag_level": 1,
+        "inaccuracy": {
+          "multiplier": 1
+        },
+        "aim_inaccuracy": {
+          "multiplier": 0.25
+        }
+      }
+    },
+    {
+      "id": "tacz:ammo_mod_hp",
+      "name": "空尖弹",
+      "type": "extended_mag",
+      "data_id": "tacz:ammo_mod_hp_data",
+      "display": "tacz:ammo_mod_hp_display",
+      "zoom": [],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:ai_awp",
+        "1001:ai_awp_a",
+        "1001:m1911",
+        "1001:m1911_a",
+        "1001:m870",
+        "1001:m870_a",
+        "1001:scar_h",
+        "1001:scar_h_a",
+        "1001:scar_l",
+        "1001:scar_l_a",
+        "tacz:aa12",
+        "tacz:ai_awp",
+        "tacz:ak47",
+        "tacz:aug",
+        "tacz:b93r",
+        "tacz:cz75",
+        "tacz:db_long",
+        "tacz:db_short",
+        "tacz:deagle",
+        "tacz:deagle_golden",
+        "tacz:fn_evolys",
+        "tacz:fn_fal",
+        "tacz:g36k",
+        "tacz:glock_17",
+        "tacz:hk416d",
+        "tacz:hk_g3",
+        "tacz:hk_mk23",
+        "tacz:hk_mp5a5",
+        "tacz:kar98",
+        "tacz:lonetrail",
+        "tacz:m1014",
+        "tacz:m107",
+        "tacz:m16a1",
+        "tacz:m16a4",
+        "tacz:m1911",
+        "tacz:m249",
+        "tacz:m4a1",
+        "tacz:m700",
+        "tacz:m870",
+        "tacz:m95",
+        "tacz:m9a4",
+        "tacz:mk14",
+        "tacz:p320",
+        "tacz:qbz_191",
+        "tacz:qbz_95",
+        "tacz:rhino357",
+        "tacz:rpk",
+        "tacz:scar_h",
+        "tacz:scar_l",
+        "tacz:sks_tactical",
+        "tacz:spas_12",
+        "tacz:spr15hb",
+        "tacz:springfield1873",
+        "tacz:taurus500",
+        "tacz:timeless50",
+        "tacz:type_81",
+        "tacz:ump45",
+        "tacz:uzi",
+        "tacz:vector45"
+      ],
+      "stats": {
+        "weight": 0.6,
+        "ads": {
+          "addend": 0.02
+        },
+        "armor_ignore": {
+          "multiplier": 0.5
+        },
+        "damage": {
+          "multiplier": 1.3
+        },
+        "ammo_speed": {
+          "multiplier": 0.9
+        },
+        "pierce": {
+          "multiplier": 0
+        },
+        "extended_mag_level": 3
+      }
+    },
+    {
+      "id": "tacz:ammo_mod_i",
+      "name": "燃烧弹",
+      "type": "extended_mag",
+      "data_id": "tacz:ammo_mod_i_data",
+      "display": "tacz:ammo_mod_i_display",
+      "zoom": [],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:ai_awp",
+        "1001:ai_awp_a",
+        "1001:m1911",
+        "1001:m1911_a",
+        "1001:m870",
+        "1001:m870_a",
+        "1001:scar_h",
+        "1001:scar_h_a",
+        "1001:scar_l",
+        "1001:scar_l_a",
+        "tacz:aa12",
+        "tacz:ai_awp",
+        "tacz:ak47",
+        "tacz:aug",
+        "tacz:b93r",
+        "tacz:cz75",
+        "tacz:db_long",
+        "tacz:db_short",
+        "tacz:deagle",
+        "tacz:deagle_golden",
+        "tacz:fn_evolys",
+        "tacz:fn_fal",
+        "tacz:g36k",
+        "tacz:glock_17",
+        "tacz:hk416d",
+        "tacz:hk_g3",
+        "tacz:hk_mk23",
+        "tacz:hk_mp5a5",
+        "tacz:kar98",
+        "tacz:lonetrail",
+        "tacz:m1014",
+        "tacz:m107",
+        "tacz:m16a1",
+        "tacz:m16a4",
+        "tacz:m1911",
+        "tacz:m249",
+        "tacz:m4a1",
+        "tacz:m700",
+        "tacz:m870",
+        "tacz:m95",
+        "tacz:m9a4",
+        "tacz:mk14",
+        "tacz:p320",
+        "tacz:qbz_191",
+        "tacz:qbz_95",
+        "tacz:rhino357",
+        "tacz:rpk",
+        "tacz:scar_h",
+        "tacz:scar_l",
+        "tacz:sks_tactical",
+        "tacz:spas_12",
+        "tacz:spr15hb",
+        "tacz:springfield1873",
+        "tacz:taurus500",
+        "tacz:timeless50",
+        "tacz:type_81",
+        "tacz:ump45",
+        "tacz:uzi",
+        "tacz:vector45"
+      ],
+      "stats": {
+        "weight": 0.6,
+        "ads": {
+          "addend": 0.02
+        },
+        "ignite": {
+          "entity": true
+        },
+        "armor_ignore": {
+          "multiplier": 0.8
+        },
+        "damage": {
+          "multiplier": 1.1
+        },
+        "ammo_speed": {
+          "multiplier": 1.0
+        },
+        "extended_mag_level": 3
+      }
+    },
+    {
+      "id": "tacz:ammo_mod_slug",
+      "name": "独头弹",
+      "type": "extended_mag",
+      "data_id": "tacz:ammo_mod_slug_data",
+      "display": "tacz:ammo_mod_slug_display",
+      "zoom": [],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:m870",
+        "1001:m870_a",
+        "tacz:aa12",
+        "tacz:db_long",
+        "tacz:db_short",
+        "tacz:m1014",
+        "tacz:m870",
+        "tacz:spas_12"
+      ],
+      "stats": {
+        "weight": 0.6,
+        "inaccuracy": {
+          "multiplier": 1
+        },
+        "aim_inaccuracy": {
+          "multiplier": 0.04
+        },
+        "armor_ignore": {
+          "function": "if (x > 0.5) then y = x*1.5 else y = x*1.75 end"
+        },
+        "damage": {
+          "multiplier": 0.9
+        },
+        "ammo_speed": {
+          "multiplier": 1.1
+        },
+        "extended_mag_level": 3
+      }
+    },
+    {
+      "id": "tacz:bayonet_6h3",
+      "name": "6H3 刺刀",
+      "type": "muzzle",
+      "data_id": "tacz:bayonet_6h3_data",
+      "display": "tacz:bayonet_6h3_display",
+      "zoom": [],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "tacz:ak47"
+      ],
+      "stats": {
+        "weight": 0.34,
+        "ads": {
+          "addend": 0.03
+        },
+        "melee": {
+          "distance": 2,
+          "range_angle": 45,
+          "damage": 5,
+          "knockback": 0.4,
+          "prep": 0.1
+        }
+      }
+    },
+    {
+      "id": "tacz:bayonet_m9",
+      "name": "M9 刺刀",
+      "type": "muzzle",
+      "data_id": "tacz:bayonet_m9_data",
+      "display": "tacz:bayonet_m9_display",
+      "zoom": [],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "tacz:aug",
+        "tacz:m16a1",
+        "tacz:m16a4",
+        "tacz:m4a1"
+      ],
+      "stats": {
+        "weight": 0.34,
+        "ads": {
+          "addend": 0.03
+        },
+        "melee": {
+          "distance": 2,
+          "range_angle": 45,
+          "cooldown": 0,
+          "damage": 6,
+          "knockback": 0.4,
+          "prep": 0.1
+        }
+      }
+    },
+    {
+      "id": "tacz:deagle_golden_long_barrel",
+      "name": ".357 黄金沙漠之鹰加长枪管",
+      "type": "muzzle",
+      "data_id": "tacz:deagle_golden_long_barrel_data",
+      "display": "tacz:deagle_golden_long_barrel_display",
+      "zoom": [],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "tacz:deagle_golden"
+      ],
+      "stats": {
+        "weight": 0.4,
+        "ads": {
+          "addend": 0.04
+        },
+        "inaccuracy": {
+          "multiplier": 0.9
+        },
+        "aim_inaccuracy": {
+          "multiplier": 0.85
+        },
+        "recoil": {
+          "pitch": {
+            "multiplier": 0.8
+          },
+          "yaw": {
+            "multiplier": 0.8
+          }
+        },
+        "effective_range": {
+          "addend": 5
+        },
+        "silence": {
+          "distance_addend": -12,
+          "use_silence_sound": true
+        }
+      }
+    },
+    {
+      "id": "tacz:extended_mag_1",
+      "name": "重型弹药扩容弹匣",
+      "type": "extended_mag",
+      "data_id": "tacz:extended_mag_1_data",
+      "display": "tacz:extended_mag_1_display",
+      "zoom": [],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:mk18",
+        "1001:mk18_a",
+        "1001:scar_h",
+        "1001:scar_h_a",
+        "1001:scar_l",
+        "1001:scar_l_a",
+        "tacz:aa12",
+        "tacz:ak47",
+        "tacz:aug",
+        "tacz:fn_evolys",
+        "tacz:fn_fal",
+        "tacz:g36k",
+        "tacz:hk416d",
+        "tacz:hk_g3",
+        "tacz:m16a1",
+        "tacz:m16a4",
+        "tacz:m249",
+        "tacz:m4a1",
+        "tacz:mk14",
+        "tacz:qbz_191",
+        "tacz:qbz_95",
+        "tacz:rpk",
+        "tacz:scar_h",
+        "tacz:scar_l",
+        "tacz:sks_tactical",
+        "tacz:spr15hb",
+        "tacz:type_81"
+      ],
+      "stats": {
+        "weight": 0.4,
+        "ads": {
+          "addend": 0.01
+        },
+        "extended_mag_level": 1
+      }
+    },
+    {
+      "id": "tacz:extended_mag_2",
+      "name": "重型弹药扩容弹匣",
+      "type": "extended_mag",
+      "data_id": "tacz:extended_mag_2_data",
+      "display": "tacz:extended_mag_2_display",
+      "zoom": [],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:mk18",
+        "1001:mk18_a",
+        "1001:scar_h",
+        "1001:scar_h_a",
+        "1001:scar_l",
+        "1001:scar_l_a",
+        "tacz:aa12",
+        "tacz:ak47",
+        "tacz:aug",
+        "tacz:fn_evolys",
+        "tacz:fn_fal",
+        "tacz:g36k",
+        "tacz:hk416d",
+        "tacz:hk_g3",
+        "tacz:m16a1",
+        "tacz:m16a4",
+        "tacz:m249",
+        "tacz:m4a1",
+        "tacz:mk14",
+        "tacz:qbz_191",
+        "tacz:qbz_95",
+        "tacz:rpk",
+        "tacz:scar_h",
+        "tacz:scar_l",
+        "tacz:sks_tactical",
+        "tacz:spr15hb",
+        "tacz:type_81"
+      ],
+      "stats": {
+        "weight": 0.6,
+        "ads": {
+          "addend": 0.025
+        },
+        "extended_mag_level": 2
+      }
+    },
+    {
+      "id": "tacz:extended_mag_3",
+      "name": "重型弹药扩容弹匣",
+      "type": "extended_mag",
+      "data_id": "tacz:extended_mag_3_data",
+      "display": "tacz:extended_mag_3_display",
+      "zoom": [],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:mk18",
+        "1001:mk18_a",
+        "1001:scar_h",
+        "1001:scar_h_a",
+        "1001:scar_l",
+        "1001:scar_l_a",
+        "tacz:aa12",
+        "tacz:ak47",
+        "tacz:aug",
+        "tacz:fn_evolys",
+        "tacz:fn_fal",
+        "tacz:g36k",
+        "tacz:hk416d",
+        "tacz:hk_g3",
+        "tacz:m16a1",
+        "tacz:m16a4",
+        "tacz:m249",
+        "tacz:m4a1",
+        "tacz:mk14",
+        "tacz:qbz_191",
+        "tacz:qbz_95",
+        "tacz:rpk",
+        "tacz:scar_h",
+        "tacz:scar_l",
+        "tacz:sks_tactical",
+        "tacz:spr15hb",
+        "tacz:type_81"
+      ],
+      "stats": {
+        "weight": 0.8,
+        "ads": {
+          "addend": 0.045
+        },
+        "extended_mag_level": 3
+      }
+    },
+    {
+      "id": "tacz:grip_cobra",
+      "name": "SI 三角阻手",
+      "type": "grip",
+      "data_id": "tacz:grip_cobra_data",
+      "display": "tacz:grip_cobra_display",
+      "zoom": [],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:scar_h",
+        "1001:scar_h_a",
+        "1001:scar_l",
+        "1001:scar_l_a",
+        "create_armorer:rifle_assult_crane",
+        "create_armorer:sniper_semi_clockwork",
+        "create_armorer:sniper_semi_m1",
+        "tacz:aa12",
+        "tacz:fn_evolys",
+        "tacz:fn_fal",
+        "tacz:g36k",
+        "tacz:hk416d",
+        "tacz:hk_g3",
+        "tacz:hk_mp5a5",
+        "tacz:m16a4",
+        "tacz:m249",
+        "tacz:m4a1",
+        "tacz:mk14",
+        "tacz:qbz_191",
+        "tacz:qbz_95",
+        "tacz:scar_h",
+        "tacz:scar_l",
+        "tacz:sks_tactical",
+        "tacz:spr15hb",
+        "tacz:ump45"
+      ],
+      "stats": {
+        "weight": 0.08,
+        "ads": {
+          "multiplier": 0.85
+        }
+      }
+    },
+    {
+      "id": "tacz:grip_cqr",
+      "name": "CQR 战术握把",
+      "type": "grip",
+      "data_id": "tacz:grip_cqr_data",
+      "display": "tacz:grip_cqr_display",
+      "zoom": [],
+      "recipe": false,
+      "hidden": true,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:scar_h",
+        "1001:scar_h_a",
+        "1001:scar_l",
+        "1001:scar_l_a",
+        "create_armorer:rifle_assult_crane",
+        "create_armorer:sniper_semi_clockwork",
+        "create_armorer:sniper_semi_m1",
+        "tacz:aa12",
+        "tacz:fn_evolys",
+        "tacz:fn_fal",
+        "tacz:g36k",
+        "tacz:hk416d",
+        "tacz:hk_g3",
+        "tacz:hk_mp5a5",
+        "tacz:m16a4",
+        "tacz:m249",
+        "tacz:m4a1",
+        "tacz:mk14",
+        "tacz:qbz_191",
+        "tacz:qbz_95",
+        "tacz:scar_h",
+        "tacz:scar_l",
+        "tacz:sks_tactical",
+        "tacz:spr15hb",
+        "tacz:ump45"
+      ],
+      "stats": {
+        "weight": 0.167,
+        "ads": {
+          "multiplier": 0.85
+        },
+        "recoil": {
+          "pitch": {
+            "multiplier": 0.92
+          },
+          "yaw": {
+            "multiplier": 0.92
+          }
+        }
+      }
+    },
+    {
+      "id": "tacz:grip_magpul_afg_2",
+      "name": "塔伦 AFG2 阻手",
+      "type": "grip",
+      "data_id": "tacz:grip_magpul_afg_2_data",
+      "display": "tacz:grip_magpul_afg_2_display",
+      "zoom": [],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:scar_h",
+        "1001:scar_h_a",
+        "1001:scar_l",
+        "1001:scar_l_a",
+        "create_armorer:rifle_assult_crane",
+        "create_armorer:sniper_semi_clockwork",
+        "create_armorer:sniper_semi_m1",
+        "tacz:aa12",
+        "tacz:fn_evolys",
+        "tacz:fn_fal",
+        "tacz:g36k",
+        "tacz:hk416d",
+        "tacz:hk_g3",
+        "tacz:hk_mp5a5",
+        "tacz:m16a4",
+        "tacz:m249",
+        "tacz:m4a1",
+        "tacz:mk14",
+        "tacz:qbz_191",
+        "tacz:qbz_95",
+        "tacz:scar_h",
+        "tacz:scar_l",
+        "tacz:sks_tactical",
+        "tacz:spr15hb",
+        "tacz:ump45"
+      ],
+      "stats": {
+        "weight": 0.2,
+        "ads": {
+          "multiplier": 0.95
+        },
+        "inaccuracy": {
+          "multiplier": 1.1
+        },
+        "recoil": {
+          "pitch": {
+            "multiplier": 0.85
+          }
+        }
+      }
+    },
+    {
+      "id": "tacz:grip_osovets_black",
+      "name": "P-2 战术垂直握把",
+      "type": "grip",
+      "data_id": "tacz:grip_osovets_black_data",
+      "display": "tacz:grip_osovets_black_display",
+      "zoom": [],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:scar_h",
+        "1001:scar_h_a",
+        "1001:scar_l",
+        "1001:scar_l_a",
+        "create_armorer:rifle_assult_crane",
+        "create_armorer:sniper_semi_clockwork",
+        "create_armorer:sniper_semi_m1",
+        "tacz:aa12",
+        "tacz:fn_evolys",
+        "tacz:fn_fal",
+        "tacz:g36k",
+        "tacz:hk416d",
+        "tacz:hk_g3",
+        "tacz:hk_mp5a5",
+        "tacz:m16a4",
+        "tacz:m249",
+        "tacz:m4a1",
+        "tacz:mk14",
+        "tacz:qbz_191",
+        "tacz:qbz_95",
+        "tacz:scar_h",
+        "tacz:scar_l",
+        "tacz:sks_tactical",
+        "tacz:spr15hb",
+        "tacz:ump45",
+        "tacz:vector45"
+      ],
+      "stats": {
+        "weight": 0.125,
+        "recoil": {
+          "yaw": {
+            "multiplier": 0.75
+          }
+        }
+      }
+    },
+    {
+      "id": "tacz:grip_rk0",
+      "name": "RK-0 垂直握把",
+      "type": "grip",
+      "data_id": "tacz:grip_rk0_data",
+      "display": "tacz:grip_rk0_display",
+      "zoom": [],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:scar_h",
+        "1001:scar_h_a",
+        "1001:scar_l",
+        "1001:scar_l_a",
+        "create_armorer:rifle_assult_crane",
+        "create_armorer:sniper_semi_clockwork",
+        "create_armorer:sniper_semi_m1",
+        "tacz:aa12",
+        "tacz:fn_evolys",
+        "tacz:fn_fal",
+        "tacz:g36k",
+        "tacz:hk416d",
+        "tacz:hk_g3",
+        "tacz:hk_mp5a5",
+        "tacz:m16a4",
+        "tacz:m249",
+        "tacz:m4a1",
+        "tacz:mk14",
+        "tacz:qbz_191",
+        "tacz:qbz_95",
+        "tacz:scar_h",
+        "tacz:scar_l",
+        "tacz:sks_tactical",
+        "tacz:spr15hb",
+        "tacz:ump45",
+        "tacz:vector45"
+      ],
+      "stats": {
+        "weight": 0.138,
+        "recoil": {
+          "pitch": {
+            "multiplier": 0.8
+          }
+        }
+      }
+    },
+    {
+      "id": "tacz:grip_rk1_b25u",
+      "name": "RK-1 斜握把",
+      "type": "grip",
+      "data_id": "tacz:grip_rk1_b25u_data",
+      "display": "tacz:grip_rk1_b25u_display",
+      "zoom": [],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:scar_h",
+        "1001:scar_h_a",
+        "1001:scar_l",
+        "1001:scar_l_a",
+        "create_armorer:rifle_assult_crane",
+        "create_armorer:sniper_semi_clockwork",
+        "create_armorer:sniper_semi_m1",
+        "tacz:aa12",
+        "tacz:fn_evolys",
+        "tacz:fn_fal",
+        "tacz:g36k",
+        "tacz:hk416d",
+        "tacz:hk_g3",
+        "tacz:hk_mp5a5",
+        "tacz:m16a4",
+        "tacz:m249",
+        "tacz:m4a1",
+        "tacz:mk14",
+        "tacz:qbz_191",
+        "tacz:qbz_95",
+        "tacz:scar_h",
+        "tacz:scar_l",
+        "tacz:sks_tactical",
+        "tacz:spr15hb",
+        "tacz:ump45",
+        "tacz:vector45"
+      ],
+      "stats": {
+        "weight": 0.18,
+        "ads": {
+          "addend": 0.18
+        },
+        "recoil": {
+          "yaw": {
+            "multiplier": 0.66
+          }
+        },
+        "inaccuracy": {
+          "multiplier": 0.48
+        },
+        "aim_inaccuracy": {
+          "multiplier": 1.25
+        }
+      }
+    },
+    {
+      "id": "tacz:grip_rk6",
+      "name": "RK-6 轻型阻手",
+      "type": "grip",
+      "data_id": "tacz:grip_rk6_data",
+      "display": "tacz:grip_rk6_display",
+      "zoom": [],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:scar_h",
+        "1001:scar_h_a",
+        "1001:scar_l",
+        "1001:scar_l_a",
+        "create_armorer:rifle_assult_crane",
+        "create_armorer:sniper_semi_clockwork",
+        "create_armorer:sniper_semi_m1",
+        "tacz:aa12",
+        "tacz:fn_evolys",
+        "tacz:fn_fal",
+        "tacz:g36k",
+        "tacz:hk416d",
+        "tacz:hk_g3",
+        "tacz:hk_mp5a5",
+        "tacz:m16a4",
+        "tacz:m249",
+        "tacz:m4a1",
+        "tacz:mk14",
+        "tacz:qbz_191",
+        "tacz:qbz_95",
+        "tacz:scar_h",
+        "tacz:scar_l",
+        "tacz:sks_tactical",
+        "tacz:spr15hb",
+        "tacz:ump45",
+        "tacz:vector45"
+      ],
+      "stats": {
+        "weight": 0.1,
+        "ads": {
+          "multiplier": 0.85
+        },
+        "inaccuracy": {
+          "multiplier": 0.88
+        }
+      }
+    },
+    {
+      "id": "tacz:grip_se_5",
+      "name": "SE-5 斜握把",
+      "type": "grip",
+      "data_id": "tacz:grip_se_5_data",
+      "display": "tacz:grip_se_5_display",
+      "zoom": [],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:scar_h",
+        "1001:scar_h_a",
+        "1001:scar_l",
+        "1001:scar_l_a",
+        "create_armorer:rifle_assult_crane",
+        "create_armorer:sniper_semi_clockwork",
+        "create_armorer:sniper_semi_m1",
+        "tacz:aa12",
+        "tacz:fn_evolys",
+        "tacz:fn_fal",
+        "tacz:g36k",
+        "tacz:hk416d",
+        "tacz:hk_g3",
+        "tacz:hk_mp5a5",
+        "tacz:m16a4",
+        "tacz:m249",
+        "tacz:m4a1",
+        "tacz:mk14",
+        "tacz:qbz_191",
+        "tacz:qbz_95",
+        "tacz:scar_h",
+        "tacz:scar_l",
+        "tacz:sks_tactical",
+        "tacz:spr15hb",
+        "tacz:ump45"
+      ],
+      "stats": {
+        "weight": 0.09,
+        "ads": {
+          "multiplier": 0.85
+        },
+        "recoil": {
+          "pitch": {
+            "multiplier": 0.93
+          },
+          "yaw": {
+            "multiplier": 0.92
+          }
+        }
+      }
+    },
+    {
+      "id": "tacz:grip_td",
+      "name": "TD 骷髅斜握把",
+      "type": "grip",
+      "data_id": "tacz:grip_td_data",
+      "display": "tacz:grip_td_display",
+      "zoom": [],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:scar_h",
+        "1001:scar_h_a",
+        "1001:scar_l",
+        "1001:scar_l_a",
+        "create_armorer:rifle_assult_crane",
+        "create_armorer:sniper_semi_clockwork",
+        "create_armorer:sniper_semi_m1",
+        "tacz:aa12",
+        "tacz:fn_evolys",
+        "tacz:fn_fal",
+        "tacz:g36k",
+        "tacz:hk416d",
+        "tacz:hk_g3",
+        "tacz:hk_mp5a5",
+        "tacz:m16a4",
+        "tacz:m249",
+        "tacz:m4a1",
+        "tacz:mk14",
+        "tacz:qbz_191",
+        "tacz:qbz_95",
+        "tacz:scar_h",
+        "tacz:scar_l",
+        "tacz:sks_tactical",
+        "tacz:spr15hb",
+        "tacz:ump45",
+        "tacz:vector45"
+      ],
+      "stats": {
+        "weight": 0.133,
+        "aim_inaccuracy": {
+          "multiplier": 0.88
+        },
+        "inaccuracy": {
+          "multiplier": 0.88
+        }
+      }
+    },
+    {
+      "id": "tacz:grip_vertical_military",
+      "name": "名驹 军用制式握把",
+      "type": "grip",
+      "data_id": "tacz:grip_vertical_military_data",
+      "display": "tacz:grip_vertical_military_display",
+      "zoom": [],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:scar_h",
+        "1001:scar_h_a",
+        "1001:scar_l",
+        "1001:scar_l_a",
+        "create_armorer:rifle_assult_crane",
+        "create_armorer:sniper_semi_clockwork",
+        "create_armorer:sniper_semi_m1",
+        "tacz:aa12",
+        "tacz:fn_evolys",
+        "tacz:fn_fal",
+        "tacz:g36k",
+        "tacz:hk416d",
+        "tacz:hk_g3",
+        "tacz:hk_mp5a5",
+        "tacz:m16a4",
+        "tacz:m249",
+        "tacz:m4a1",
+        "tacz:mk14",
+        "tacz:qbz_191",
+        "tacz:qbz_95",
+        "tacz:scar_h",
+        "tacz:scar_l",
+        "tacz:sks_tactical",
+        "tacz:spr15hb",
+        "tacz:ump45",
+        "tacz:vector45"
+      ],
+      "stats": {
+        "weight": 0.25,
+        "ads": {
+          "multiplier": 1.02
+        },
+        "aim_inaccuracy": {
+          "multiplier": 0.85
+        },
+        "recoil": {
+          "pitch": {
+            "multiplier": 0.8
+          },
+          "yaw": {
+            "multiplier": 0.8
+          }
+        }
+      }
+    },
+    {
+      "id": "tacz:grip_vertical_ranger",
+      "name": "科赫 游骑兵重型握把",
+      "type": "grip",
+      "data_id": "tacz:grip_vertical_ranger_data",
+      "display": "tacz:grip_vertical_ranger_display",
+      "zoom": [],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:scar_h",
+        "1001:scar_h_a",
+        "1001:scar_l",
+        "1001:scar_l_a",
+        "create_armorer:rifle_assult_crane",
+        "create_armorer:sniper_semi_clockwork",
+        "create_armorer:sniper_semi_m1",
+        "tacz:aa12",
+        "tacz:fn_evolys",
+        "tacz:fn_fal",
+        "tacz:g36k",
+        "tacz:hk416d",
+        "tacz:hk_g3",
+        "tacz:hk_mp5a5",
+        "tacz:m16a4",
+        "tacz:m249",
+        "tacz:m4a1",
+        "tacz:mk14",
+        "tacz:qbz_191",
+        "tacz:qbz_95",
+        "tacz:scar_h",
+        "tacz:scar_l",
+        "tacz:sks_tactical",
+        "tacz:spr15hb",
+        "tacz:ump45",
+        "tacz:vector45"
+      ],
+      "stats": {
+        "weight": 0.8,
+        "ads": {
+          "multiplier": 1.05
+        },
+        "inaccuracy": {
+          "multiplier": 0.7
+        },
+        "sneak_inaccuracy": {
+          "multiplier": 0.75
+        },
+        "recoil": {
+          "pitch": {
+            "multiplier": 0.8
+          },
+          "yaw": {
+            "multiplier": 0.7
+          }
+        }
+      }
+    },
+    {
+      "id": "tacz:grip_vertical_talon",
+      "name": "塔伦 SG2 前握把",
+      "type": "grip",
+      "data_id": "tacz:grip_vertical_talon_data",
+      "display": "tacz:grip_vertical_talon_display",
+      "zoom": [],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:scar_h",
+        "1001:scar_h_a",
+        "1001:scar_l",
+        "1001:scar_l_a",
+        "create_armorer:rifle_assult_crane",
+        "create_armorer:sniper_semi_clockwork",
+        "create_armorer:sniper_semi_m1",
+        "tacz:aa12",
+        "tacz:fn_evolys",
+        "tacz:fn_fal",
+        "tacz:g36k",
+        "tacz:hk416d",
+        "tacz:hk_g3",
+        "tacz:hk_mp5a5",
+        "tacz:m16a4",
+        "tacz:m249",
+        "tacz:m4a1",
+        "tacz:mk14",
+        "tacz:qbz_191",
+        "tacz:qbz_95",
+        "tacz:scar_h",
+        "tacz:scar_l",
+        "tacz:sks_tactical",
+        "tacz:spr15hb",
+        "tacz:ump45",
+        "tacz:vector45"
+      ],
+      "stats": {
+        "weight": 0.2,
+        "ads": {
+          "multiplier": 1.01
+        },
+        "aim_inaccuracy": {
+          "multiplier": 0.8
+        },
+        "recoil": {
+          "pitch": {
+            "multiplier": 0.85
+          }
+        }
+      }
+    },
+    {
+      "id": "tacz:laser_compact",
+      "name": "米利泰克 小型激光指示器",
+      "type": "laser",
+      "data_id": "tacz:laser_compact_data",
+      "display": "tacz:laser_compact_display",
+      "zoom": [],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:scar_h",
+        "1001:scar_h_a",
+        "1001:scar_l",
+        "1001:scar_l_a",
+        "tacz:deagle",
+        "tacz:deagle_golden",
+        "tacz:fn_fal",
+        "tacz:g36k",
+        "tacz:glock_17",
+        "tacz:hk416d",
+        "tacz:hk_g3",
+        "tacz:hk_mk23",
+        "tacz:hk_mp5a5",
+        "tacz:lonetrail",
+        "tacz:m16a4",
+        "tacz:m4a1",
+        "tacz:m9a4",
+        "tacz:mk14",
+        "tacz:p320",
+        "tacz:p90",
+        "tacz:qbz_191",
+        "tacz:rhino357",
+        "tacz:scar_h",
+        "tacz:scar_l",
+        "tacz:taurus500",
+        "tacz:timeless50",
+        "tacz:ump45",
+        "tacz:vector45"
+      ],
+      "stats": {
+        "weight": 0.13,
+        "aim_inaccuracy": {
+          "multiplier": 0.6
+        },
+        "inaccuracy": {
+          "multiplier": 0.7
+        },
+        "sneak_inaccuracy": {
+          "multiplier": 0.7
+        }
+      }
+    },
+    {
+      "id": "tacz:laser_lopro",
+      "name": "低姿战术激光指示器",
+      "type": "laser",
+      "data_id": "tacz:laser_lopro_data",
+      "display": "tacz:laser_lopro_display",
+      "zoom": [],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:scar_h",
+        "1001:scar_h_a",
+        "1001:scar_l",
+        "1001:scar_l_a",
+        "tacz:aug",
+        "tacz:fn_fal",
+        "tacz:g36k",
+        "tacz:hk416d",
+        "tacz:hk_g3",
+        "tacz:m16a4",
+        "tacz:m4a1",
+        "tacz:mk14",
+        "tacz:qbz_191",
+        "tacz:qbz_95",
+        "tacz:scar_h",
+        "tacz:scar_l"
+      ],
+      "stats": {
+        "weight": 1,
+        "ads": {
+          "addend": 0.12
+        },
+        "aim_inaccuracy": {
+          "multiplier": 0.25
+        },
+        "inaccuracy": {
+          "multiplier": 0.75
+        },
+        "sneak_inaccuracy": {
+          "multiplier": 0.5
+        }
+      }
+    },
+    {
+      "id": "tacz:laser_nightstick",
+      "name": "夜槌 便携式激光指示器",
+      "type": "laser",
+      "data_id": "tacz:laser_nightstick_data",
+      "display": "tacz:laser_nightstick_display",
+      "zoom": [],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:scar_h",
+        "1001:scar_h_a",
+        "1001:scar_l",
+        "1001:scar_l_a",
+        "tacz:deagle",
+        "tacz:deagle_golden",
+        "tacz:fn_fal",
+        "tacz:g36k",
+        "tacz:glock_17",
+        "tacz:hk416d",
+        "tacz:hk_g3",
+        "tacz:hk_mk23",
+        "tacz:hk_mp5a5",
+        "tacz:lonetrail",
+        "tacz:m16a4",
+        "tacz:m4a1",
+        "tacz:m9a4",
+        "tacz:mk14",
+        "tacz:p320",
+        "tacz:p90",
+        "tacz:qbz_191",
+        "tacz:rhino357",
+        "tacz:scar_h",
+        "tacz:scar_l",
+        "tacz:taurus500",
+        "tacz:timeless50",
+        "tacz:ump45",
+        "tacz:vector45"
+      ],
+      "stats": {
+        "weight": 0.2,
+        "ads": {
+          "addend": 0.06
+        },
+        "sneak_inaccuracy": {
+          "multiplier": 0.75
+        },
+        "inaccuracy": {
+          "multiplier": 0.6
+        }
+      }
+    },
+    {
+      "id": "tacz:laser_peq15",
+      "name": "PEQ-15 激光指示器",
+      "type": "laser",
+      "data_id": "tacz:laser_peq15_data",
+      "display": "tacz:laser_peq15_display",
+      "zoom": [],
+      "recipe": false,
+      "hidden": true,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:scar_h",
+        "1001:scar_h_a",
+        "1001:scar_l",
+        "1001:scar_l_a",
+        "tacz:aug",
+        "tacz:fn_fal",
+        "tacz:g36k",
+        "tacz:hk416d",
+        "tacz:hk_g3",
+        "tacz:m16a4",
+        "tacz:m4a1",
+        "tacz:mk14",
+        "tacz:qbz_191",
+        "tacz:qbz_95",
+        "tacz:scar_h",
+        "tacz:scar_l"
+      ],
+      "stats": {
+        "weight": 0.133,
+        "ads": {
+          "addend": -0.03
+        },
+        "aim_inaccuracy": {
+          "multiplier": 0.88
+        },
+        "sneak_inaccuracy": {
+          "multiplier": 0.5
+        }
+      }
+    },
+    {
+      "id": "tacz:laser_peq6",
+      "name": "PEQ6 集成激光瞄准模块",
+      "type": "laser",
+      "data_id": "tacz:laser_peq6_data",
+      "display": "tacz:laser_peq6_display",
+      "zoom": [],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "tacz:hk_mk23"
+      ],
+      "stats": {
+        "weight": 0.25,
+        "ads": {
+          "addend": 0.07
+        },
+        "head_shot": {
+          "addend": 0.25
+        },
+        "sneak_inaccuracy": {
+          "multiplier": 0.35
+        },
+        "inaccuracy": {
+          "multiplier": 0.5
+        },
+        "lie_inaccuracy": {
+          "multiplier": 0.75
+        },
+        "aim_inaccuracy": {
+          "multiplier": 0.5
+        }
+      }
+    },
+    {
+      "id": "tacz:light_extended_mag_1",
+      "name": "轻型弹药扩容弹匣",
+      "type": "extended_mag",
+      "data_id": "tacz:light_extended_mag_1_data",
+      "display": "tacz:light_extended_mag_1_display",
+      "zoom": [],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:m1911",
+        "1001:m1911_a",
+        "tacz:b93r",
+        "tacz:cz75",
+        "tacz:deagle",
+        "tacz:deagle_golden",
+        "tacz:glock_17",
+        "tacz:hk_mk23",
+        "tacz:hk_mp5a5",
+        "tacz:m1911",
+        "tacz:m9a4",
+        "tacz:p320",
+        "tacz:timeless50",
+        "tacz:ump45",
+        "tacz:uzi",
+        "tacz:vector45"
+      ],
+      "stats": {
+        "weight": 0.2,
+        "ads": {
+          "addend": 0.01
+        },
+        "extended_mag_level": 1
+      }
+    },
+    {
+      "id": "tacz:light_extended_mag_2",
+      "name": "轻型弹药扩容弹匣",
+      "type": "extended_mag",
+      "data_id": "tacz:light_extended_mag_2_data",
+      "display": "tacz:light_extended_mag_2_display",
+      "zoom": [],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:m1911",
+        "1001:m1911_a",
+        "tacz:b93r",
+        "tacz:cz75",
+        "tacz:deagle",
+        "tacz:deagle_golden",
+        "tacz:glock_17",
+        "tacz:hk_mk23",
+        "tacz:hk_mp5a5",
+        "tacz:m1911",
+        "tacz:m9a4",
+        "tacz:p320",
+        "tacz:timeless50",
+        "tacz:ump45",
+        "tacz:uzi",
+        "tacz:vector45"
+      ],
+      "stats": {
+        "weight": 0.3,
+        "ads": {
+          "addend": 0.02
+        },
+        "extended_mag_level": 2
+      }
+    },
+    {
+      "id": "tacz:light_extended_mag_3",
+      "name": "轻型弹药扩容弹匣",
+      "type": "extended_mag",
+      "data_id": "tacz:light_extended_mag_3_data",
+      "display": "tacz:light_extended_mag_3_display",
+      "zoom": [],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:m1911",
+        "1001:m1911_a",
+        "tacz:b93r",
+        "tacz:cz75",
+        "tacz:deagle",
+        "tacz:deagle_golden",
+        "tacz:glock_17",
+        "tacz:hk_mk23",
+        "tacz:hk_mp5a5",
+        "tacz:m1911",
+        "tacz:m9a4",
+        "tacz:p320",
+        "tacz:timeless50",
+        "tacz:ump45",
+        "tacz:uzi",
+        "tacz:vector45"
+      ],
+      "stats": {
+        "weight": 0.4,
+        "ads": {
+          "addend": 0.03
+        },
+        "extended_mag_level": 3
+      }
+    },
+    {
+      "id": "tacz:muzzle_brake_cthulhu",
+      "name": "克苏鲁 K7 制退器",
+      "type": "muzzle",
+      "data_id": "tacz:muzzle_brake_cthulhu_data",
+      "display": "tacz:muzzle_brake_cthulhu_display",
+      "zoom": [],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:mk18",
+        "1001:mk18_a",
+        "1001:scar_h",
+        "1001:scar_h_a",
+        "1001:scar_l",
+        "1001:scar_l_a",
+        "create_armorer:mg_platemag_flywheel",
+        "create_armorer:rifle_assult_crane",
+        "create_armorer:smg_auto_crank",
+        "tacz:ak47",
+        "tacz:aug",
+        "tacz:fn_evolys",
+        "tacz:fn_fal",
+        "tacz:g36k",
+        "tacz:hk416d",
+        "tacz:hk_g3",
+        "tacz:hk_mp5a5",
+        "tacz:m16a1",
+        "tacz:m16a4",
+        "tacz:m249",
+        "tacz:m4a1",
+        "tacz:m700",
+        "tacz:mk14",
+        "tacz:p90",
+        "tacz:qbz_191",
+        "tacz:qbz_95",
+        "tacz:rpk",
+        "tacz:scar_h",
+        "tacz:scar_l",
+        "tacz:sks_tactical",
+        "tacz:spr15hb",
+        "tacz:type_81",
+        "tacz:ump45",
+        "tacz:uzi",
+        "tacz:vector45"
+      ],
+      "stats": {
+        "ads": {
+          "addend": 0.02
+        },
+        "inaccuracy": {
+          "multiplier": 1.1
+        },
+        "aim_inaccuracy": {
+          "multiplier": 0.9
+        },
+        "recoil": {
+          "pitch": {
+            "multiplier": 0.85
+          },
+          "yaw": {
+            "multiplier": 0.8
+          }
+        }
+      }
+    },
+    {
+      "id": "tacz:muzzle_brake_cyclone_d2",
+      "name": "气旋 D2 枪口制退器",
+      "type": "muzzle",
+      "data_id": "tacz:muzzle_brake_cyclone_d2_data",
+      "display": "tacz:muzzle_brake_cyclone_d2_display",
+      "zoom": [],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:mk18",
+        "1001:mk18_a",
+        "1001:scar_h",
+        "1001:scar_h_a",
+        "1001:scar_l",
+        "1001:scar_l_a",
+        "create_armorer:mg_platemag_flywheel",
+        "create_armorer:rifle_assult_crane",
+        "create_armorer:smg_auto_crank",
+        "tacz:ak47",
+        "tacz:aug",
+        "tacz:fn_evolys",
+        "tacz:fn_fal",
+        "tacz:g36k",
+        "tacz:hk416d",
+        "tacz:hk_g3",
+        "tacz:hk_mp5a5",
+        "tacz:m16a1",
+        "tacz:m16a4",
+        "tacz:m249",
+        "tacz:m4a1",
+        "tacz:m700",
+        "tacz:mk14",
+        "tacz:p90",
+        "tacz:qbz_191",
+        "tacz:qbz_95",
+        "tacz:rpk",
+        "tacz:scar_h",
+        "tacz:scar_l",
+        "tacz:sks_tactical",
+        "tacz:spr15hb",
+        "tacz:type_81",
+        "tacz:ump45",
+        "tacz:uzi",
+        "tacz:vector45"
+      ],
+      "stats": {
+        "ads": {
+          "addend": 0.02
+        },
+        "inaccuracy": {
+          "multiplier": 1.1
+        },
+        "recoil": {
+          "pitch": {
+            "multiplier": 0.8
+          },
+          "yaw": {
+            "multiplier": 0.7
+          }
+        }
+      }
+    },
+    {
+      "id": "tacz:muzzle_brake_mastiff_sg",
+      "name": "獒犬 制退器",
+      "type": "muzzle",
+      "data_id": "tacz:muzzle_brake_mastiff_sg_data",
+      "display": "tacz:muzzle_brake_mastiff_sg_display",
+      "zoom": [],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "tacz:aa12",
+        "tacz:m1014",
+        "tacz:m870",
+        "tacz:spas_12"
+      ],
+      "stats": {
+        "weight": 0.25,
+        "ads": {
+          "addend": 0.08
+        },
+        "inaccuracy": {
+          "multiplier": 1.25
+        },
+        "aim_inaccuracy": {
+          "multiplier": 1.1
+        },
+        "recoil": {
+          "pitch": {
+            "multiplier": 0.65
+          },
+          "yaw": {
+            "multiplier": 0.7
+          }
+        }
+      }
+    },
+    {
+      "id": "tacz:muzzle_brake_pioneer",
+      "name": "先锋 A3 制退器",
+      "type": "muzzle",
+      "data_id": "tacz:muzzle_brake_pioneer_data",
+      "display": "tacz:muzzle_brake_pioneer_display",
+      "zoom": [],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:mk18",
+        "1001:mk18_a",
+        "1001:scar_h",
+        "1001:scar_h_a",
+        "1001:scar_l",
+        "1001:scar_l_a",
+        "create_armorer:mg_platemag_flywheel",
+        "create_armorer:rifle_assult_crane",
+        "create_armorer:smg_auto_crank",
+        "tacz:ak47",
+        "tacz:aug",
+        "tacz:fn_evolys",
+        "tacz:fn_fal",
+        "tacz:g36k",
+        "tacz:hk416d",
+        "tacz:hk_g3",
+        "tacz:hk_mp5a5",
+        "tacz:m16a1",
+        "tacz:m16a4",
+        "tacz:m249",
+        "tacz:m4a1",
+        "tacz:m700",
+        "tacz:mk14",
+        "tacz:p90",
+        "tacz:qbz_191",
+        "tacz:qbz_95",
+        "tacz:rpk",
+        "tacz:scar_h",
+        "tacz:scar_l",
+        "tacz:sks_tactical",
+        "tacz:spr15hb",
+        "tacz:type_81",
+        "tacz:ump45",
+        "tacz:uzi",
+        "tacz:vector45"
+      ],
+      "stats": {
+        "ads": {
+          "addend": 0.02
+        },
+        "inaccuracy": {
+          "multiplier": 1.15
+        },
+        "recoil": {
+          "pitch": {
+            "multiplier": 0.33
+          },
+          "yaw": {
+            "multiplier": 1.33
+          }
+        }
+      }
+    },
+    {
+      "id": "tacz:muzzle_brake_timeless50",
+      "name": "永恒 .50口径制退器",
+      "type": "muzzle",
+      "data_id": "tacz:muzzle_brake_timeless50_data",
+      "display": "tacz:muzzle_brake_timeless50_display",
+      "zoom": [],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "tacz:timeless50"
+      ],
+      "stats": {
+        "ads": {
+          "addend": 0.03
+        },
+        "recoil": {
+          "pitch": {
+            "multiplier": 0.35
+          },
+          "yaw": {
+            "multiplier": 0.75
+          }
+        },
+        "inaccuracy": {
+          "multiplier": 0.6
+        },
+        "sneak_inaccuracy": {
+          "multiplier": 0.5
+        }
+      }
+    },
+    {
+      "id": "tacz:muzzle_brake_trex",
+      "name": "霸王龙 重型制退器",
+      "type": "muzzle",
+      "data_id": "tacz:muzzle_brake_trex_data",
+      "display": "tacz:muzzle_brake_trex_display",
+      "zoom": [],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:mk18",
+        "1001:mk18_a",
+        "1001:scar_h",
+        "1001:scar_h_a",
+        "1001:scar_l",
+        "1001:scar_l_a",
+        "create_armorer:mg_platemag_flywheel",
+        "create_armorer:rifle_assult_crane",
+        "create_armorer:smg_auto_crank",
+        "tacz:ak47",
+        "tacz:aug",
+        "tacz:fn_evolys",
+        "tacz:fn_fal",
+        "tacz:g36k",
+        "tacz:hk416d",
+        "tacz:hk_g3",
+        "tacz:hk_mp5a5",
+        "tacz:m16a1",
+        "tacz:m16a4",
+        "tacz:m249",
+        "tacz:m4a1",
+        "tacz:m700",
+        "tacz:mk14",
+        "tacz:p90",
+        "tacz:qbz_191",
+        "tacz:qbz_95",
+        "tacz:rpk",
+        "tacz:scar_h",
+        "tacz:scar_l",
+        "tacz:sks_tactical",
+        "tacz:spr15hb",
+        "tacz:type_81",
+        "tacz:ump45",
+        "tacz:uzi",
+        "tacz:vector45"
+      ],
+      "stats": {
+        "weight": 0.5,
+        "ads": {
+          "addend": 0.03
+        },
+        "recoil": {
+          "pitch": {
+            "multiplier": 0.66
+          },
+          "yaw": {
+            "multiplier": 0.95
+          }
+        }
+      }
+    },
+    {
+      "id": "tacz:muzzle_choke_sg",
+      "name": "扼流器",
+      "type": "muzzle",
+      "data_id": "tacz:muzzle_choke_sg_data",
+      "display": "tacz:muzzle_choke_sg_display",
+      "zoom": [],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "tacz:aa12",
+        "tacz:m1014",
+        "tacz:m870",
+        "tacz:spas_12"
+      ],
+      "stats": {
+        "ads": {
+          "addend": 0.05
+        },
+        "inaccuracy": {
+          "multiplier": 0.65
+        },
+        "aim_inaccuracy": {
+          "multiplier": 0.65
+        },
+        "sneak_inaccuracy": {
+          "multiplier": 0.65
+        },
+        "lie_inaccuracy": {
+          "multiplier": 0.65
+        },
+        "recoil": {
+          "pitch": {
+            "multiplier": 1.45
+          },
+          "yaw": {
+            "multiplier": 1.45
+          }
+        }
+      }
+    },
+    {
+      "id": "tacz:muzzle_compensator_trident",
+      "name": "风暴 三叉戟 枪口补偿器",
+      "type": "muzzle",
+      "data_id": "tacz:muzzle_compensator_trident_data",
+      "display": "tacz:muzzle_compensator_trident_display",
+      "zoom": [],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:mk18",
+        "1001:mk18_a",
+        "1001:scar_h",
+        "1001:scar_h_a",
+        "1001:scar_l",
+        "1001:scar_l_a",
+        "create_armorer:mg_platemag_flywheel",
+        "create_armorer:rifle_assult_crane",
+        "create_armorer:smg_auto_crank",
+        "tacz:ak47",
+        "tacz:aug",
+        "tacz:fn_evolys",
+        "tacz:fn_fal",
+        "tacz:g36k",
+        "tacz:hk416d",
+        "tacz:hk_g3",
+        "tacz:hk_mp5a5",
+        "tacz:m16a1",
+        "tacz:m16a4",
+        "tacz:m249",
+        "tacz:m4a1",
+        "tacz:m700",
+        "tacz:mk14",
+        "tacz:p90",
+        "tacz:qbz_191",
+        "tacz:qbz_95",
+        "tacz:rpk",
+        "tacz:scar_h",
+        "tacz:scar_l",
+        "tacz:sks_tactical",
+        "tacz:spr15hb",
+        "tacz:type_81",
+        "tacz:ump45",
+        "tacz:uzi",
+        "tacz:vector45"
+      ],
+      "stats": {
+        "ads": {
+          "addend": 0.01
+        },
+        "inaccuracy": {
+          "multiplier": 0.85
+        },
+        "recoil": {
+          "yaw": {
+            "multiplier": 0.6
+          }
+        }
+      }
+    },
+    {
+      "id": "tacz:muzzle_silencer_knight_qd",
+      "name": "骑士快拆消音器",
+      "type": "muzzle",
+      "data_id": "tacz:muzzle_silencer_knight_qd_data",
+      "display": "tacz:muzzle_silencer_knight_qd_display",
+      "zoom": [],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:ai_awp",
+        "1001:ai_awp_a",
+        "1001:mk18",
+        "1001:mk18_a",
+        "1001:scar_h",
+        "1001:scar_h_a",
+        "1001:scar_l",
+        "1001:scar_l_a",
+        "create_armorer:mg_platemag_flywheel",
+        "create_armorer:rifle_assult_crane",
+        "create_armorer:smg_auto_crank",
+        "tacz:ai_awp",
+        "tacz:ak47",
+        "tacz:aug",
+        "tacz:fn_evolys",
+        "tacz:fn_fal",
+        "tacz:g36k",
+        "tacz:hk416d",
+        "tacz:hk_g3",
+        "tacz:hk_mp5a5",
+        "tacz:m16a1",
+        "tacz:m16a4",
+        "tacz:m249",
+        "tacz:m4a1",
+        "tacz:m700",
+        "tacz:mk14",
+        "tacz:p90",
+        "tacz:qbz_191",
+        "tacz:qbz_95",
+        "tacz:rpk",
+        "tacz:scar_h",
+        "tacz:scar_l",
+        "tacz:sks_tactical",
+        "tacz:spr15hb",
+        "tacz:type_81",
+        "tacz:ump45",
+        "tacz:uzi",
+        "tacz:vector45"
+      ],
+      "stats": {
+        "weight": 0.35,
+        "ads": {
+          "addend": 0.02
+        },
+        "aim_inaccuracy": {
+          "multiplier": 0.75
+        },
+        "recoil": {
+          "pitch": {
+            "multiplier": 0.8
+          }
+        },
+        "silence": {
+          "distance_addend": -20,
+          "use_silence_sound": true
+        }
+      }
+    },
+    {
+      "id": "tacz:muzzle_silencer_mirage",
+      "name": "幻象 手枪消音器",
+      "type": "muzzle",
+      "data_id": "tacz:muzzle_silencer_mirage_data",
+      "display": "tacz:muzzle_silencer_mirage_display",
+      "zoom": [],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:m1911",
+        "1001:m1911_a",
+        "create_armorer:pistol_auto_stress",
+        "tacz:b93r",
+        "tacz:deagle",
+        "tacz:glock_17",
+        "tacz:hk_mk23",
+        "tacz:hk_mp5a5",
+        "tacz:m1911",
+        "tacz:m9a4",
+        "tacz:p320",
+        "tacz:p90",
+        "tacz:ump45",
+        "tacz:uzi",
+        "tacz:vector45"
+      ],
+      "stats": {
+        "weight": 0.15,
+        "head_shot": {
+          "multiplier": 1.25
+        },
+        "inaccuracy": {
+          "multiplier": 1.1
+        },
+        "effective_range": {
+          "multiplier": 0.8
+        },
+        "silence": {
+          "distance_addend": -24,
+          "use_silence_sound": true
+        }
+      }
+    },
+    {
+      "id": "tacz:muzzle_silencer_phantom_s1",
+      "name": "幽影 S1 消音器",
+      "type": "muzzle",
+      "data_id": "tacz:muzzle_silencer_phantom_s1_data",
+      "display": "tacz:muzzle_silencer_phantom_s1_display",
+      "zoom": [],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:ai_awp",
+        "1001:ai_awp_a",
+        "1001:mk18",
+        "1001:mk18_a",
+        "1001:scar_h",
+        "1001:scar_h_a",
+        "1001:scar_l",
+        "1001:scar_l_a",
+        "create_armorer:mg_platemag_flywheel",
+        "create_armorer:rifle_assult_crane",
+        "create_armorer:smg_auto_crank",
+        "tacz:ai_awp",
+        "tacz:ak47",
+        "tacz:aug",
+        "tacz:deagle_golden",
+        "tacz:fn_evolys",
+        "tacz:fn_fal",
+        "tacz:g36k",
+        "tacz:hk416d",
+        "tacz:hk_g3",
+        "tacz:hk_mp5a5",
+        "tacz:m16a1",
+        "tacz:m16a4",
+        "tacz:m249",
+        "tacz:m4a1",
+        "tacz:m700",
+        "tacz:mk14",
+        "tacz:p90",
+        "tacz:qbz_191",
+        "tacz:qbz_95",
+        "tacz:rpk",
+        "tacz:scar_h",
+        "tacz:scar_l",
+        "tacz:sks_tactical",
+        "tacz:spr15hb",
+        "tacz:type_81",
+        "tacz:ump45",
+        "tacz:uzi",
+        "tacz:vector45"
+      ],
+      "stats": {
+        "weight": 0.25,
+        "ads": {
+          "addend": 0.02
+        },
+        "inaccuracy": {
+          "multiplier": 1.1
+        },
+        "effective_range": {
+          "multiplier": 1.5
+        },
+        "rpm": {
+          "multiplier": 0.95
+        },
+        "silence": {
+          "distance_addend": -20,
+          "use_silence_sound": true
+        }
+      }
+    },
+    {
+      "id": "tacz:muzzle_silencer_ptilopsis",
+      "name": "PO-2 “白面鸮” 手枪消音器",
+      "type": "muzzle",
+      "data_id": "tacz:muzzle_silencer_ptilopsis_data",
+      "display": "tacz:muzzle_silencer_ptilopsis_display",
+      "zoom": [],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:m1911",
+        "1001:m1911_a",
+        "create_armorer:pistol_auto_stress",
+        "tacz:b93r",
+        "tacz:deagle",
+        "tacz:glock_17",
+        "tacz:hk_mk23",
+        "tacz:hk_mp5a5",
+        "tacz:m1911",
+        "tacz:m9a4",
+        "tacz:p320",
+        "tacz:p90",
+        "tacz:ump45",
+        "tacz:uzi",
+        "tacz:vector45"
+      ],
+      "stats": {
+        "weight": 0.4,
+        "ads": {
+          "addend": 0.06
+        },
+        "inaccuracy": {
+          "multiplier": 0.8
+        },
+        "effective_range": {
+          "multiplier": 1.25
+        },
+        "silence": {
+          "distance_addend": -24,
+          "use_silence_sound": true
+        }
+      }
+    },
+    {
+      "id": "tacz:muzzle_silencer_sg",
+      "name": "12号口径消音器",
+      "type": "muzzle",
+      "data_id": "tacz:muzzle_silencer_sg_data",
+      "display": "tacz:muzzle_silencer_sg_display",
+      "zoom": [],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "tacz:aa12",
+        "tacz:m1014",
+        "tacz:m870",
+        "tacz:spas_12"
+      ],
+      "stats": {
+        "weight": 0.4,
+        "ads": {
+          "addend": 0.1
+        },
+        "inaccuracy": {
+          "multiplier": 0.95
+        },
+        "aim_inaccuracy": {
+          "multiplier": 0.9
+        },
+        "effective_range": {
+          "multiplier": 1.5
+        },
+        "rpm": {
+          "multiplier": 0.95
+        },
+        "recoil": {
+          "pitch": {
+            "multiplier": 0.9
+          }
+        },
+        "silence": {
+          "distance_addend": -20,
+          "use_silence_sound": true
+        }
+      }
+    },
+    {
+      "id": "tacz:muzzle_silencer_ursus",
+      "name": "乌萨斯制式消音器",
+      "type": "muzzle",
+      "data_id": "tacz:muzzle_silencer_ursus_data",
+      "display": "tacz:muzzle_silencer_ursus_display",
+      "zoom": [],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:ai_awp",
+        "1001:ai_awp_a",
+        "1001:mk18",
+        "1001:mk18_a",
+        "1001:scar_h",
+        "1001:scar_h_a",
+        "1001:scar_l",
+        "1001:scar_l_a",
+        "create_armorer:mg_platemag_flywheel",
+        "create_armorer:rifle_assult_crane",
+        "create_armorer:smg_auto_crank",
+        "tacz:ai_awp",
+        "tacz:ak47",
+        "tacz:aug",
+        "tacz:fn_evolys",
+        "tacz:fn_fal",
+        "tacz:g36k",
+        "tacz:hk416d",
+        "tacz:hk_g3",
+        "tacz:hk_mp5a5",
+        "tacz:m16a1",
+        "tacz:m16a4",
+        "tacz:m249",
+        "tacz:m4a1",
+        "tacz:m700",
+        "tacz:mk14",
+        "tacz:p90",
+        "tacz:qbz_191",
+        "tacz:qbz_95",
+        "tacz:rpk",
+        "tacz:scar_h",
+        "tacz:scar_l",
+        "tacz:sks_tactical",
+        "tacz:spr15hb",
+        "tacz:type_81",
+        "tacz:ump45",
+        "tacz:uzi",
+        "tacz:vector45"
+      ],
+      "stats": {
+        "weight": 0.35,
+        "ads": {
+          "addend": 0.035
+        },
+        "inaccuracy": {
+          "multiplier": 1.15
+        },
+        "recoil": {
+          "pitch": {
+            "multiplier": 0.75
+          },
+          "yaw": {
+            "multiplier": 0.8
+          }
+        },
+        "effective_range": {
+          "multiplier": 1.2
+        },
+        "silence": {
+          "distance_addend": -18,
+          "use_silence_sound": true
+        }
+      }
+    },
+    {
+      "id": "tacz:muzzle_silencer_vulture",
+      "name": "秃鹫.50口径消音器",
+      "type": "muzzle",
+      "data_id": "tacz:muzzle_silencer_vulture_data",
+      "display": "tacz:muzzle_silencer_vulture_display",
+      "zoom": [],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "tacz:m107",
+        "tacz:m95"
+      ],
+      "stats": {
+        "weight": 1.55,
+        "ads": {
+          "addend": 0.09
+        },
+        "inaccuracy": {
+          "multiplier": 1.1
+        },
+        "effective_range": {
+          "multiplier": 1.25
+        },
+        "head_shot": {
+          "addend": 0.25
+        },
+        "recoil": {
+          "pitch": {
+            "multiplier": 0.66
+          },
+          "yaw": {
+            "multiplier": 0.75
+          }
+        },
+        "silence": {
+          "distance_addend": -25,
+          "use_silence_sound": true
+        }
+      }
+    },
+    {
+      "id": "tacz:muzzle_silencer_wraith",
+      "name": "幽灵 手枪消音器",
+      "type": "muzzle",
+      "data_id": "tacz:muzzle_silencer_wraith_data",
+      "display": "tacz:muzzle_silencer_wraith_display",
+      "zoom": [],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:m1911",
+        "1001:m1911_a",
+        "create_armorer:pistol_auto_stress",
+        "tacz:b93r",
+        "tacz:deagle",
+        "tacz:glock_17",
+        "tacz:hk_mk23",
+        "tacz:hk_mp5a5",
+        "tacz:m1911",
+        "tacz:m9a4",
+        "tacz:p320",
+        "tacz:p90",
+        "tacz:ump45",
+        "tacz:uzi",
+        "tacz:vector45"
+      ],
+      "stats": {
+        "weight": 0.35,
+        "ads": {
+          "addend": 0.04
+        },
+        "head_shot": {
+          "addend": 0.25
+        },
+        "effective_range": {
+          "multiplier": 1.15
+        },
+        "aim_inaccuracy": {
+          "multiplier": 0.75
+        },
+        "ammo_speed": {
+          "multiplier": 1.2
+        },
+        "silence": {
+          "distance_addend": -20,
+          "use_silence_sound": true
+        }
+      }
+    },
+    {
+      "id": "tacz:oem_stock_heavy",
+      "name": "原厂重型枪托",
+      "type": "stock",
+      "data_id": "tacz:oem_stock_heavy_data",
+      "display": "tacz:oem_stock_heavy_display",
+      "zoom": [],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:mk18",
+        "1001:mk18_a",
+        "tacz:ak47",
+        "tacz:hk_g3",
+        "tacz:hk_mp5a5",
+        "tacz:rpk",
+        "tacz:vector45"
+      ],
+      "stats": {
+        "weight": 0.5,
+        "ads": {
+          "addend": 0.05
+        },
+        "aim_inaccuracy": {
+          "multiplier": 0.9
+        },
+        "recoil": {
+          "pitch": {
+            "multiplier": 0.75
+          },
+          "yaw": {
+            "multiplier": 0.6
+          }
+        },
+        "melee": {
+          "distance": 2,
+          "range_angle": 40,
+          "cooldown": 0.4,
+          "damage": 5,
+          "knockback": 0.8,
+          "prep": 0.1
+        }
+      }
+    },
+    {
+      "id": "tacz:oem_stock_light",
+      "name": "原厂轻型枪托",
+      "type": "stock",
+      "data_id": "tacz:oem_stock_light_data",
+      "display": "tacz:oem_stock_light_display",
+      "zoom": [],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:mk18",
+        "1001:mk18_a",
+        "tacz:ak47",
+        "tacz:hk_g3",
+        "tacz:hk_mp5a5",
+        "tacz:rpk"
+      ],
+      "stats": {
+        "weight": 0.3,
+        "ads": {
+          "addend": -0.02
+        },
+        "aim_inaccuracy": {
+          "multiplier": 1.1
+        },
+        "recoil": {
+          "pitch": {
+            "multiplier": 0.85
+          },
+          "yaw": {
+            "multiplier": 0.8
+          }
+        },
+        "melee": {
+          "distance": 2,
+          "range_angle": 40,
+          "cooldown": 0.1,
+          "damage": 3,
+          "knockback": 0.4,
+          "prep": 0.1
+        }
+      }
+    },
+    {
+      "id": "tacz:oem_stock_tactical",
+      "name": "原厂战术枪托",
+      "type": "stock",
+      "data_id": "tacz:oem_stock_tactical_data",
+      "display": "tacz:oem_stock_tactical_display",
+      "zoom": [],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:mk18",
+        "1001:mk18_a",
+        "tacz:ak47",
+        "tacz:db_short",
+        "tacz:hk_g3",
+        "tacz:hk_mp5a5",
+        "tacz:rpk",
+        "tacz:vector45"
+      ],
+      "stats": {
+        "weight": 0.4,
+        "ads": {
+          "addend": 0.035
+        },
+        "inaccuracy": {
+          "multiplier": 0.9
+        },
+        "recoil": {
+          "pitch": {
+            "multiplier": 0.8
+          },
+          "yaw": {
+            "multiplier": 0.7
+          }
+        },
+        "melee": {
+          "distance": 2,
+          "range_angle": 40,
+          "cooldown": 0.2,
+          "damage": 4,
+          "knockback": 0.6,
+          "prep": 0.1
+        }
+      }
+    },
+    {
+      "id": "tacz:scope_1873_6x",
+      "name": "老式 春田神射手瞄具",
+      "type": "scope",
+      "data_id": "tacz:scope_1873_6x_data",
+      "display": "tacz:scope_1873_6x_display",
+      "zoom": [
+        6
+      ],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "tacz:springfield1873"
+      ],
+      "stats": {
+        "weight": 1,
+        "ads_addend": 0.15,
+        "aim_inaccuracy": {
+          "multiplier": 0.66
+        }
+      }
+    },
+    {
+      "id": "tacz:scope_98k",
+      "name": "毛瑟 4x 光学瞄具",
+      "type": "scope",
+      "data_id": "tacz:scope_98k_data",
+      "display": "tacz:scope_98k_display",
+      "zoom": [
+        4.25
+      ],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "tacz:kar98"
+      ],
+      "stats": {
+        "weight": 1.3,
+        "ads_addend": 0.03
+      }
+    },
+    {
+      "id": "tacz:scope_acog_ta31",
+      "name": "TA31 2x 先进战斗光学瞄具",
+      "type": "scope",
+      "data_id": "tacz:scope_acog_ta31_data",
+      "display": "tacz:scope_acog_ta31_display",
+      "zoom": [
+        2.5
+      ],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:ai_awp",
+        "1001:ai_awp_a",
+        "1001:mk18",
+        "1001:mk18_a",
+        "1001:scar_h",
+        "1001:scar_h_a",
+        "1001:scar_l",
+        "1001:scar_l_a",
+        "create_armorer:cannon_40mm_salamander",
+        "create_armorer:gl_revolver_devastator",
+        "create_armorer:mg_platemag_flywheel",
+        "create_armorer:rifle_assult_crane",
+        "create_armorer:rifle_assult_roller",
+        "create_armorer:shotgun_pump_bearing",
+        "create_armorer:smg_auto_crank",
+        "create_armorer:sniper_semi_clockwork",
+        "create_armorer:sniper_semi_m1",
+        "tacz:aa12",
+        "tacz:ai_awp",
+        "tacz:ak47",
+        "tacz:aug",
+        "tacz:fn_evolys",
+        "tacz:fn_fal",
+        "tacz:g36k",
+        "tacz:hk416d",
+        "tacz:hk_g3",
+        "tacz:hk_mp5a5",
+        "tacz:lonetrail",
+        "tacz:m107",
+        "tacz:m16a4",
+        "tacz:m249",
+        "tacz:m4a1",
+        "tacz:m700",
+        "tacz:m95",
+        "tacz:mk14",
+        "tacz:p90",
+        "tacz:qbz_191",
+        "tacz:qbz_95",
+        "tacz:rpk",
+        "tacz:scar_h",
+        "tacz:scar_l",
+        "tacz:sks_tactical",
+        "tacz:spr15hb",
+        "tacz:taurus500",
+        "tacz:ump45",
+        "tacz:uzi",
+        "tacz:vector45"
+      ],
+      "stats": {
+        "weight": 1.2,
+        "ads_addend": 0.015
+      }
+    },
+    {
+      "id": "tacz:scope_aug_default",
+      "name": "AUG 内置瞄具",
+      "type": "scope",
+      "data_id": "tacz:scope_aug_default_data",
+      "display": "tacz:scope_aug_default_display",
+      "zoom": [
+        4.25
+      ],
+      "recipe": false,
+      "hidden": true,
+      "builtin": [
+        "tacz:aug"
+      ],
+      "wrench": false,
+      "guns": [
+        "tacz:aug"
+      ],
+      "stats": {
+        "weight": 0.1,
+        "ads_addend": 0.1
+      }
+    },
+    {
+      "id": "tacz:scope_contender",
+      "name": "竞技者 4x 光学瞄具",
+      "type": "scope",
+      "data_id": "tacz:scope_contender_data",
+      "display": "tacz:scope_contender_display",
+      "zoom": [
+        4.25
+      ],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:ai_awp",
+        "1001:ai_awp_a",
+        "tacz:ai_awp",
+        "tacz:deagle",
+        "tacz:deagle_golden",
+        "tacz:hk_g3",
+        "tacz:hk_mp5a5",
+        "tacz:lonetrail",
+        "tacz:m107",
+        "tacz:m16a4",
+        "tacz:m700",
+        "tacz:m95",
+        "tacz:mk14",
+        "tacz:p90",
+        "tacz:sks_tactical",
+        "tacz:spr15hb",
+        "tacz:taurus500",
+        "tacz:ump45",
+        "tacz:vector45"
+      ],
+      "stats": {
+        "weight": 1.6,
+        "ads_addend": 0.05,
+        "aim_inaccuracy": {
+          "multiplier": 0.85
+        }
+      }
+    },
+    {
+      "id": "tacz:scope_elcan_4x",
+      "name": "埃尔坎 4x 光学瞄具",
+      "type": "scope",
+      "data_id": "tacz:scope_elcan_4x_data",
+      "display": "tacz:scope_elcan_4x_display",
+      "zoom": [
+        4.25,
+        1.25
+      ],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:ai_awp",
+        "1001:ai_awp_a",
+        "1001:mk18",
+        "1001:mk18_a",
+        "1001:scar_h",
+        "1001:scar_h_a",
+        "1001:scar_l",
+        "1001:scar_l_a",
+        "create_armorer:cannon_40mm_salamander",
+        "create_armorer:gl_revolver_devastator",
+        "create_armorer:mg_platemag_flywheel",
+        "create_armorer:rifle_assult_crane",
+        "create_armorer:rifle_assult_roller",
+        "create_armorer:shotgun_pump_bearing",
+        "create_armorer:smg_auto_crank",
+        "create_armorer:sniper_semi_clockwork",
+        "create_armorer:sniper_semi_m1",
+        "tacz:aa12",
+        "tacz:ai_awp",
+        "tacz:ak47",
+        "tacz:aug",
+        "tacz:fn_evolys",
+        "tacz:fn_fal",
+        "tacz:g36k",
+        "tacz:hk416d",
+        "tacz:hk_g3",
+        "tacz:hk_mp5a5",
+        "tacz:lonetrail",
+        "tacz:m107",
+        "tacz:m16a4",
+        "tacz:m249",
+        "tacz:m4a1",
+        "tacz:m700",
+        "tacz:m95",
+        "tacz:mk14",
+        "tacz:p90",
+        "tacz:qbz_191",
+        "tacz:qbz_95",
+        "tacz:rpk",
+        "tacz:scar_h",
+        "tacz:scar_l",
+        "tacz:sks_tactical",
+        "tacz:spr15hb",
+        "tacz:taurus500",
+        "tacz:ump45",
+        "tacz:uzi",
+        "tacz:vector45"
+      ],
+      "stats": {
+        "weight": 1.6,
+        "ads_addend": 0.05
+      }
+    },
+    {
+      "id": "tacz:scope_hamr",
+      "name": "HAMR 3x 组合式光学瞄具",
+      "type": "scope",
+      "data_id": "tacz:scope_hamr_data",
+      "display": "tacz:scope_hamr_display",
+      "zoom": [
+        3.25,
+        1.25
+      ],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:ai_awp",
+        "1001:ai_awp_a",
+        "1001:mk18",
+        "1001:mk18_a",
+        "1001:scar_h",
+        "1001:scar_h_a",
+        "1001:scar_l",
+        "1001:scar_l_a",
+        "create_armorer:cannon_40mm_salamander",
+        "create_armorer:gl_revolver_devastator",
+        "create_armorer:mg_platemag_flywheel",
+        "create_armorer:rifle_assult_crane",
+        "create_armorer:rifle_assult_roller",
+        "create_armorer:shotgun_pump_bearing",
+        "create_armorer:smg_auto_crank",
+        "create_armorer:sniper_semi_clockwork",
+        "create_armorer:sniper_semi_m1",
+        "tacz:aa12",
+        "tacz:ai_awp",
+        "tacz:ak47",
+        "tacz:aug",
+        "tacz:fn_evolys",
+        "tacz:fn_fal",
+        "tacz:g36k",
+        "tacz:hk416d",
+        "tacz:hk_g3",
+        "tacz:hk_mp5a5",
+        "tacz:lonetrail",
+        "tacz:m107",
+        "tacz:m16a4",
+        "tacz:m249",
+        "tacz:m4a1",
+        "tacz:m700",
+        "tacz:m95",
+        "tacz:mk14",
+        "tacz:qbz_191",
+        "tacz:qbz_95",
+        "tacz:rpk",
+        "tacz:scar_h",
+        "tacz:scar_l",
+        "tacz:sks_tactical",
+        "tacz:spr15hb",
+        "tacz:taurus500",
+        "tacz:ump45",
+        "tacz:uzi",
+        "tacz:vector45"
+      ],
+      "stats": {
+        "weight": 0.85,
+        "ads": {
+          "addend": 0.015
+        },
+        "aim_inaccuracy": {
+          "multiplier": 0.85
+        }
+      }
+    },
+    {
+      "id": "tacz:scope_lpvo_1_6",
+      "name": "LPVO 1-6倍瞄具",
+      "type": "scope",
+      "data_id": "tacz:scope_lpvo_1_6_data",
+      "display": "tacz:scope_lpvo_1_6_display",
+      "zoom": [
+        6.25,
+        1.25
+      ],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:ai_awp",
+        "1001:ai_awp_a",
+        "1001:mk18",
+        "1001:mk18_a",
+        "1001:scar_h",
+        "1001:scar_h_a",
+        "1001:scar_l",
+        "1001:scar_l_a",
+        "create_armorer:cannon_40mm_salamander",
+        "create_armorer:gl_revolver_devastator",
+        "create_armorer:mg_platemag_flywheel",
+        "create_armorer:rifle_assult_crane",
+        "create_armorer:rifle_assult_roller",
+        "create_armorer:shotgun_pump_bearing",
+        "create_armorer:smg_auto_crank",
+        "create_armorer:sniper_semi_clockwork",
+        "create_armorer:sniper_semi_m1",
+        "tacz:ai_awp",
+        "tacz:ak47",
+        "tacz:aug",
+        "tacz:fn_evolys",
+        "tacz:fn_fal",
+        "tacz:g36k",
+        "tacz:hk_g3",
+        "tacz:lonetrail",
+        "tacz:m107",
+        "tacz:m16a4",
+        "tacz:m700",
+        "tacz:m95",
+        "tacz:mk14",
+        "tacz:p90",
+        "tacz:qbz_191",
+        "tacz:qbz_95",
+        "tacz:rpk",
+        "tacz:scar_h",
+        "tacz:scar_l",
+        "tacz:sks_tactical",
+        "tacz:spr15hb"
+      ],
+      "stats": {
+        "weight": 1.3,
+        "ads_addend": 0.03
+      }
+    },
+    {
+      "id": "tacz:scope_mk5hd",
+      "name": "Mark 5 HD 5-25x 组合式光学瞄具",
+      "type": "scope",
+      "data_id": "tacz:scope_mk5hd_data",
+      "display": "tacz:scope_mk5hd_display",
+      "zoom": [
+        5,
+        25,
+        1.25
+      ],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:ai_awp",
+        "1001:ai_awp_a",
+        "1001:mk18",
+        "1001:mk18_a",
+        "1001:scar_h",
+        "1001:scar_h_a",
+        "1001:scar_l",
+        "1001:scar_l_a",
+        "create_armorer:cannon_40mm_salamander",
+        "create_armorer:gl_revolver_devastator",
+        "create_armorer:mg_platemag_flywheel",
+        "create_armorer:rifle_assult_crane",
+        "create_armorer:rifle_assult_roller",
+        "create_armorer:shotgun_pump_bearing",
+        "create_armorer:smg_auto_crank",
+        "create_armorer:sniper_semi_clockwork",
+        "create_armorer:sniper_semi_m1",
+        "tacz:ai_awp",
+        "tacz:ak47",
+        "tacz:aug",
+        "tacz:fn_evolys",
+        "tacz:fn_fal",
+        "tacz:g36k",
+        "tacz:hk_g3",
+        "tacz:lonetrail",
+        "tacz:m107",
+        "tacz:m16a4",
+        "tacz:m700",
+        "tacz:m95",
+        "tacz:mk14",
+        "tacz:qbz_191",
+        "tacz:qbz_95",
+        "tacz:rpk",
+        "tacz:scar_h",
+        "tacz:scar_l",
+        "tacz:sks_tactical",
+        "tacz:spr15hb"
+      ],
+      "stats": {
+        "weight": 0.85,
+        "ads": {
+          "addend": 0.13
+        },
+        "aim_inaccuracy": {
+          "multiplier": 0.66
+        }
+      }
+    },
+    {
+      "id": "tacz:scope_qmk152",
+      "name": "QMK-152 3x 白光瞄准镜",
+      "type": "scope",
+      "data_id": "tacz:scope_qmk152_data",
+      "display": "tacz:scope_qmk152_display",
+      "zoom": [
+        3
+      ],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:ai_awp",
+        "1001:ai_awp_a",
+        "1001:mk18",
+        "1001:mk18_a",
+        "1001:scar_h",
+        "1001:scar_h_a",
+        "1001:scar_l",
+        "1001:scar_l_a",
+        "create_armorer:cannon_40mm_salamander",
+        "create_armorer:gl_revolver_devastator",
+        "create_armorer:mg_platemag_flywheel",
+        "create_armorer:rifle_assult_crane",
+        "create_armorer:rifle_assult_roller",
+        "create_armorer:shotgun_pump_bearing",
+        "create_armorer:smg_auto_crank",
+        "create_armorer:sniper_semi_clockwork",
+        "create_armorer:sniper_semi_m1",
+        "tacz:aa12",
+        "tacz:ai_awp",
+        "tacz:ak47",
+        "tacz:aug",
+        "tacz:fn_evolys",
+        "tacz:fn_fal",
+        "tacz:g36k",
+        "tacz:hk416d",
+        "tacz:hk_g3",
+        "tacz:hk_mp5a5",
+        "tacz:lonetrail",
+        "tacz:m107",
+        "tacz:m16a4",
+        "tacz:m249",
+        "tacz:m4a1",
+        "tacz:m700",
+        "tacz:m95",
+        "tacz:mk14",
+        "tacz:qbz_191",
+        "tacz:qbz_95",
+        "tacz:rpk",
+        "tacz:scar_h",
+        "tacz:scar_l",
+        "tacz:sks_tactical",
+        "tacz:spr15hb",
+        "tacz:taurus500",
+        "tacz:ump45",
+        "tacz:uzi",
+        "tacz:vector45"
+      ],
+      "stats": {
+        "weight": 1,
+        "ads_addend": 0.02
+      }
+    },
+    {
+      "id": "tacz:scope_retro_2x",
+      "name": "3x 光学瞄具“复古”",
+      "type": "scope",
+      "data_id": "tacz:scope_retro_2x_data",
+      "display": "tacz:scope_retro_2x_display",
+      "zoom": [
+        3.25
+      ],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "tacz:m16a1"
+      ],
+      "stats": {
+        "weight": 1.6,
+        "ads_addend": 0.02
+      }
+    },
+    {
+      "id": "tacz:scope_standard_8x",
+      "name": "斥候 4-10x 光学瞄具",
+      "type": "scope",
+      "data_id": "tacz:scope_scout_data",
+      "display": "tacz:scope_scout_display",
+      "zoom": [
+        4.5,
+        10
+      ],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:ai_awp",
+        "1001:ai_awp_a",
+        "1001:mk18",
+        "1001:mk18_a",
+        "1001:scar_h",
+        "1001:scar_h_a",
+        "1001:scar_l",
+        "1001:scar_l_a",
+        "create_armorer:cannon_40mm_salamander",
+        "create_armorer:gl_revolver_devastator",
+        "create_armorer:mg_platemag_flywheel",
+        "create_armorer:rifle_assult_crane",
+        "create_armorer:rifle_assult_roller",
+        "create_armorer:shotgun_pump_bearing",
+        "create_armorer:smg_auto_crank",
+        "create_armorer:sniper_semi_clockwork",
+        "create_armorer:sniper_semi_m1",
+        "tacz:ai_awp",
+        "tacz:ak47",
+        "tacz:aug",
+        "tacz:fn_evolys",
+        "tacz:fn_fal",
+        "tacz:g36k",
+        "tacz:hk_g3",
+        "tacz:lonetrail",
+        "tacz:m107",
+        "tacz:m16a4",
+        "tacz:m700",
+        "tacz:m95",
+        "tacz:mk14",
+        "tacz:p90",
+        "tacz:qbz_191",
+        "tacz:qbz_95",
+        "tacz:rpk",
+        "tacz:scar_h",
+        "tacz:scar_l",
+        "tacz:sks_tactical",
+        "tacz:spr15hb"
+      ],
+      "stats": {
+        "weight": 2.0,
+        "ads_addend": 0.09,
+        "aim_inaccuracy": {
+          "multiplier": 0.75
+        }
+      }
+    },
+    {
+      "id": "tacz:scope_vudu",
+      "name": "巫毒 1-6x 组合式精确瞄具",
+      "type": "scope",
+      "data_id": "tacz:scope_vudu_data",
+      "display": "tacz:scope_vudu_display",
+      "zoom": [
+        6.5,
+        1.35
+      ],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:ai_awp",
+        "1001:ai_awp_a",
+        "1001:mk18",
+        "1001:mk18_a",
+        "1001:scar_h",
+        "1001:scar_h_a",
+        "1001:scar_l",
+        "1001:scar_l_a",
+        "create_armorer:cannon_40mm_salamander",
+        "create_armorer:gl_revolver_devastator",
+        "create_armorer:mg_platemag_flywheel",
+        "create_armorer:rifle_assult_crane",
+        "create_armorer:rifle_assult_roller",
+        "create_armorer:shotgun_pump_bearing",
+        "create_armorer:smg_auto_crank",
+        "create_armorer:sniper_semi_clockwork",
+        "create_armorer:sniper_semi_m1",
+        "tacz:ai_awp",
+        "tacz:ak47",
+        "tacz:aug",
+        "tacz:fn_evolys",
+        "tacz:fn_fal",
+        "tacz:g36k",
+        "tacz:hk_g3",
+        "tacz:lonetrail",
+        "tacz:m107",
+        "tacz:m16a4",
+        "tacz:m700",
+        "tacz:m95",
+        "tacz:mk14",
+        "tacz:qbz_191",
+        "tacz:qbz_95",
+        "tacz:rpk",
+        "tacz:scar_h",
+        "tacz:scar_l",
+        "tacz:sks_tactical",
+        "tacz:spr15hb"
+      ],
+      "stats": {
+        "weight": 0.85,
+        "ads": {
+          "addend": 0.015
+        },
+        "aim_inaccuracy": {
+          "multiplier": 0.9
+        }
+      }
+    },
+    {
+      "id": "tacz:shotgun_extended_mag_1",
+      "name": "霰弹弹药扩容弹匣",
+      "type": "extended_mag",
+      "data_id": "tacz:shotgun_extended_mag_1_data",
+      "display": "tacz:shotgun_extended_mag_1_display",
+      "zoom": [],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:m870",
+        "1001:m870_a",
+        "tacz:m1014",
+        "tacz:m870",
+        "tacz:spas_12"
+      ],
+      "stats": {
+        "weight": 0.4,
+        "ads": {
+          "addend": 0.01
+        },
+        "extended_mag_level": 1
+      }
+    },
+    {
+      "id": "tacz:shotgun_extended_mag_2",
+      "name": "霰弹弹药扩容弹匣",
+      "type": "extended_mag",
+      "data_id": "tacz:shotgun_extended_mag_2_data",
+      "display": "tacz:shotgun_extended_mag_2_display",
+      "zoom": [],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:m870",
+        "1001:m870_a",
+        "tacz:m1014",
+        "tacz:m870",
+        "tacz:spas_12"
+      ],
+      "stats": {
+        "weight": 0.4,
+        "ads": {
+          "addend": 0.01
+        },
+        "extended_mag_level": 2
+      }
+    },
+    {
+      "id": "tacz:shotgun_extended_mag_3",
+      "name": "霰弹弹药扩容弹匣",
+      "type": "extended_mag",
+      "data_id": "tacz:shotgun_extended_mag_3_data",
+      "display": "tacz:shotgun_extended_mag_3_display",
+      "zoom": [],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:m870",
+        "1001:m870_a",
+        "tacz:m1014",
+        "tacz:m870",
+        "tacz:spas_12"
+      ],
+      "stats": {
+        "weight": 0.4,
+        "ads": {
+          "addend": 0.01
+        },
+        "extended_mag_level": 3
+      }
+    },
+    {
+      "id": "tacz:sight_552",
+      "name": "EOTECH 552全息瞄具",
+      "type": "scope",
+      "data_id": "tacz:sight_552_data",
+      "display": "tacz:sight_552_display",
+      "zoom": [
+        2
+      ],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:ai_awp",
+        "1001:ai_awp_a",
+        "1001:mk18",
+        "1001:mk18_a",
+        "1001:scar_h",
+        "1001:scar_h_a",
+        "1001:scar_l",
+        "1001:scar_l_a",
+        "create_armorer:cannon_40mm_salamander",
+        "create_armorer:gl_revolver_devastator",
+        "create_armorer:mg_platemag_flywheel",
+        "create_armorer:rifle_assult_crane",
+        "create_armorer:rifle_assult_roller",
+        "create_armorer:shotgun_pump_bearing",
+        "create_armorer:smg_auto_crank",
+        "create_armorer:sniper_semi_clockwork",
+        "create_armorer:sniper_semi_m1",
+        "tacz:aa12",
+        "tacz:ai_awp",
+        "tacz:ak47",
+        "tacz:aug",
+        "tacz:fn_evolys",
+        "tacz:fn_fal",
+        "tacz:g36k",
+        "tacz:hk416d",
+        "tacz:hk_g3",
+        "tacz:hk_mp5a5",
+        "tacz:lonetrail",
+        "tacz:m1014",
+        "tacz:m107",
+        "tacz:m16a4",
+        "tacz:m249",
+        "tacz:m4a1",
+        "tacz:m700",
+        "tacz:m95",
+        "tacz:mk14",
+        "tacz:p90",
+        "tacz:qbz_191",
+        "tacz:qbz_95",
+        "tacz:rpk",
+        "tacz:scar_h",
+        "tacz:scar_l",
+        "tacz:sks_tactical",
+        "tacz:spas_12",
+        "tacz:spr15hb",
+        "tacz:ump45",
+        "tacz:uzi",
+        "tacz:vector45"
+      ],
+      "stats": {
+        "weight": 0.4,
+        "ads": {
+          "addend": -0.015
+        }
+      }
+    },
+    {
+      "id": "tacz:sight_acro_pistol",
+      "name": "ACRO P-1 反射式瞄具",
+      "type": "scope",
+      "data_id": "tacz:sight_acro_pistol_data",
+      "display": "tacz:sight_acro_pistol_display",
+      "zoom": [
+        2
+      ],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "tacz:b93r",
+        "tacz:cz75",
+        "tacz:glock_17",
+        "tacz:hk_mk23",
+        "tacz:m9a4",
+        "tacz:p320",
+        "tacz:p90",
+        "tacz:timeless50"
+      ],
+      "stats": {
+        "weight": 0.4,
+        "aim_inaccuracy": {
+          "multiplier": 0.95
+        },
+        "ads": {
+          "addend": -0.02
+        }
+      }
+    },
+    {
+      "id": "tacz:sight_acro_rifle",
+      "name": "ACRO P-1 增高 反射式瞄具",
+      "type": "scope",
+      "data_id": "tacz:sight_acro_rifle_data",
+      "display": "tacz:sight_acro_rifle_display",
+      "zoom": [
+        2
+      ],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:ai_awp",
+        "1001:ai_awp_a",
+        "1001:mk18",
+        "1001:mk18_a",
+        "1001:scar_h",
+        "1001:scar_h_a",
+        "1001:scar_l",
+        "1001:scar_l_a",
+        "create_armorer:cannon_40mm_salamander",
+        "create_armorer:gl_revolver_devastator",
+        "create_armorer:mg_platemag_flywheel",
+        "create_armorer:rifle_assult_crane",
+        "create_armorer:rifle_assult_roller",
+        "create_armorer:shotgun_pump_bearing",
+        "create_armorer:smg_auto_crank",
+        "create_armorer:sniper_semi_clockwork",
+        "create_armorer:sniper_semi_m1",
+        "tacz:aa12",
+        "tacz:ai_awp",
+        "tacz:ak47",
+        "tacz:aug",
+        "tacz:fn_evolys",
+        "tacz:fn_fal",
+        "tacz:g36k",
+        "tacz:hk416d",
+        "tacz:hk_g3",
+        "tacz:hk_mp5a5",
+        "tacz:lonetrail",
+        "tacz:m1014",
+        "tacz:m107",
+        "tacz:m16a4",
+        "tacz:m249",
+        "tacz:m4a1",
+        "tacz:m700",
+        "tacz:m95",
+        "tacz:mk14",
+        "tacz:qbz_191",
+        "tacz:qbz_95",
+        "tacz:rhino357",
+        "tacz:rpk",
+        "tacz:scar_h",
+        "tacz:scar_l",
+        "tacz:sks_tactical",
+        "tacz:spas_12",
+        "tacz:spr15hb",
+        "tacz:ump45",
+        "tacz:uzi",
+        "tacz:vector45"
+      ],
+      "stats": {
+        "weight": 0.5,
+        "aim_inaccuracy": {
+          "multiplier": 0.9
+        },
+        "ads": {
+          "addend": -0.02
+        }
+      }
+    },
+    {
+      "id": "tacz:sight_coyote",
+      "name": "Coyote 红点瞄准镜",
+      "type": "scope",
+      "data_id": "tacz:sight_coyote_data",
+      "display": "tacz:sight_coyote_display",
+      "zoom": [
+        1.5
+      ],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:ai_awp",
+        "1001:ai_awp_a",
+        "1001:mk18",
+        "1001:mk18_a",
+        "1001:scar_h",
+        "1001:scar_h_a",
+        "1001:scar_l",
+        "1001:scar_l_a",
+        "create_armorer:cannon_40mm_salamander",
+        "create_armorer:gl_revolver_devastator",
+        "create_armorer:mg_platemag_flywheel",
+        "create_armorer:rifle_assult_crane",
+        "create_armorer:rifle_assult_roller",
+        "create_armorer:shotgun_pump_bearing",
+        "create_armorer:smg_auto_crank",
+        "create_armorer:sniper_semi_clockwork",
+        "create_armorer:sniper_semi_m1",
+        "tacz:aa12",
+        "tacz:ai_awp",
+        "tacz:ak47",
+        "tacz:aug",
+        "tacz:fn_evolys",
+        "tacz:fn_fal",
+        "tacz:g36k",
+        "tacz:hk416d",
+        "tacz:hk_g3",
+        "tacz:hk_mp5a5",
+        "tacz:lonetrail",
+        "tacz:m1014",
+        "tacz:m107",
+        "tacz:m16a4",
+        "tacz:m249",
+        "tacz:m4a1",
+        "tacz:m700",
+        "tacz:m95",
+        "tacz:mk14",
+        "tacz:p90",
+        "tacz:qbz_191",
+        "tacz:qbz_95",
+        "tacz:rpk",
+        "tacz:scar_h",
+        "tacz:scar_l",
+        "tacz:sks_tactical",
+        "tacz:spas_12",
+        "tacz:spr15hb",
+        "tacz:ump45",
+        "tacz:uzi",
+        "tacz:vector45"
+      ],
+      "stats": {
+        "weight": 0.25,
+        "ads": {
+          "addend": -0.03
+        }
+      }
+    },
+    {
+      "id": "tacz:sight_deltapoint_pistol",
+      "name": "DeltaPoint 反射式瞄具",
+      "type": "scope",
+      "data_id": "tacz:sight_deltapoint_pistol_data",
+      "display": "tacz:sight_deltapoint_pistol_display",
+      "zoom": [
+        1.5
+      ],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "tacz:b93r",
+        "tacz:cz75",
+        "tacz:glock_17",
+        "tacz:hk_mk23",
+        "tacz:m9a4",
+        "tacz:p320",
+        "tacz:p90",
+        "tacz:timeless50"
+      ],
+      "stats": {
+        "weight": 0.4,
+        "aim_inaccuracy": {
+          "multiplier": 0.95
+        },
+        "ads": {
+          "addend": -0.02
+        }
+      }
+    },
+    {
+      "id": "tacz:sight_deltapoint_rifle",
+      "name": "DeltaPoint 增高 反射式瞄具",
+      "type": "scope",
+      "data_id": "tacz:sight_deltapoint_rifle_data",
+      "display": "tacz:sight_deltapoint_rifle_display",
+      "zoom": [
+        1.5
+      ],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:ai_awp",
+        "1001:ai_awp_a",
+        "1001:mk18",
+        "1001:mk18_a",
+        "1001:scar_h",
+        "1001:scar_h_a",
+        "1001:scar_l",
+        "1001:scar_l_a",
+        "create_armorer:cannon_40mm_salamander",
+        "create_armorer:gl_revolver_devastator",
+        "create_armorer:mg_platemag_flywheel",
+        "create_armorer:rifle_assult_crane",
+        "create_armorer:rifle_assult_roller",
+        "create_armorer:shotgun_pump_bearing",
+        "create_armorer:smg_auto_crank",
+        "create_armorer:sniper_semi_clockwork",
+        "create_armorer:sniper_semi_m1",
+        "tacz:aa12",
+        "tacz:ai_awp",
+        "tacz:ak47",
+        "tacz:aug",
+        "tacz:fn_evolys",
+        "tacz:fn_fal",
+        "tacz:g36k",
+        "tacz:hk416d",
+        "tacz:hk_g3",
+        "tacz:hk_mp5a5",
+        "tacz:lonetrail",
+        "tacz:m1014",
+        "tacz:m107",
+        "tacz:m16a4",
+        "tacz:m249",
+        "tacz:m4a1",
+        "tacz:m700",
+        "tacz:m95",
+        "tacz:mk14",
+        "tacz:qbz_191",
+        "tacz:qbz_95",
+        "tacz:rhino357",
+        "tacz:rpk",
+        "tacz:scar_h",
+        "tacz:scar_l",
+        "tacz:sks_tactical",
+        "tacz:spas_12",
+        "tacz:spr15hb",
+        "tacz:ump45",
+        "tacz:uzi",
+        "tacz:vector45"
+      ],
+      "stats": {
+        "weight": 0.5,
+        "aim_inaccuracy": {
+          "multiplier": 0.95
+        },
+        "ads": {
+          "addend": -0.02
+        }
+      }
+    },
+    {
+      "id": "tacz:sight_exp3",
+      "name": "EXP3全息瞄具",
+      "type": "scope",
+      "data_id": "tacz:sight_exp3_data",
+      "display": "tacz:sight_exp3_display",
+      "zoom": [
+        2
+      ],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:ai_awp",
+        "1001:ai_awp_a",
+        "1001:mk18",
+        "1001:mk18_a",
+        "1001:scar_h",
+        "1001:scar_h_a",
+        "1001:scar_l",
+        "1001:scar_l_a",
+        "create_armorer:cannon_40mm_salamander",
+        "create_armorer:gl_revolver_devastator",
+        "create_armorer:mg_platemag_flywheel",
+        "create_armorer:rifle_assult_crane",
+        "create_armorer:rifle_assult_roller",
+        "create_armorer:shotgun_pump_bearing",
+        "create_armorer:smg_auto_crank",
+        "create_armorer:sniper_semi_clockwork",
+        "create_armorer:sniper_semi_m1",
+        "tacz:aa12",
+        "tacz:ai_awp",
+        "tacz:ak47",
+        "tacz:aug",
+        "tacz:fn_evolys",
+        "tacz:fn_fal",
+        "tacz:g36k",
+        "tacz:hk416d",
+        "tacz:hk_g3",
+        "tacz:hk_mp5a5",
+        "tacz:lonetrail",
+        "tacz:m1014",
+        "tacz:m107",
+        "tacz:m16a4",
+        "tacz:m249",
+        "tacz:m4a1",
+        "tacz:m700",
+        "tacz:m95",
+        "tacz:mk14",
+        "tacz:p90",
+        "tacz:qbz_191",
+        "tacz:qbz_95",
+        "tacz:rpk",
+        "tacz:scar_h",
+        "tacz:scar_l",
+        "tacz:sks_tactical",
+        "tacz:spas_12",
+        "tacz:spr15hb",
+        "tacz:ump45",
+        "tacz:uzi",
+        "tacz:vector45"
+      ],
+      "stats": {
+        "weight": 0.35,
+        "ads": {
+          "addend": -0.02
+        }
+      }
+    },
+    {
+      "id": "tacz:sight_fastfire_pistol",
+      "name": "FastFire 反射式瞄具",
+      "type": "scope",
+      "data_id": "tacz:sight_fastfire_pistol_data",
+      "display": "tacz:sight_fastfire_pistol_display",
+      "zoom": [
+        1.5
+      ],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "tacz:b93r",
+        "tacz:cz75",
+        "tacz:glock_17",
+        "tacz:hk_mk23",
+        "tacz:m9a4",
+        "tacz:p320",
+        "tacz:p90",
+        "tacz:timeless50"
+      ],
+      "stats": {
+        "weight": 0.4,
+        "aim_inaccuracy": {
+          "multiplier": 0.95
+        },
+        "ads": {
+          "addend": -0.02
+        }
+      }
+    },
+    {
+      "id": "tacz:sight_fastfire_rifle",
+      "name": "FastFire 增高 反射式瞄具",
+      "type": "scope",
+      "data_id": "tacz:sight_fastfire_rifle_data",
+      "display": "tacz:sight_fastfire_rifle_display",
+      "zoom": [
+        1.5
+      ],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:ai_awp",
+        "1001:ai_awp_a",
+        "1001:mk18",
+        "1001:mk18_a",
+        "1001:scar_h",
+        "1001:scar_h_a",
+        "1001:scar_l",
+        "1001:scar_l_a",
+        "create_armorer:cannon_40mm_salamander",
+        "create_armorer:gl_revolver_devastator",
+        "create_armorer:mg_platemag_flywheel",
+        "create_armorer:rifle_assult_crane",
+        "create_armorer:rifle_assult_roller",
+        "create_armorer:shotgun_pump_bearing",
+        "create_armorer:smg_auto_crank",
+        "create_armorer:sniper_semi_clockwork",
+        "create_armorer:sniper_semi_m1",
+        "tacz:aa12",
+        "tacz:ai_awp",
+        "tacz:ak47",
+        "tacz:aug",
+        "tacz:fn_evolys",
+        "tacz:fn_fal",
+        "tacz:g36k",
+        "tacz:hk416d",
+        "tacz:hk_g3",
+        "tacz:hk_mp5a5",
+        "tacz:lonetrail",
+        "tacz:m1014",
+        "tacz:m107",
+        "tacz:m16a4",
+        "tacz:m249",
+        "tacz:m4a1",
+        "tacz:m700",
+        "tacz:m95",
+        "tacz:mk14",
+        "tacz:qbz_191",
+        "tacz:qbz_95",
+        "tacz:rhino357",
+        "tacz:rpk",
+        "tacz:scar_h",
+        "tacz:scar_l",
+        "tacz:sks_tactical",
+        "tacz:spas_12",
+        "tacz:spr15hb",
+        "tacz:ump45",
+        "tacz:uzi",
+        "tacz:vector45"
+      ],
+      "stats": {
+        "weight": 0.5,
+        "aim_inaccuracy": {
+          "multiplier": 0.95
+        },
+        "ads": {
+          "addend": -0.02
+        }
+      }
+    },
+    {
+      "id": "tacz:sight_okp7",
+      "name": "OKP-7 反射式瞄具",
+      "type": "scope",
+      "data_id": "tacz:sight_okp7_data",
+      "display": "tacz:sight_okp7_display",
+      "zoom": [
+        1.5
+      ],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:ai_awp",
+        "1001:ai_awp_a",
+        "1001:mk18",
+        "1001:mk18_a",
+        "1001:scar_h",
+        "1001:scar_h_a",
+        "1001:scar_l",
+        "1001:scar_l_a",
+        "create_armorer:cannon_40mm_salamander",
+        "create_armorer:gl_revolver_devastator",
+        "create_armorer:mg_platemag_flywheel",
+        "create_armorer:rifle_assult_crane",
+        "create_armorer:rifle_assult_roller",
+        "create_armorer:shotgun_pump_bearing",
+        "create_armorer:smg_auto_crank",
+        "create_armorer:sniper_semi_clockwork",
+        "create_armorer:sniper_semi_m1",
+        "tacz:aa12",
+        "tacz:ai_awp",
+        "tacz:ak47",
+        "tacz:aug",
+        "tacz:fn_evolys",
+        "tacz:fn_fal",
+        "tacz:g36k",
+        "tacz:hk416d",
+        "tacz:hk_g3",
+        "tacz:hk_mp5a5",
+        "tacz:lonetrail",
+        "tacz:m1014",
+        "tacz:m107",
+        "tacz:m16a4",
+        "tacz:m249",
+        "tacz:m4a1",
+        "tacz:m700",
+        "tacz:m95",
+        "tacz:mk14",
+        "tacz:qbz_191",
+        "tacz:qbz_95",
+        "tacz:rpk",
+        "tacz:scar_h",
+        "tacz:scar_l",
+        "tacz:sks_tactical",
+        "tacz:spas_12",
+        "tacz:spr15hb",
+        "tacz:ump45",
+        "tacz:uzi",
+        "tacz:vector45"
+      ],
+      "stats": {
+        "weight": 0.4,
+        "ads": {
+          "addend": -0.01
+        }
+      }
+    },
+    {
+      "id": "tacz:sight_p90",
+      "name": "P90 内置瞄具",
+      "type": "scope",
+      "data_id": "tacz:sight_p90_data",
+      "display": "tacz:sight_p90_display",
+      "zoom": [
+        1.35
+      ],
+      "recipe": false,
+      "hidden": true,
+      "builtin": [
+        "tacz:p90"
+      ],
+      "wrench": false,
+      "guns": [
+        "tacz:p90"
+      ],
+      "stats": {
+        "weight": 0.35,
+        "ads": {
+          "addend": -0.02
+        }
+      }
+    },
+    {
+      "id": "tacz:sight_pk06_pistol",
+      "name": "PK06 反射式瞄具",
+      "type": "scope",
+      "data_id": "tacz:sight_pk06_pistol_data",
+      "display": "tacz:sight_pk06_pistol_display",
+      "zoom": [
+        2
+      ],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "tacz:b93r",
+        "tacz:cz75",
+        "tacz:glock_17",
+        "tacz:hk_mk23",
+        "tacz:m9a4",
+        "tacz:p320",
+        "tacz:p90",
+        "tacz:timeless50"
+      ],
+      "stats": {
+        "weight": 0.4,
+        "aim_inaccuracy": {
+          "multiplier": 0.95
+        },
+        "ads": {
+          "addend": -0.02
+        }
+      }
+    },
+    {
+      "id": "tacz:sight_pk06_rifle",
+      "name": "PK06 增高 反射式瞄具",
+      "type": "scope",
+      "data_id": "tacz:sight_pk06_rifle_data",
+      "display": "tacz:sight_pk06_rifle_display",
+      "zoom": [
+        2
+      ],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:ai_awp",
+        "1001:ai_awp_a",
+        "1001:mk18",
+        "1001:mk18_a",
+        "1001:scar_h",
+        "1001:scar_h_a",
+        "1001:scar_l",
+        "1001:scar_l_a",
+        "create_armorer:cannon_40mm_salamander",
+        "create_armorer:gl_revolver_devastator",
+        "create_armorer:mg_platemag_flywheel",
+        "create_armorer:rifle_assult_crane",
+        "create_armorer:rifle_assult_roller",
+        "create_armorer:shotgun_pump_bearing",
+        "create_armorer:smg_auto_crank",
+        "create_armorer:sniper_semi_clockwork",
+        "create_armorer:sniper_semi_m1",
+        "tacz:aa12",
+        "tacz:ai_awp",
+        "tacz:ak47",
+        "tacz:aug",
+        "tacz:fn_evolys",
+        "tacz:fn_fal",
+        "tacz:g36k",
+        "tacz:hk416d",
+        "tacz:hk_g3",
+        "tacz:hk_mp5a5",
+        "tacz:lonetrail",
+        "tacz:m1014",
+        "tacz:m107",
+        "tacz:m16a4",
+        "tacz:m249",
+        "tacz:m4a1",
+        "tacz:m700",
+        "tacz:m95",
+        "tacz:mk14",
+        "tacz:qbz_191",
+        "tacz:qbz_95",
+        "tacz:rhino357",
+        "tacz:rpk",
+        "tacz:scar_h",
+        "tacz:scar_l",
+        "tacz:sks_tactical",
+        "tacz:spas_12",
+        "tacz:spr15hb",
+        "tacz:ump45",
+        "tacz:uzi",
+        "tacz:vector45"
+      ],
+      "stats": {
+        "weight": 0.5,
+        "aim_inaccuracy": {
+          "multiplier": 0.95
+        },
+        "ads": {
+          "addend": -0.02
+        }
+      }
+    },
+    {
+      "id": "tacz:sight_rmr_dot",
+      "name": "RMR迷你红点瞄具",
+      "type": "scope",
+      "data_id": "tacz:sight_rmr_dot_data",
+      "display": "tacz:sight_rmr_dot_display",
+      "zoom": [
+        1.5
+      ],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "tacz:b93r",
+        "tacz:cz75",
+        "tacz:glock_17",
+        "tacz:hk_mk23",
+        "tacz:m9a4",
+        "tacz:p320",
+        "tacz:p90",
+        "tacz:timeless50"
+      ],
+      "stats": {
+        "weight": 0.1,
+        "ads": {
+          "addend": -0.05
+        }
+      }
+    },
+    {
+      "id": "tacz:sight_sro_dot",
+      "name": "SRO 微型红点瞄具",
+      "type": "scope",
+      "data_id": "tacz:sight_sro_dot_data",
+      "display": "tacz:sight_sro_dot_display",
+      "zoom": [
+        1.5
+      ],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "tacz:b93r",
+        "tacz:cz75",
+        "tacz:glock_17",
+        "tacz:hk_mk23",
+        "tacz:m9a4",
+        "tacz:p320",
+        "tacz:p90",
+        "tacz:timeless50"
+      ],
+      "stats": {
+        "weight": 0.1,
+        "ads": {
+          "addend": -0.04
+        }
+      }
+    },
+    {
+      "id": "tacz:sight_srs_02",
+      "name": "SRS-02 反射式瞄具",
+      "type": "scope",
+      "data_id": "tacz:sight_srs_02_data",
+      "display": "tacz:sight_srs_02_display",
+      "zoom": [
+        1.5
+      ],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:ai_awp",
+        "1001:ai_awp_a",
+        "1001:mk18",
+        "1001:mk18_a",
+        "1001:scar_h",
+        "1001:scar_h_a",
+        "1001:scar_l",
+        "1001:scar_l_a",
+        "create_armorer:cannon_40mm_salamander",
+        "create_armorer:gl_revolver_devastator",
+        "create_armorer:mg_platemag_flywheel",
+        "create_armorer:rifle_assult_crane",
+        "create_armorer:rifle_assult_roller",
+        "create_armorer:shotgun_pump_bearing",
+        "create_armorer:smg_auto_crank",
+        "create_armorer:sniper_semi_clockwork",
+        "create_armorer:sniper_semi_m1",
+        "tacz:aa12",
+        "tacz:ai_awp",
+        "tacz:ak47",
+        "tacz:aug",
+        "tacz:fn_evolys",
+        "tacz:fn_fal",
+        "tacz:g36k",
+        "tacz:hk416d",
+        "tacz:hk_g3",
+        "tacz:hk_mp5a5",
+        "tacz:lonetrail",
+        "tacz:m1014",
+        "tacz:m107",
+        "tacz:m16a4",
+        "tacz:m249",
+        "tacz:m4a1",
+        "tacz:m700",
+        "tacz:m95",
+        "tacz:mk14",
+        "tacz:qbz_191",
+        "tacz:qbz_95",
+        "tacz:rpk",
+        "tacz:scar_h",
+        "tacz:scar_l",
+        "tacz:sks_tactical",
+        "tacz:spas_12",
+        "tacz:spr15hb",
+        "tacz:ump45",
+        "tacz:uzi",
+        "tacz:vector45"
+      ],
+      "stats": {
+        "weight": 0.8,
+        "ads": {
+          "addend": -0.025
+        }
+      }
+    },
+    {
+      "id": "tacz:sight_t1",
+      "name": "T1封闭式红点瞄具",
+      "type": "scope",
+      "data_id": "tacz:sight_t1_data",
+      "display": "tacz:sight_t1_display",
+      "zoom": [
+        2.5
+      ],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "tacz:deagle",
+        "tacz:deagle_golden",
+        "tacz:taurus500"
+      ],
+      "stats": {
+        "weight": 0.2,
+        "ads": {
+          "addend": -0.02
+        }
+      }
+    },
+    {
+      "id": "tacz:sight_t2",
+      "name": "T2封闭式红点瞄具",
+      "type": "scope",
+      "data_id": "tacz:sight_t2_data",
+      "display": "tacz:sight_t2_display",
+      "zoom": [
+        2.5
+      ],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:ai_awp",
+        "1001:ai_awp_a",
+        "1001:mk18",
+        "1001:mk18_a",
+        "1001:scar_h",
+        "1001:scar_h_a",
+        "1001:scar_l",
+        "1001:scar_l_a",
+        "create_armorer:cannon_40mm_salamander",
+        "create_armorer:gl_revolver_devastator",
+        "create_armorer:mg_platemag_flywheel",
+        "create_armorer:rifle_assult_crane",
+        "create_armorer:rifle_assult_roller",
+        "create_armorer:shotgun_pump_bearing",
+        "create_armorer:smg_auto_crank",
+        "create_armorer:sniper_semi_clockwork",
+        "create_armorer:sniper_semi_m1",
+        "tacz:aa12",
+        "tacz:ai_awp",
+        "tacz:ak47",
+        "tacz:aug",
+        "tacz:fn_evolys",
+        "tacz:fn_fal",
+        "tacz:g36k",
+        "tacz:hk416d",
+        "tacz:hk_g3",
+        "tacz:hk_mp5a5",
+        "tacz:lonetrail",
+        "tacz:m1014",
+        "tacz:m107",
+        "tacz:m16a4",
+        "tacz:m249",
+        "tacz:m4a1",
+        "tacz:m700",
+        "tacz:m95",
+        "tacz:mk14",
+        "tacz:p90",
+        "tacz:qbz_191",
+        "tacz:qbz_95",
+        "tacz:rpk",
+        "tacz:scar_h",
+        "tacz:scar_l",
+        "tacz:sks_tactical",
+        "tacz:spas_12",
+        "tacz:spr15hb",
+        "tacz:ump45",
+        "tacz:uzi",
+        "tacz:vector45"
+      ],
+      "stats": {
+        "weight": 0.25,
+        "ads": {
+          "addend": -0.015
+        }
+      }
+    },
+    {
+      "id": "tacz:sight_uh1",
+      "name": "UH-1全息瞄具",
+      "type": "scope",
+      "data_id": "tacz:sight_uh1_data",
+      "display": "tacz:sight_uh1_display",
+      "zoom": [
+        2.5
+      ],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:ai_awp",
+        "1001:ai_awp_a",
+        "1001:mk18",
+        "1001:mk18_a",
+        "1001:scar_h",
+        "1001:scar_h_a",
+        "1001:scar_l",
+        "1001:scar_l_a",
+        "create_armorer:cannon_40mm_salamander",
+        "create_armorer:gl_revolver_devastator",
+        "create_armorer:mg_platemag_flywheel",
+        "create_armorer:rifle_assult_crane",
+        "create_armorer:rifle_assult_roller",
+        "create_armorer:shotgun_pump_bearing",
+        "create_armorer:smg_auto_crank",
+        "create_armorer:sniper_semi_clockwork",
+        "create_armorer:sniper_semi_m1",
+        "tacz:aa12",
+        "tacz:ai_awp",
+        "tacz:ak47",
+        "tacz:aug",
+        "tacz:fn_evolys",
+        "tacz:fn_fal",
+        "tacz:g36k",
+        "tacz:hk416d",
+        "tacz:hk_g3",
+        "tacz:hk_mp5a5",
+        "tacz:lonetrail",
+        "tacz:m1014",
+        "tacz:m107",
+        "tacz:m16a4",
+        "tacz:m249",
+        "tacz:m4a1",
+        "tacz:m700",
+        "tacz:m95",
+        "tacz:mk14",
+        "tacz:p90",
+        "tacz:qbz_191",
+        "tacz:qbz_95",
+        "tacz:rpk",
+        "tacz:scar_h",
+        "tacz:scar_l",
+        "tacz:sks_tactical",
+        "tacz:spas_12",
+        "tacz:spr15hb",
+        "tacz:ump45",
+        "tacz:uzi",
+        "tacz:vector45"
+      ],
+      "stats": {
+        "weight": 0.3,
+        "ads": {
+          "addend": -0.01
+        }
+      }
+    },
+    {
+      "id": "tacz:sniper_extended_mag_1",
+      "name": "狙击弹药扩容弹匣",
+      "type": "extended_mag",
+      "data_id": "tacz:sniper_extended_mag_1_data",
+      "display": "tacz:sniper_extended_mag_1_display",
+      "zoom": [],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:ai_awp",
+        "1001:ai_awp_a",
+        "tacz:ai_awp",
+        "tacz:m107",
+        "tacz:m700",
+        "tacz:m95"
+      ],
+      "stats": {
+        "weight": 0.5,
+        "ads": {
+          "addend": 0.03
+        },
+        "extended_mag_level": 1
+      }
+    },
+    {
+      "id": "tacz:sniper_extended_mag_2",
+      "name": "狙击弹药扩容弹匣",
+      "type": "extended_mag",
+      "data_id": "tacz:sniper_extended_mag_2_data",
+      "display": "tacz:sniper_extended_mag_2_display",
+      "zoom": [],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:ai_awp",
+        "1001:ai_awp_a",
+        "tacz:ai_awp",
+        "tacz:m107",
+        "tacz:m700",
+        "tacz:m95"
+      ],
+      "stats": {
+        "weight": 0.8,
+        "ads": {
+          "addend": 0.05
+        },
+        "extended_mag_level": 2
+      }
+    },
+    {
+      "id": "tacz:sniper_extended_mag_3",
+      "name": "狙击弹药扩容弹匣",
+      "type": "extended_mag",
+      "data_id": "tacz:sniper_extended_mag_3_data",
+      "display": "tacz:sniper_extended_mag_3_display",
+      "zoom": [],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:ai_awp",
+        "1001:ai_awp_a",
+        "tacz:ai_awp",
+        "tacz:m107",
+        "tacz:m700",
+        "tacz:m95"
+      ],
+      "stats": {
+        "weight": 1.2,
+        "ads": {
+          "addend": 0.08
+        },
+        "extended_mag_level": 3
+      }
+    },
+    {
+      "id": "tacz:stock_ak12",
+      "name": "伊兹玛什 战术枪托",
+      "type": "stock",
+      "data_id": "tacz:stock_ak12_data",
+      "display": "tacz:stock_ak12_display",
+      "zoom": [],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:mk18",
+        "1001:mk18_a",
+        "1001:scar_h",
+        "1001:scar_h_a",
+        "1001:scar_l",
+        "1001:scar_l_a",
+        "tacz:ak47",
+        "tacz:fn_evolys",
+        "tacz:g36k",
+        "tacz:hk416d",
+        "tacz:hk_g3",
+        "tacz:hk_mp5a5",
+        "tacz:m16a4",
+        "tacz:m4a1",
+        "tacz:mk14",
+        "tacz:qbz_191",
+        "tacz:rpk",
+        "tacz:scar_h",
+        "tacz:scar_l",
+        "tacz:sks_tactical",
+        "tacz:spas_12",
+        "tacz:spr15hb",
+        "tacz:vector45"
+      ],
+      "stats": {
+        "weight": 0.148,
+        "ads": {
+          "addend": 0.01
+        },
+        "aim_inaccuracy": {
+          "multiplier": 0.9
+        },
+        "recoil": {
+          "pitch": {
+            "multiplier": 0.8
+          },
+          "yaw": {
+            "multiplier": 0.8
+          }
+        }
+      }
+    },
+    {
+      "id": "tacz:stock_carbon_bone_c5",
+      "name": "碳骨 C5 轻型枪托",
+      "type": "stock",
+      "data_id": "tacz:stock_carbon_bone_c5_data",
+      "display": "tacz:stock_carbon_bone_c5_display",
+      "zoom": [],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:mk18",
+        "1001:mk18_a",
+        "1001:scar_h",
+        "1001:scar_h_a",
+        "1001:scar_l",
+        "1001:scar_l_a",
+        "tacz:ak47",
+        "tacz:fn_evolys",
+        "tacz:g36k",
+        "tacz:hk416d",
+        "tacz:hk_g3",
+        "tacz:hk_mp5a5",
+        "tacz:m16a4",
+        "tacz:m4a1",
+        "tacz:mk14",
+        "tacz:qbz_191",
+        "tacz:rpk",
+        "tacz:scar_h",
+        "tacz:scar_l",
+        "tacz:sks_tactical",
+        "tacz:spas_12",
+        "tacz:spr15hb",
+        "tacz:vector45"
+      ],
+      "stats": {
+        "weight": 0.3,
+        "ads": {
+          "addend": -0.02
+        },
+        "aim_inaccuracy": {
+          "multiplier": 1.1
+        },
+        "recoil": {
+          "pitch": {
+            "multiplier": 0.85
+          },
+          "yaw": {
+            "multiplier": 0.8
+          }
+        },
+        "melee": {
+          "distance": 2,
+          "range_angle": 40,
+          "cooldown": 0.1,
+          "damage": 3,
+          "knockback": 0.4,
+          "prep": 0.1
+        }
+      }
+    },
+    {
+      "id": "tacz:stock_heavy_spas_12",
+      "name": "弗兰基 重型枪托",
+      "type": "stock",
+      "data_id": "tacz:stock_heavy_spas_12_data",
+      "display": "tacz:stock_heavy_spas_12_display",
+      "zoom": [],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "tacz:spas_12"
+      ],
+      "stats": {
+        "weight": 0.5,
+        "ads": {
+          "addend": 0.02
+        },
+        "inaccuracy": {
+          "multiplier": 0.9
+        },
+        "aim_inaccuracy": {
+          "multiplier": 0.7
+        },
+        "recoil": {
+          "pitch": {
+            "multiplier": 0.72
+          },
+          "yaw": {
+            "multiplier": 0.72
+          }
+        }
+      }
+    },
+    {
+      "id": "tacz:stock_hk_slim_line",
+      "name": "KS 战术枪托",
+      "type": "stock",
+      "data_id": "tacz:stock_hk_slim_line_data",
+      "display": "tacz:stock_hk_slim_line_display",
+      "zoom": [],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:mk18",
+        "1001:mk18_a",
+        "1001:scar_h",
+        "1001:scar_h_a",
+        "1001:scar_l",
+        "1001:scar_l_a",
+        "tacz:ak47",
+        "tacz:fn_evolys",
+        "tacz:g36k",
+        "tacz:hk416d",
+        "tacz:hk_g3",
+        "tacz:hk_mp5a5",
+        "tacz:m16a4",
+        "tacz:m4a1",
+        "tacz:mk14",
+        "tacz:qbz_191",
+        "tacz:rpk",
+        "tacz:scar_h",
+        "tacz:scar_l",
+        "tacz:sks_tactical",
+        "tacz:spas_12",
+        "tacz:spr15hb",
+        "tacz:vector45"
+      ],
+      "stats": {
+        "weight": 0.695,
+        "ads": {
+          "addend": 0.01
+        },
+        "recoil": {
+          "pitch": {
+            "multiplier": 0.75
+          },
+          "yaw": {
+            "multiplier": 0.72
+          }
+        }
+      }
+    },
+    {
+      "id": "tacz:stock_m4ss",
+      "name": "M4SS 战术枪托",
+      "type": "stock",
+      "data_id": "tacz:stock_m4ss_data",
+      "display": "tacz:stock_m4ss_display",
+      "zoom": [],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:mk18",
+        "1001:mk18_a",
+        "1001:scar_h",
+        "1001:scar_h_a",
+        "1001:scar_l",
+        "1001:scar_l_a",
+        "tacz:ak47",
+        "tacz:fn_evolys",
+        "tacz:g36k",
+        "tacz:hk416d",
+        "tacz:hk_g3",
+        "tacz:hk_mp5a5",
+        "tacz:m16a4",
+        "tacz:m4a1",
+        "tacz:mk14",
+        "tacz:qbz_191",
+        "tacz:rpk",
+        "tacz:scar_h",
+        "tacz:scar_l",
+        "tacz:sks_tactical",
+        "tacz:spas_12",
+        "tacz:spr15hb",
+        "tacz:vector45"
+      ],
+      "stats": {
+        "weight": 0.695,
+        "ads": {
+          "addend": 0.012
+        },
+        "recoil": {
+          "pitch": {
+            "multiplier": 0.85
+          },
+          "yaw": {
+            "multiplier": 0.9
+          }
+        }
+      }
+    },
+    {
+      "id": "tacz:stock_militech_b5",
+      "name": "军科 B5 战术枪托",
+      "type": "stock",
+      "data_id": "tacz:stock_militech_b5_data",
+      "display": "tacz:stock_militech_b5_display",
+      "zoom": [],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:mk18",
+        "1001:mk18_a",
+        "1001:scar_h",
+        "1001:scar_h_a",
+        "1001:scar_l",
+        "1001:scar_l_a",
+        "tacz:ak47",
+        "tacz:fn_evolys",
+        "tacz:g36k",
+        "tacz:hk416d",
+        "tacz:hk_g3",
+        "tacz:hk_mp5a5",
+        "tacz:m16a4",
+        "tacz:m4a1",
+        "tacz:mk14",
+        "tacz:qbz_191",
+        "tacz:rpk",
+        "tacz:scar_h",
+        "tacz:scar_l",
+        "tacz:sks_tactical",
+        "tacz:spas_12",
+        "tacz:spr15hb",
+        "tacz:vector45"
+      ],
+      "stats": {
+        "weight": 0.5,
+        "ads": {
+          "multiplier": 1.1
+        },
+        "aim_inaccuracy": {
+          "multiplier": 0.87
+        },
+        "recoil": {
+          "pitch": {
+            "multiplier": 0.68
+          },
+          "yaw": {
+            "multiplier": 0.6
+          }
+        },
+        "melee": {
+          "distance": 2,
+          "range_angle": 40,
+          "cooldown": 0.4,
+          "damage": 5,
+          "knockback": 0.8,
+          "prep": 0.1
+        }
+      }
+    },
+    {
+      "id": "tacz:stock_moe",
+      "name": "MOE 轻型枪托",
+      "type": "stock",
+      "data_id": "tacz:stock_moe_data",
+      "display": "tacz:stock_moe_display",
+      "zoom": [],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:mk18",
+        "1001:mk18_a",
+        "1001:scar_h",
+        "1001:scar_h_a",
+        "1001:scar_l",
+        "1001:scar_l_a",
+        "tacz:ak47",
+        "tacz:fn_evolys",
+        "tacz:g36k",
+        "tacz:hk416d",
+        "tacz:hk_g3",
+        "tacz:hk_mp5a5",
+        "tacz:m16a4",
+        "tacz:m4a1",
+        "tacz:mk14",
+        "tacz:qbz_191",
+        "tacz:rpk",
+        "tacz:scar_h",
+        "tacz:scar_l",
+        "tacz:sks_tactical",
+        "tacz:spas_12",
+        "tacz:spr15hb",
+        "tacz:vector45"
+      ],
+      "stats": {
+        "weight": 0.15,
+        "ads": {
+          "addend": -0.03
+        },
+        "recoil": {
+          "pitch": {
+            "multiplier": 0.85
+          }
+        }
+      }
+    },
+    {
+      "id": "tacz:stock_ripstock",
+      "name": "RS 超轻型枪托",
+      "type": "stock",
+      "data_id": "tacz:stock_ripstock_data",
+      "display": "tacz:stock_ripstock_display",
+      "zoom": [],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:mk18",
+        "1001:mk18_a",
+        "1001:scar_h",
+        "1001:scar_h_a",
+        "1001:scar_l",
+        "1001:scar_l_a",
+        "tacz:ak47",
+        "tacz:fn_evolys",
+        "tacz:g36k",
+        "tacz:hk416d",
+        "tacz:hk_g3",
+        "tacz:hk_mp5a5",
+        "tacz:m16a4",
+        "tacz:m4a1",
+        "tacz:mk14",
+        "tacz:qbz_191",
+        "tacz:rpk",
+        "tacz:scar_h",
+        "tacz:scar_l",
+        "tacz:sks_tactical",
+        "tacz:spas_12",
+        "tacz:spr15hb",
+        "tacz:vector45"
+      ],
+      "stats": {
+        "weight": 0.12,
+        "ads": {
+          "multiplier": 0.82
+        },
+        "aim_inaccuracy": {
+          "multiplier": 1.05
+        }
+      }
+    },
+    {
+      "id": "tacz:stock_sba3",
+      "name": "SBA3 枪托",
+      "type": "stock",
+      "data_id": "tacz:stock_sba3_data",
+      "display": "tacz:stock_sba3_display",
+      "zoom": [],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:mk18",
+        "1001:mk18_a",
+        "1001:scar_h",
+        "1001:scar_h_a",
+        "1001:scar_l",
+        "1001:scar_l_a",
+        "tacz:ak47",
+        "tacz:fn_evolys",
+        "tacz:g36k",
+        "tacz:hk416d",
+        "tacz:hk_g3",
+        "tacz:hk_mp5a5",
+        "tacz:m16a4",
+        "tacz:m4a1",
+        "tacz:mk14",
+        "tacz:qbz_191",
+        "tacz:rpk",
+        "tacz:scar_h",
+        "tacz:scar_l",
+        "tacz:sks_tactical",
+        "tacz:spas_12",
+        "tacz:spr15hb",
+        "tacz:vector45"
+      ],
+      "stats": {
+        "weight": 0.1,
+        "recoil": {
+          "yaw": {
+            "multiplier": 0.8
+          }
+        },
+        "inaccuracy": {
+          "multiplier": 0.78
+        }
+      }
+    },
+    {
+      "id": "tacz:stock_tactical_ar",
+      "name": "CTR战术枪托",
+      "type": "stock",
+      "data_id": "tacz:stock_tactical_ar_data",
+      "display": "tacz:stock_tactical_ar_display",
+      "zoom": [],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "1001:mk18",
+        "1001:mk18_a",
+        "1001:scar_h",
+        "1001:scar_h_a",
+        "1001:scar_l",
+        "1001:scar_l_a",
+        "tacz:ak47",
+        "tacz:fn_evolys",
+        "tacz:g36k",
+        "tacz:hk416d",
+        "tacz:hk_g3",
+        "tacz:hk_mp5a5",
+        "tacz:m16a4",
+        "tacz:m4a1",
+        "tacz:mk14",
+        "tacz:qbz_191",
+        "tacz:rpk",
+        "tacz:scar_h",
+        "tacz:scar_l",
+        "tacz:sks_tactical",
+        "tacz:spas_12",
+        "tacz:spr15hb",
+        "tacz:vector45"
+      ],
+      "stats": {
+        "weight": 0.4,
+        "recoil": {
+          "pitch": {
+            "multiplier": 0.75
+          },
+          "yaw": {
+            "multiplier": 0.75
+          }
+        },
+        "melee": {
+          "distance": 2,
+          "range_angle": 40,
+          "cooldown": 0.2,
+          "damage": 4,
+          "knockback": 0.6,
+          "prep": 0.1
+        }
+      }
+    },
+    {
+      "id": "tacz:stock_tactical_spas_12",
+      "name": "弗兰基 战术枪托",
+      "type": "stock",
+      "data_id": "tacz:stock_tactical_spas_12_data",
+      "display": "tacz:stock_tactical_spas_12_display",
+      "zoom": [],
+      "recipe": true,
+      "hidden": false,
+      "builtin": [],
+      "wrench": false,
+      "guns": [
+        "tacz:spas_12"
+      ],
+      "stats": {
+        "weight": 0.3,
+        "recoil": {
+          "pitch": {
+            "multiplier": 0.8
+          },
+          "yaw": {
+            "multiplier": 0.8
+          }
+        },
+        "inaccuracy": {
+          "multiplier": 0.7
+        }
+      }
+    }
+  ]
+}

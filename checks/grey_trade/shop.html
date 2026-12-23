@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>归航贸易 · 泰克改枪店、格雷商行与北方兵器</title>
+<style>
+*{box-sizing:border-box}
+:root{--deep:#132633;--rail:#1f3746;--paper:#f2eedf;--ink:#172f3e;--brass:#ffc16b;--muted:#b4c7ce;--rust:#943e28;--line:#cbc7b7;font:16px/1.55 "Microsoft YaHei UI","PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+body{margin:0;background:repeating-linear-gradient(115deg,transparent 0 18px,#ffffff03 18px 19px),var(--deep);color:var(--paper)}
+button,input,select{font:inherit;color:inherit}button,select{cursor:pointer}button{background:transparent;border:0;padding:9px 14px;font-weight:600}
+button:disabled{opacity:.5;cursor:default}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #db7b26;outline-offset:2px}
+button:not(:disabled):hover{box-shadow:inset 0 -3px var(--brass);filter:brightness(1.08)}h1,h2,h3,p{margin:0}
+.page{width:min(1220px,94%);margin:0 auto;padding:26px 0 40px}
+header,.row,.wallet,.controls,.entry,.price,.checkout,.chip,.meta,.result,.tools,.sideTitle,footer{display:flex;align-items:center;gap:12px}
+header,.row,.entry,.price,.checkout,.meta,.sideTitle,footer{justify-content:space-between}
+header{border-bottom:2px solid #71909b66;padding-bottom:18px;flex-wrap:wrap}
+nav{display:flex;align-items:center;gap:8px}
+nav button{display:flex;align-items:center;gap:10px;font-size:19px;border-radius:3px;color:#c3d4da;padding:8px 16px}
+nav button.active{color:var(--deep);background:var(--brass)}
+nav svg{width:27px;height:27px}
+.railKey{border:1px solid #7d959f;border-bottom-width:4px;border-radius:5px;padding:0 9px;color:var(--muted);font-weight:bold}
+.wallet{gap:22px;color:var(--muted)}.wallet b{margin-left:5px;color:white;font-size:18px}.wallet .balance{font-size:25px;color:var(--brass)}
+#tabs{display:flex;gap:7px;margin:18px 0;overflow:auto;scrollbar-width:thin;padding-bottom:3px}
+#tabs button{color:var(--muted);white-space:nowrap;padding:7px 15px}
+#tabs button.active{color:white;box-shadow:inset 0 -3px var(--brass)}
+main{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(310px,1fr);gap:20px;align-items:start}
+#sheet{background:var(--paper);color:var(--ink);box-shadow:0 5px #0e1d27;border-radius:5px;overflow:hidden}
+.sky{background:#abcac9;position:relative;height:229px;overflow:hidden;border-bottom:4px solid #345569}
+.sky svg{position:absolute;inset:0;width:100%;height:100%}
+.sky .sign{position:absolute;left:5%;top:15%;max-width:49%}
+.sign h1{font-size:clamp(25px,3.1vw,42px);line-height:1.25;letter-spacing:.04em}.sign p{max-width:18em;margin-top:11px;font-weight:600;font-size:15px}
+.pad{padding:25px 5%}
+.pad h2{font-size:22px}
+.controls,.tools{flex-wrap:wrap}
+.controls>*{flex:1;white-space:nowrap}
+select,input{padding:9px 12px;border:1px solid #b2b5a8;border-radius:3px;background:#fffdf4}
+input{min-width:100px;width:220px;max-width:100%}
+.primary,.dark,.small,.light{border-radius:3px}
+.primary{background:var(--brass);color:var(--deep);box-shadow:inset 0 -3px #c3833d}
+.dark{color:#fff;background:#21485c}
+.light{color:var(--ink);background:#e3decd;border:1px solid #c3bfae}
+.small{color:var(--muted);border:1px solid #58727f;padding:6px 10px;font-size:14px}
+.sub{color:#53636a;font-size:14px}.pad>.sub{margin:15px 0}.chart{margin-top:14px}
+.find{display:grid;grid-template-columns:28px minmax(110px,1fr) 56px minmax(26px,1fr) 55px;gap:8px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+.stone{display:inline-block;vertical-align:middle;width:17px;height:17px;background:var(--grade);border:2px solid #263943;box-shadow:inset 3px 3px #ffffff80,inset -3px -3px #1d283833;transform:rotate(45deg);margin-left:3px}
+.bar{height:7px;background:#dcd9ca}.bar i{display:block;height:100%;background:var(--grade)}
+.num{font-weight:bold;text-align:right}.fine{font-size:13px;color:var(--muted)}
+aside{background:var(--rail);padding:24px;border-top:4px solid #8ca5ad;border-radius:4px;position:sticky;top:12px}
+aside h2{font-size:21px}aside h3{font-size:15px;letter-spacing:.06em;color:var(--muted)}
+.numBig{font-size:35px;line-height:1.5;color:var(--brass);font-weight:700}
+.bins{margin:12px 0;min-height:58px;display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:14px;gap:6px;padding:6px;background:#112836}.chip .stone{width:12px;height:12px;margin-right:4px}
+aside .primary{width:100%;margin:14px 0 8px}aside .controls{gap:8px}
+.receipt{border-top:1px dashed #6c8996;margin-top:20px;padding-top:16px}
+.log{padding:8px 0;border-bottom:1px solid #395364;font-size:14px;overflow-wrap:anywhere}
+.note{color:var(--muted);margin:8px 0;font-size:14px}.highlight{color:var(--brass)}
+.meta{margin-bottom:10px;flex-wrap:wrap}.meta h1{font-size:26px}.tools{gap:7px}
+.entry{padding:15px 0;border-top:1px solid var(--line);align-items:flex-start}
+.entry h3{font-size:17px}.entry>div:first-child{min-width:0}
+.entry p,.entry .sub{margin:5px 0}.id{color:#606d70;font:12px/1.5 Consolas,monospace;overflow-wrap:anywhere}
+.tier{display:inline-block;font:bold 14px/1.5 Consolas,monospace;background:var(--ink);color:var(--paper);padding:0 6px;border-radius:2px;margin-right:7px;vertical-align:2px}
+.tier.t1{background:#8b3d27}.tier.t2{background:#286258}
+.price{flex-direction:column;gap:5px;align-items:stretch;min-width:105px;text-align:right;white-space:nowrap}
+.price b{font-size:20px}.price button{font-size:14px}.price small{color:var(--rust)}
+.amount{display:flex;gap:6px;justify-content:flex-end;align-items:center}.amount button{padding:4px 9px}
+.route{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:10px 0 19px}
+.lev{padding:11px 12px;background:#e1ded0;border-top:4px solid #a4afa9}.lev.ok{background:#d4e2cf;border-color:#518066}.lev.next{background:#ffe3b3;border-color:#ca8232}
+.lev>div{font-size:14px}.lev button{margin-top:9px;width:100%;font-size:14px;padding:7px}
+.lev b{font-size:19px}.mem{border-top:1px solid var(--line);padding-top:14px}
+footer{font-size:13px;color:var(--muted);margin-top:20px;flex-wrap:wrap}
+dialog{background:var(--paper);color:var(--ink);border:none;border-top:6px solid var(--brass);border-radius:5px;padding:26px;width:min(400px,95%)}
+dialog::backdrop{background:#0b1926b0}dialog h2{margin-bottom:10px}dialog p{white-space:pre-line;line-height:1.9}.checkout{margin-top:20px}
+#status{margin-top:12px;font-size:14px;color:var(--brass)}
+@media(max-width:920px){.page{width:95%}main{grid-template-columns:1fr}aside{position:static}.wallet{gap:14px}.sky{height:210px}}
+@media(max-width:540px){.page{padding:14px 0}.sky{height:165px}.sign p{font-size:12px}.sky .sign{max-width:55%;top:13%}.pad,aside{padding:16px}.route{gap:5px}.lev{padding:6px}.lev>div{font-size:12px}.controls{gap:7px}.controls>*{padding:9px 8px;font-size:14px}.find{grid-template-columns:21px minmax(90px,1fr) 50px 34px 51px;gap:4px;font-size:13px}
+nav button{font-size:16px;padding:8px}.wallet{font-size:13px}.wallet b{font-size:15px}.wallet .balance{font-size:21px}.entry h3{font-size:15px}.entry .sub{font-size:13px}.price{min-width:86px}.price button{padding:8px}.tools{width:100%}.tools input{flex:1}.sub{overflow-wrap:anywhere}}
+.find{grid-template-columns:23px minmax(110px,1.4fr) 65px minmax(20px,1fr) 81px}
+.choices{display:grid;grid-template-columns:minmax(95px,1fr) minmax(140px,2fr);gap:10px;margin-bottom:12px}
+.choices select{width:100%;min-width:0}
+.crop{font-size:14px;color:#526572;margin-top:14px}.crop b{color:var(--ink)}
+.rooms{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 20px}.rooms button{font-size:14px;padding:6px 9px}
+.collection{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.discovery{border-left:4px solid var(--grade);padding:10px 14px;background:#e5e1d3}
+.discovery strong{font-size:16px}.discovery p{margin:5px 0;font-size:13px;overflow-wrap:anywhere}
+.discovery button{padding:4px 9px;font-size:13px}.discovery .stamp{color:#276444;font-weight:bold}
+.bins{max-height:178px;overflow-y:auto}.chip{font-size:13px;line-height:1.4;text-align:left}.chip button{font-size:12px;color:var(--brass);padding:2px 4px}
+#tabs{flex-wrap:wrap;gap:4px}#tabs button{padding:7px 12px}.grade{color:#4e636f;font-size:14px}
+aside{max-height:calc(100vh - 24px);overflow-y:auto}
+@media(max-width:920px){aside{max-height:none}.bins{max-height:155px}}
+@media(max-width:560px){.collection{grid-template-columns:1fr}.find{grid-template-columns:17px minmax(84px,1fr) 49px 23px 64px;gap:4px;font-size:12px}
+.find .stone{width:12px;height:12px}#tabs button{font-size:14px;padding:6px 10px}.choices select{padding:9px 5px;font-size:14px}.pad h2{font-size:17px}}
+.wallet,nav{flex-wrap:wrap}.wallet{gap:14px}.wallet span{white-space:nowrap}
+nav{gap:3px}nav button{padding:8px 12px}.tier.t0{background:#a12e30}
+.memory{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:14px;font-weight:bold}
+.memory i{width:10px;height:15px;background:var(--gem);box-shadow:inset 0 3px #ffffff73,inset 0 -3px #0002;transform:skew(-10deg)}
+.memory.紫{--gem:#b38adf}.memory.金{--gem:#e6a133}.memory.红{--gem:#e45b50}
+.ledger{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:6px 0 12px}.ledger .memory{font-size:16px}
+.bench{position:relative;isolation:isolate;padding:24px 5% 20px;background:#213e47;color:#fbf6e9;border-top:4px solid #8ccab8;overflow:hidden}
+.bench svg{position:absolute;height:100%;right:0;top:0;z-index:-1}
+.bench h1{font-size:30px;letter-spacing:.06em;margin:2px 0}
+.bench p{max-width:62%;font-size:14px;color:#d9ece5}.bench .eyebrow{font-weight:700;color:#9ed8c6;letter-spacing:.08em}
+.bands{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-bottom:16px}
+.bands button{background:#e6e2d5;color:#304751;border-bottom:3px solid #bcc1b7;padding:10px 4px;line-height:1.65}
+.bands button b{font-family:Consolas,monospace;font-size:17px}.bands button span:not(.memory){display:block;font-size:13px}
+.bands button.chosen{background:#21485c;border-color:#e09a46;color:white}
+.benchTools{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto;gap:8px}
+.benchTools select,.benchTools input{min-width:0;width:100%;font-size:14px}
+.benchTools button{font-size:14px;padding-inline:10px}
+.listHead,.pager{display:flex;align-items:center;justify-content:space-between;margin:12px 0;gap:6px;flex-wrap:wrap}
+.listHead button,.jump{font-size:14px;color:#285b67;padding:4px 0}
+.part .price{gap:4px}.part .price b{font-size:19px}.part .memory{justify-content:flex-end}
+.part .sub{margin:4px 0}.part .id{margin-top:5px}.part details{font-size:13px;color:#486069;margin-top:5px}
+.part summary{width:fit-content;cursor:pointer;font-weight:bold;color:#215b65}.part details p{line-height:1.8}
+.warn{color:#8b432a;font-size:13px;margin-top:6px}.part .price small{font-size:13px}
+.loadout{margin-bottom:13px;border-bottom:1px dashed #68818d;padding-bottom:16px}.loadout button{margin-top:8px}
+.loadout .owned{max-height:185px;overflow:auto}.help{border-left:3px solid #b4854b;background:#e7e0ce;padding:9px 12px;font-size:14px;margin:12px 0}
+.receipt .ledger{margin:8px 0}.receipt .ledger .memory{font-size:14px}.bins{min-height:0}
+.bins .chip:has(button){width:100%;flex-wrap:wrap;line-height:1.6}.bins .chip button{margin-left:auto}
+.chip .stone{flex-shrink:0}.receipt .bins{max-height:195px}
+dialog p{overflow-wrap:anywhere}
+.panelLink{color:#ffcf87;padding:5px 0}.empty{padding:18px 0;font-size:15px}.tools button{font-size:14px}
+@media(max-width:1140px){header{gap:8px}nav{width:100%}.wallet{padding-left:4px}}
+@media(max-width:1050px){.bench svg{right:-48px}.benchTools{grid-template-columns:1fr 1fr}.benchTools button{grid-column:1/-1}.bands button span{font-size:12px}}
+@media(max-width:920px){.bench svg{right:0}.page{max-width:760px}main{display:flex;flex-direction:column}#sheet,aside{width:100%}main.tech aside{order:-1;padding:14px 18px}main.tech aside .receipt,main.tech aside .loadout p{display:none}main.tech aside .loadout{margin:0;border:none;padding:0}main.tech aside .loadout .ledger{margin:6px 0}main.tech aside .loadout .owned{max-height:75px}}
+@media(max-width:640px){nav{justify-content:space-between}nav button{font-size:15px;padding:8px 6px;gap:5px}nav svg{width:21px;height:21px}.railKey{display:none}.wallet{gap:7px 12px}.wallet b{margin-left:3px}.wallet .memory{font-size:13px;gap:4px}.wallet .balance{font-size:19px}
+.bench svg{right:-50px;opacity:.55}.bench h1{font-size:23px}.bench p{max-width:75%;font-size:13px}.bench{padding:15px 5%}.part .price{min-width:90px}.part .price .memory{font-size:12px}.part .price b{font-size:17px}
+.bands{grid-template-columns:1fr 1fr}.bands button{padding:5px}.bands button span{display:inline;margin-left:6px}.benchTools{grid-template-columns:1fr}.entry{gap:8px}.part .price button{padding:7px 5px}.part .sub{font-size:12px}.part .id{font-size:11px}.bands button b{font-size:15px}}
+@media(max-width:410px){nav button{font-size:14px;padding:7px 4px}.wallet span:nth-child(-n+3){font-size:12px}.wallet{gap:4px 10px}.bench svg{opacity:.22}.bench p{max-width:100%}.page{width:96%}.bands button span{font-size:11px}.benchTools select{max-width:100%}.part h3{overflow-wrap:anywhere}}
+.bands button span.memory{display:inline-flex;font-size:14px;vertical-align:baseline;gap:5px}
+.bands button .memory i{height:13px;width:9px}
+@media(max-width:920px){
+ main.cargo aside{order:-1}main.cargo .history{display:none}
+ main.tech aside .loadout:first-child .sideTitle,main.tech aside .loadout .ledger{display:none}
+ main.tech aside .loadout:first-child{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+ main.tech aside .loadout:first-child button{margin:0;font-size:14px;flex:1 1 auto;width:auto}
+ main.tech aside .loadout:first-child .note:first-of-type{display:block;margin:0;width:100%}
+ main.tech aside .loadout:nth-child(2){margin-top:9px}main.tech aside .loadout .owned:has(p){display:none}
+ .bench svg{max-width:45%}.bench p{max-width:61%}}
+@media(max-width:640px){
+ .bands button span:not(.memory){display:block;margin:0;font-size:12px}.bench svg{right:-12px}
+ .bench p{max-width:73%}.bench svg{opacity:.38}.bands button span.memory{font-size:13px;margin:0}
+ .price .memory{font-size:12px}.part .price .memory i{width:7px;height:11px}}
+@media(max-width:440px){.bench p{max-width:100%}.bench svg{opacity:.17}}
+</style></head>
+<body>
+<div class="page">
+<header>
+<nav aria-label="商店"><span class="railKey">E</span>
+<button id="grey" onclick="go(0)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7L12 2 22 7V18L12 23 2 18Z M2 7L12 12 22 7 M12 12V23 M7 5L17 10V15"/></svg>格雷商行</button>
+<button id="north" onclick="go(1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 4L12 2 21 4V15L12 22 3 15Z M6 15L12 6 18 15 12 12Z"/></svg>北方兵器</button>
+<button id="tech" onclick="go(2)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 0v9m0 6v9M0 12h9m6 0h9M11 12h2"/></svg>泰克改枪店</button>
+</nav>
+<div class="wallet" id="wallet"></div></header>
+<div id="tabs" role="navigation" aria-label="商品分类"></div>
+<main id="storefront">
+<section id="sheet"></section>
+<aside><div id="side"></div><div role="status" id="status"></div></aside></main>
+<footer><span>归航贸易 0.4　·　新蒸程 V1.8　·　离线试算，刷新后重置</span><button class="small" onclick="resetAsk()">重置试算</button></footer>
+</div>
+<dialog id="ask"><h2 id="question"></h2><p id="explain"></p><div class="checkout"><button class="light" onclick="$('ask').close()">取消</button><button id="accept" class="dark">确认</button></div></dialog>
+<template id="workbench">
+<div class="bench">
+<svg viewBox="0 0 310 160" aria-hidden="true" fill="none">
+<defs><pattern id="grid" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M18 0H0V18" stroke="#aed2c2" opacity=".22"/></pattern></defs>
+<path d="M10 0H310V160H10Z" fill="url(#grid)"/>
+<g stroke="#8ab7af" stroke-width="1.5"><circle cx="202" cy="81" r="69" stroke-dasharray="3 5"/><circle cx="202" cy="81" r="54"/>
+<path d="M202 0V43M202 119V160M125 81H281M65 124h48l22-22M148 35l-16-15H66"/><path d="M68 24h32M65 129h20" stroke-width="4"/></g>
+<g transform="rotate(-14 171 80)" stroke="#102835" stroke-width="3" stroke-linejoin="round">
+<path fill="#88aba4" d="M96 56H134L149 65H200L233 50H253V112H233L200 97H149L134 106H96Z"/>
+<path fill="#405c63" d="M95 86H208L228 99H250V111H233L200 97H149L134 106H96Z"/>
+<path d="M130 58V104M144 63V99M201 65V97M230 52V110" stroke="#21404b" stroke-width="5"/>
+<path fill="#d7a258" d="M151 59H186V103H151ZM156 46H181V59H156ZM151 43H186V52H151Z"/>
+<circle cx="168" cy="81" r="14" fill="#e3bb75"/><path d="M159 81H177M168 72V90"/>
+<ellipse cx="253" cy="81" rx="19" ry="31" fill="#98beb9"/><ellipse cx="253" cy="81" rx="13" ry="24" fill="#325d68"/>
+<path d="M249 92Q264 80 259 66" stroke="#a5e1ce" stroke-width="4"/>
+<path d="M147 102H189L200 116H136Z" fill="#819a95"/></g></svg>
+<p class="eyebrow">配件目录　/　新蒸程 V1.8</p><h1>泰克改枪店</h1>
+<p>选枪查看适配件。各档可直接兑换，无需会员。弹药改装与扩容弹匣共用一个槽位。</p></div>
+</template>
+<template id="landscape">
+<div class="sky">
+<svg viewBox="0 0 750 230" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs><linearGradient id="dawn" x2=".1" y2="1"><stop stop-color="#bdd7d2"/><stop offset="1" stop-color="#f9d9a8"/></linearGradient></defs>
+<path fill="url(#dawn)" d="M0 0H750V230H0Z"/><circle cx="602" cy="101" r="73" fill="#ffe6a7"/>
+<path fill="#edf0d3" d="M345 75h54l8-10h54l20 13h-136M574 98h58l5-6h45l9 9h-117M205 135h94l16-11h35l20 15H205"/>
+<path fill="#94b1ae" d="M0 177l115-23 26 13 84-16 54 35 78-51 18 13 43-48 75 71 36-28 36 17 66-49 32 30 50-37 37 22v104H0"/>
+<path fill="#f5e3c1" d="M394 126l24-26 36 34-31-16-3 8-7-9zM598 136l33-25 24 22-27-8-5 7-6-3z"/>
+<path fill="#618b8a" d="M0 200l77-26 109 19 86-11 94 16 71-36 64 23 54-16 58 15 92-45 45 14v77H0"/>
+<g stroke="#294758" stroke-width="3" fill="#345769">
+<path d="M396 207h325M415 218h267M432 207l23 23 22-23 23 23 22-23 23 23 22-23 23 23 22-23 23 23 22-23"/>
+<path d="M667 213l19-105 21 105m-35-25h31l-24-46h16l-22 45m-3-79h33" fill="none"/>
+<path d="M384 55l47 3-27-24-21-2 10 21-17 18 24-1z" fill="#a04a33"/>
+<path d="M404 54Q435 10 526 24Q565 30 579 54Q559 85 484 83Q425 80 404 54Z" fill="#f4c16f"/>
+<path d="M405 54Q464 23 575 52M405 54Q482 75 577 54M451 34q-18 16 2 43M500 25q-15 28 0 56M539 32q13 22 1 44M444 77l12 16h58l12-15" fill="none" stroke-width="2"/>
+<path d="M449 91h73l-13 12h-51zM480 104h9v7h-9z"/>
+<path d="M0 200h65v-20h21v-9h6v9h11v21h10v-30h8v-13h5v38h15v-8h39v20h78v-7h8v-8h29v10h49v-10h49v7h32v30H0ZM622 230v-43h11v-14l18-10 14 9v32h29v-23h7v-8l20-10 17 8v10h12v49Z"/>
+</g><path fill="#ffc16b" d="M640 181h6v8h-6zm13 0h6v8h-6zm58 0h6v8h-6zm12 0h6v8h-6z"/>
+</svg><div class="sign"><h1>归航交货</h1><p>带回搜获物，换取 G 信用点。<br>每个合格新箱额外获得一件。</p></div></div>
+</template>
+<script>
+"use strict";
+const D=__CATALOG__;
+const $=id=>document.getElementById(id), keys=Object.keys(D.types), colors=['#9ca4a6','#57a571','#4a95cc','#a177c4','#e6a133','#d95741'];
+const tabs=[['回收','图鉴',...new Set(D.goods.map(g=>g.category))],['枪械','弹药','会员','扩展单兵'],['全部配件',...new Set(D.attachments.map(a=>a.category))]];
+const shades=['紫','金','红'],needs=['红','金','紫',''],gunNames=Object.fromEntries(D.guns.map(g=>[g.id,g.name]));
+const gem=(c,label)=>'<span class="memory '+c+'"><i aria-hidden="true"></i>'+label+'</span>';
+const memoryName=c=>'外部记忆·'+c;
+const bonus=f=>f.memory?'　＋'+memoryName(f.memory)+' ×1':'';
+const blankMemory=()=>({紫:0,金:0,红:0});
+const balanceRow=m=>'<div class="ledger">'+shades.map(c=>gem(c,c+' ×'+m[c])).join('')+'</div>';
+const gainText=m=>shades.filter(c=>m[c]).map(c=>memoryName(c)+' ×'+m[c]).join('、');
+const rewardText=(n,m)=>money(n)+(gainText(m)?'，另得 '+gainText(m):'');
+const money=n=>n.toLocaleString('zh-CN')+' G',sum=xs=>xs.reduce((n,x)=>n+x,0),empty=()=>D.finds.map(()=>0);
+let state,store,tab,area,kind,tier,query,qty,mode,room,site,filter,partTier,gunId,affordable,page;
+function clearParts(){partTier=-1;gunId='';affordable=false;page=0}
+function reset(){
+ state={cash:0,memory:blankMemory(),iron:144,diamond:5,permits:0,levels:{pistol:3},pending:empty(),settled:empty(),log:[],items:{},boxes:0,seen:new Set()};
+ clearParts();store=2;tab=tabs[2][0];area='常规';kind='pistol';mode='整处';room=D.rules.findIndex(r=>r.room==='宝藏箱'&&r.place==='小飞艇');site=D.routes.findIndex(r=>r.structure.endsWith(':small_blimp'));filter='全部';tier=0;query='';qty={};render();
+}
+function confirmTrade(title,content,action){
+ $('question').textContent=title;$('explain').textContent=content;
+ const accept=()=>{if(!$('ask').open||$('accept').onclick!==accept)return;$('accept').onclick=null;$('ask').close();action()};
+ $('accept').onclick=accept;$('ask').showModal()
+}
+function resetAsk(){confirmTrade('重置试算','清空本页的 G 信用点、外部记忆、图鉴、物品与会员进度，恢复初始物资。',reset)}
+function record(text){state.log.unshift(text);render();$('status').textContent=text}
+function go(s,t=tabs[s][0]){store=s;tab=t;query='';tier=0;page=0;render();window.scrollTo(0,0)}
+function button(label,fn,cls='dark',ok=true){return '<button class="'+cls+'" '+(ok?'':'disabled')+' onclick="'+fn+'">'+label+'</button>'}
+function total(list){return sum(list.map((x,i)=>D.finds[i].price*x))}
+function ready(){return total(state.settled)}
+function memoryPreview(){
+ const m=blankMemory();
+ D.finds.forEach((f,i)=>{if(f.memory)m[f.memory]+=state.settled[i]});
+ return m
+}
+function credit(n,m){
+ state.cash+=n;
+ for(const c of shades)state.memory[c]+=m[c]
+}
+function sample(){
+ const items=['spindle','recorder','dossier'].map(id=>D.finds.findIndex(f=>f.id==='greytrade:find/'+id));
+ for(const i of items){state.pending[i]++;state.seen.add(i)}
+ go(0);record('已加入三色示例货单。选择撤离或阵亡，再到格雷商行回收。')
+}
+const groups={补给:'ABC',常规:'LD',攻坚:'EFG'};
+const fullName=r=>r.place+' · '+r.room;
+const gradeColor=i=>colors[D.colors.indexOf(D.finds[i].color)];
+const percent=ratio=>+(ratio*100).toFixed(4)+'%';
+const amount=n=>money(+n.toFixed(2));
+function siteName(r){
+ const name=({bunker:'地下掩体',sunken_city:'沉没之城',trial_chambers:'试炼密室',ancient_dungeon:'古代地牢',frostbitten_temple:'霜冻神庙',underground_house:'地下屋',deepslate_camp:'深板岩营地',ruined_portal_desert:'沙漠废弃传送门',ruined_portal_mountain:'山地废弃传送门',tavern_oak:'橡木酒馆',tavern_snowy:'雪地酒馆',tavern_spruce:'云杉酒馆',ruin_town:'遗迹小镇',wild_ruin:'野外遗迹',village_birch:'白桦村',destroyed_house:'废弃民居',farm_pillager:'掠夺者农场',farm_island:'农场浮岛',villager_fortress:'村民城堡',rocks:'水晶岩'})[r.structure.split(':')[1].split('/').pop()];
+ return name||D.rules[r.combo[0][0]].place
+}
+function draw(weights,limit){
+ let point=Math.floor(Math.random()*limit);
+ const idx=weights.findIndex(w=>(point-=w)<0);
+ if(idx<0)throw new Error('掉率表不完整');
+ return idx
+}
+function candidates(){
+ if(mode==='整处')return D.routes[site].combo;
+ if(mode==='房间')return [[room,1]];
+ return D.rules.flatMap((x,i)=>x.n&&x.ppm&&groups[area].includes(x.grade)?[[i,x.n]]:[])
+}
+function openBoxes(n){
+ const list=empty(), pool=candidates(), weights=pool.map(x=>x[1]),size=sum(weights);
+ const before=state.seen.size;
+ function roll(j){
+  const i=draw(D.rules[j].ppm,1000000);
+  state.seen.add(i);state.pending[i]++;list[i]++
+ }
+ if(mode==='整处'){
+  for(const [j,count] of pool)for(let k=0;k<count;k++)roll(j)
+ }else{
+  for(let k=0;k<n;k++)roll(pool[draw(weights,size)][0])
+ }
+ const name=mode==='整处'?siteName(D.routes[site]):mode==='房间'?fullName(D.rules[room]):area;
+ const added=state.seen.size-before;
+ state.boxes+=sum(list);record(name+' ×'+sum(list)+'，待撤离 +'+money(total(list))+(added?'，新发现 '+added+' 种':''))
+}
+function settle(death){
+ if(!sum(state.pending))return;
+ const gain=total(state.pending);
+ state.pending.forEach((x,i)=>state.settled[i]+=x);state.pending=empty();
+ record((death?'阵亡':'安全撤离')+'，本趟可全价回收 '+money(gain))
+}
+function sellOne(i){
+ if(!state.settled[i])return;
+ const x=D.finds[i],gain=x.price,m=blankMemory();
+ if(x.memory)m[x.memory]=1;
+ confirmTrade('回收一件',x.name+' ×1\n入账 '+rewardText(gain,m)+'。\n已发现的图鉴将保留。',()=>{
+  state.settled[i]--;credit(gain,m);record('已回收 '+x.name+' ×1，+'+rewardText(gain,m))
+ })
+}
+function recycle(){
+ const n=ready(),m=memoryPreview();if(!n)return;
+ confirmTrade('回收全部已结算搜获物','确认入账 '+rewardText(n,m)+'？\n待撤离物品将继续保留。',()=>{
+  credit(n,m);state.settled=empty();record('格雷商行入账 '+rewardText(n,m))
+ })
+}
+function owned(g){return (state.levels[g.type]||9)<=g.tier}
+function canAmmo(a){return D.guns.some(g=>g.ammo===a.id&&owned(g))}
+function getA(g){return D.ammo.find(a=>a.id===g.ammo)}
+function buy(key,i,kit=false){
+ if(key==='attachments'){
+  const a=D.attachments[i];
+  if(!a||kit||!canBuyPart(a))return;
+  const c=a.memory,detail=c?' 和 '+memoryName(c)+' ×1':'',left=c?'，'+memoryName(c)+' ×'+(state.memory[c]-1):'';
+  confirmTrade('确认兑换配件','T'+a.tier+'　'+a.name+' ×1\n'+a.id+'\n扣除 '+money(a.price)+detail+'\n剩余 '+money(state.cash-a.price)+left+(a.note?'\n提示　'+a.note:'')+'\n配件单独交付，不会自动安装。',()=>{
+   if(!canBuyPart(a))return;
+   state.cash-=a.price;if(c)state.memory[c]--;
+   state.items[a.id]=(state.items[a.id]||0)+1;
+   record('已兑换 '+a.name+' ×1，消耗 '+money(a.price)+detail)
+  });return
+ }
+ const g=D[key][i], n=key==='goods'?(qty[i]||1):1, a=kit?getA(g):null, cost=g.price*n+(a?a.price:0);
+ if(cost>state.cash||(key==='guns'&&!owned(g))||(key==='ammo'&&!canAmmo(g)))return;
+ const cnt=(g.count||1)*n,label=g.name+' ×'+cnt+(a?'\n'+a.name+' ×'+a.count:'');
+ confirmTrade('确认购买',label+'\n扣除 '+money(cost)+'，余额 '+money(state.cash-cost),()=>{
+  state.cash-=cost;
+  if(g.id==='minecraft:iron_ingot')state.iron+=cnt;
+  else if(g.id==='minecraft:diamond')state.diamond+=cnt;
+  else if(g.category==='许可')state.permits+=cnt;
+  else state.items[g.id]=(state.items[g.id]||0)+cnt;
+  if(a)state.items[a.id]=(state.items[a.id]||0)+a.count;
+  record(label.replace('\n','，')+'　−'+money(cost))
+ })
+}
+function advance(index){
+ const l=D.levels[index];
+ if((state.levels[l.type]||4)!==l.tier+1||!l.permits||state.permits<1||state.diamond<l.diamond||state.iron<l.iron)return;
+ const label=D.types[l.type]+' T'+l.tier;
+ confirmTrade('解锁'+label,'扣除 '+l.iron+' 铁锭、'+l.diamond+' 钻石和 1 张许可。\n保留已解锁的档位，枪械另购。',()=>{
+  state.iron-=l.iron;state.diamond-=l.diamond;state.permits--;state.levels[l.type]=l.tier;
+  record('已解锁'+label)
+ })
+}
+function badge(n){return '<span class="tier t'+n+'">T'+n+'</span>'}
+function bins(list){
+ return list.map((x,i)=>x?'<span class="chip"><i class="stone" style="--grade:'+gradeColor(i)+'"></i>'+D.finds[i].name+' ×'+x+
+ (list===state.settled?button('卖 1 件 · '+money(D.finds[i].price)+bonus(D.finds[i]),'sellOne('+i+')',''):'')+'</span>':'').join('')
+}
+function side(){
+ const p=total(state.pending),r=ready(), s=state;
+ if(store===2){
+  const inventory=D.attachments.filter(a=>s.items[a.id]);
+  $('side').innerHTML='<div class="loadout"><div class="sideTitle"><h2>外部记忆</h2><b class="highlight">'+money(s.cash)+'</b></div>'+balanceRow(s.memory)+
+  '<p class="note">机械回忆点按颜色分账。格雷商行回收紫、金、红搜获物时，每件另得 1 点同色外部记忆。</p>'+
+  button(r?'去格雷回收 · '+money(r):p?'去格雷交货 · '+money(p):'去格雷搜箱','go(0)','primary')+
+  button('试用三色货单','sample()','small')+'<p class="note">示例会加入紫、金、红各一件待撤货物，仅用于试算。</p></div>'+
+  '<div class="loadout"><div class="row"><h3>已兑换的配件</h3><span class="fine">'+sum(inventory.map(a=>s.items[a.id]))+' 件</span></div>'+
+  '<div class="owned">'+(inventory.map(a=>'<div class="log">'+a.name+' ×'+s.items[a.id]+'</div>').join('')||'<p class="note">兑换后可在这里清点配件。</p>')+'</div></div>'+
+  '<div class="receipt"><h3>最近记录</h3>'+(s.log.slice(0,4).map(t=>'<div class="log">'+t+'</div>').join('')||'<p class="note">还没有交易记录。</p>')+'</div>';
+  return
+ }
+ let html='<div class="sideTitle"><h2>随行货单</h2><span class="fine">已搜 '+s.boxes+' 箱</span></div>'+
+ '<div class="note">待撤离估值</div><div class="numBig">'+money(p)+'</div><div class="bins">'+(bins(s.pending)||'<div class="note">暂无随行货物。可在回收页模拟开箱。</div>')+'</div>'+
+ '<div class="controls">'+button('安全撤离','settle(false)','dark',p)+button('模拟阵亡','settle(true)','small',p)+'</div>'+
+ '<p class="note">撤离或阵亡后都能全价回收。紫、金、红每件回收时另得 1 点同色记忆。</p>'+
+ '<div class="receipt"><div class="row"><h3>可回收</h3><b>'+money(r)+'</b></div>'+
+ (gainText(memoryPreview())?'<div class="fine">回收可得外部记忆</div>'+balanceRow(memoryPreview()):'')+
+ (sum(s.settled)?'<div class="bins">'+bins(s.settled)+'</div>':'')+
+ button('全部回收　+'+money(r),'recycle()','primary',r)+button('去泰克改枪店 →','go(2)','panelLink')+'</div>';
+ if(!store&&tab==='回收')html+=button('查看图鉴　'+s.seen.size+' / 36',"go(0,'图鉴')",'small');
+ if(store||tab!=='回收')html+=button('回到开箱试算','go(0)','small');
+ if(s.log.length)html+='<div class="receipt history"><h3>最近记录</h3>'+s.log.slice(0,4).map(t=>'<div class="log">'+t+'</div>').join('')+'</div>';
+ $('side').innerHTML=html
+}
+function choose(options,value,fn,label){
+ return '<select aria-label="'+label+'" onchange="'+fn+'">'+Object.entries(options).map(([k,v])=>'<option value="'+k+'" '+(String(value)===k?'selected':'')+'>'+v+'</option>').join('')+'</select>'
+}
+function atRoom(i){
+ room=i;mode='房间';go(0);window.scrollTo(0,0)
+}
+function locationOptions(){
+ if(mode==='路线')return choose({补给:'补给 · 杂物与工坊',常规:'常规 · 遗物与遗迹',攻坚:'攻坚 · 守卫区到宝库'},area,'area=this.value;render()','探索路线');
+ if(mode==='房间')return choose(Object.fromEntries(D.rules.flatMap((r,i)=>r.ppm?[[i,fullName(r)+' · '+r.grade+(r.structure?'（指定建筑）':'')]]:[])),room,'room=+this.value;render()','选择房间');
+ return choose(Object.fromEntries(D.routes.map((v,i)=>[i,siteName(v)+' · '+v.n+' 箱 · 样本 '+v.variant])),site,'site=+this.value;render()','选择建筑')
+}
+function recycleSheet(){
+ const pool=candidates(),size=sum(pool.map(z=>z[1])),whole=mode==='整处',v=D.routes[site],r=D.rules[room],s=D.summary[area];
+ const mix=D.finds.map((f,i)=>[i,sum(pool.map(([j,n])=>D.rules[j].ppm[i]*n))/size/1e6]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
+ const controls=whole?button('搜完整处 · '+size+' 箱','openBoxes(1)','primary'):button('搜 1 箱','openBoxes(1)')+button('连搜 10 箱','openBoxes(10)','primary');
+ let text='',links='';
+ if(whole){
+  text='整处平均 <b>'+amount(v.mean)+'</b>，中位数 '+money(v.q[1])+'。至少出一件金或红的概率为 '+percent(v.gold)+'。';
+  links='<div class="rooms">'+pool.map(([j,n])=>button(D.rules[j].room+' ×'+n+'　'+amount(D.rules[j].mean)+'/箱','atRoom('+j+')','light')).join('')+'</div>'
+ }else if(mode==='房间'){
+  text=r.grade+' '+D.grades[r.grade][0]+' · '+r.theme+'，每箱平均 <b>'+amount(r.mean)+'</b>。'+(r.structure?'仅在唯一匹配该结构时启用。':r.n?'有专门结构规则时优先使用。':'本图仅作回退规则。')
+ }else{
+  text='按 '+s.sample+' 个候选点加权，每箱平均 <b>'+amount(s.ev)+'</b>。全部回收时，攒够一张许可的中位数为 '+s.license[1]+' 箱。'
+ }
+ const chances=shades.map(c=>gem(c,c+' '+percent(sum(mix.filter(([i])=>D.finds[i].memory===c).map(v=>v[1]))))).join('');
+ return $('landscape').innerHTML+'<div class="pad"><div class="choices">'+choose({整处:'搜建筑',房间:'选房间',路线:'按路线'},mode,'mode=this.value;render()','试算方式')+locationOptions()+'</div>'+
+ '<div class="controls">'+controls+'</div><div class="crop">'+text+'</div>'+links+
+ '<div class="help">紫、金、红每件回收时额外获得 1 点同色外部记忆。'+(whole?'本处平均单箱':'单箱')+'概率<div class="ledger">'+chances+'</div>'+button('试用三色货单','sample()','light')+'　仅模拟三件待撤货物</div>'+
+ '<p class="sub">每次试算模拟新的个人首开，原有战利品全部保留。同一玩家复开原箱不补发。</p>'+
+ '<div class="row"><h2>搜获物回收价</h2><span class="grade">'+(whole?'随机一箱的平均掉率':'单箱掉率')+'</span></div><div class="chart">'+
+ mix.map(([i,p])=>'<div class="find" style="--grade:'+gradeColor(i)+'"><i class="stone"></i><b>'+D.finds[i].name+'</b><span class="num">'+money(D.finds[i].price)+'</span><div class="bar"><i style="width:'+p*100+'%"></i></div><span class="num">'+(p<.000001?'＜0.0001%':percent(p))+'</span></div>').join('')+
+ '</div><div class="receipt sub">撤离或阵亡后可按件或全部回收。用 300 G 买许可，再备好 96 铁与 3 钻，即可开通霰弹枪 T3。图鉴在本次试算中持续保留。</div></div>'
+}
+function collection(){
+ const choices=Object.fromEntries(['全部','已发现','未发现',...D.categories].map(k=>[k,k]));
+ const items=D.finds.map((f,i)=>{
+  const seen=state.seen.has(i),best=D.rules.findIndex(r=>fullName(r)===f.best&&r.ppm&&r.ppm[i]===f.peak);
+  if(!(filter==='全部'||filter===f.category||(filter==='已发现'&&seen)||(filter==='未发现'&&!seen)))return '';
+  return '<div class="discovery" style="--grade:'+gradeColor(i)+'"><div class="row"><strong>'+f.name+'</strong><b>'+money(f.price)+'</b></div><p class="'+(seen?'stamp':'sub')+'">'+f.color+' · '+f.category+'　'+(seen?'已发现':'未发现')+'</p><p>'+f.desc+'</p>'+
+   (f.memory?'<p>'+gem(f.memory,'回收另得 '+memoryName(f.memory)+' ×1')+'</p>':'')+button(f.best+'　'+percent(f.peak/1e6),'atRoom('+best+')','light',best>=0)+'</div>'
+ }).join('');
+ return '<div class="pad"><div class="meta"><h1>搜获物图鉴　'+state.seen.size+' / 36</h1>'+choose(choices,filter,'filter=this.value;render()','筛选图鉴')+'</div>'+
+ '<p class="sub">首次发现即点亮，阵亡或回收后保留记录。点击推荐地点查看该房间的单箱掉率。</p><div class="collection">'+(items||'当前筛选下没有搜获物。')+'</div></div>'
+}
+function goods(){
+ return '<div class="pad"><div class="meta"><h1>'+tab+'</h1><span class="sub">按批购买 · 单次至多 64 批</span></div>'+
+ D.goods.map((g,i)=>{
+ if(g.category!==tab)return '';
+ const n=qty[i]||1,cost=n*g.price;
+ return '<div class="entry"><div><h3>'+g.name+' ×'+n*g.count+'</h3><div class="sub">'+g.note+'</div><div class="sub">每批 '+g.count+' 件，'+money(g.price)+'</div><div class="id">'+g.id+'</div></div>'+
+ '<div class="price"><b>'+money(cost)+'</b><div class="amount">'+button('−','change('+i+',-1)','light',n>1)+n+button('+','change('+i+',1)','light',n<64)+'</div>'+
+ button(cost<=state.cash?'购买':'差 '+money(cost-state.cash),"buy('goods',"+i+")",'dark',cost<=state.cash)+'</div></div>'}).join('')+
+ (tab==='许可'?button('前往北方兵器会员页',"go(1,'会员')",'dark'):'')+'</div>'
+}
+function change(i,d){qty[i]=Math.min(64,Math.max(1,(qty[i]||1)+d));render()}
+function members(){
+ return '<div class="pad"><div class="meta"><h1>会员路线</h1>'+button('兑换许可 · 300 G',"go(0,'许可')",'dark')+'</div><p class="sub">各枪种独立。从 T3 到 T1 依次解锁。每次开通或升级均需 1 张许可。</p>'+
+ keys.map(k=>'<div class="mem"><div class="row"><h3>'+D.types[k]+'</h3>'+button('查看枪械',"kind='"+k+"';go(1)",'light')+'</div><div class="route">'+
+ D.levels.map((l,i)=>{
+ if(k!==l.type)return '';
+ const ok=owned(l),next=(state.levels[k]||4)===l.tier+1, enough=state.iron>=l.iron&&state.diamond>=l.diamond&&state.permits>=1;
+ const missing=[[l.iron-state.iron,'铁'],[l.diamond-state.diamond,'钻'],[1-state.permits,'许可']].filter(x=>x[0]>0).map(x=>x.join('')).join('、');
+ return '<div class="lev '+(ok?'ok':next?'next':'')+'"><b>T'+l.tier+'</b>　'+D.guns.filter(g=>g.type===k&&g.tier===l.tier).length+' 把<div>'+(l.permits?l.iron+' 铁 · '+l.diamond+' 钻':'默认开通')+'</div>'+
+ (ok?'<div>已解锁</div>':!next?'<div>先解锁 T'+(l.tier+1)+'</div>':enough?button('解锁','advance('+i+')'):'<div>还差 '+missing+'</div>')+'</div>'
+ }).join('')+'</div></div>').join('')+'</div>'
+}
+function armory(){
+ let filters=tab==='枪械'?choose({all:'所有枪种',...D.types},kind,'kind=this.value;render()','枪种')+choose({0:'所有档位',3:'T3',2:'T2',1:'T1'},tier,'tier=+this.value;render()','档位'):'';
+ let info=tab==='枪械'?'按枪种、档位或名称查找。套装含一把裸枪和一批适配弹药。':tab==='弹药'?'解锁任意一把使用该弹药的枪后即可购买。':'这些单兵装备列入重型武器路线，待功能验证后开放。';
+ return '<div class="pad"><div class="meta"><h1>'+tab+'</h1><div class="tools">'+filters+'<input id="search" placeholder="名称或 ID" aria-label="搜索商品" oninput="query=this.value;drawList()"></div></div><p class="sub">'+info+'</p><div id="list"></div></div>'
+}
+function partsFor(i){clearParts();gunId=D.guns[i].id;go(2)}
+function canBuyPart(a){return state.cash>=a.price&&(!a.memory||state.memory[a.memory]>0)}
+function pickTier(t){partTier=partTier===t?-1:t;page=0;render()}
+function partsSheet(){
+ const bands=[3,2,1,0].map(t=>{
+  const list=D.attachments.filter(a=>a.tier===t),prices=list.map(a=>a.price);
+  const reason=t===3?'仅 G 信用点':gem(needs[t],needs[t]+' ×1');
+  return button('<b>T'+t+'</b>　'+reason+'<span>'+Math.min(...prices)+'–'+Math.max(...prices)+' G · '+list.length+' 件</span>','pickTier('+t+')',partTier===t?'chosen':'')
+ }).join('');
+ const options={'':'全部枪械 · 含待核件'};
+ for(const g of D.guns)options[g.id]=g.name+' · '+D.attachments.filter(a=>a.guns.includes(g.id)).length+' 件';
+ return $('workbench').innerHTML+'<div class="pad"><div class="bands">'+bands+'</div><div class="benchTools">'+
+ choose(options,gunId,'gunId=this.value;page=0;render()','按枪械筛选配件')+
+ '<input id="search" placeholder="配件名称或 ID" aria-label="搜索配件" oninput="query=this.value;page=0;drawParts()">'+
+ button(affordable?'显示所有价格':'只看买得起','affordable=!affordable;page=0;render()',affordable?'dark':'light')+'</div>'+
+ '<div id="list"></div><p class="sub">适配依据枪包标签和槽位。标注待核的配件仅供试算，游戏内装配和发货还需验证。倍率和属性取自配置。</p></div>'
+}
+function flip(delta){page+=delta;drawParts();window.scrollTo(0,0)}
+function drawParts(){
+ const q=query.trim().toLowerCase();
+ const keys=D.attachments.map((a,i)=>i).filter(i=>{
+  const a=D.attachments[i];
+  return (tab===tabs[2][0]||tab===a.category)&&(partTier===-1||a.tier===partTier)&&(!gunId||a.guns.includes(gunId))
+    &&(!affordable||canBuyPart(a))&&(a.name+' '+a.id+' '+a.category+' '+a.effect).toLowerCase().includes(q)
+ });
+ const size=10,pages=Math.max(1,Math.ceil(keys.length/size));page=Math.max(0,Math.min(page,pages-1));
+ const pager=pages===1?'':'<div class="pager">'+button('上一页','flip(-1)','light',page>0)+'<b>'+(page+1)+' / '+pages+'</b>'+button('下一页','flip(1)','light',page+1<pages)+'</div>';
+ const entries=keys.slice(page*size,(page+1)*size).map(i=>{
+  const a=D.attachments[i],c=a.memory,ok=canBuyPart(a);
+  const missing=[a.price>state.cash?'差 '+money(a.price-state.cash):'',c&&!state.memory[c]?'缺'+c+'色记忆':''].filter(Boolean).join('<br>');
+  const fit=a.guns.length?'<details><summary>适配 '+a.guns.length+' 款枪械</summary><p>'+a.guns.map(id=>gunNames[id]).join('、')+'</p></details>':'';
+  return '<div class="entry part"><div><h3>'+badge(a.tier)+a.name+'</h3><p class="sub">'+a.category+' · '+a.effect+'</p>'+
+   '<div class="id">'+a.id+'</div>'+fit+(a.note?'<div class="warn">待核 · '+a.note+'</div>':'')+'</div>'+
+   '<div class="price"><b>'+money(a.price)+'</b>'+(c?gem(c,memoryName(c)+' ×1'):'<span class="sub">仅 G 信用点</span>')+
+   button('兑换 1 件',"buy('attachments',"+i+")",'dark',ok)+(missing?'<small>'+missing+'</small>':'')+'</div></div>'
+ }).join('');
+ const label=gunId&&!D.attachments.some(a=>a.guns.includes(gunId))?'此枪在当前枪包中没有匹配的配件。':affordable?'当前余额不足或没有匹配的配件。可去格雷回收搜获物。':'没有符合条件的配件，请更换筛选条件。';
+ $('list').innerHTML='<div class="listHead"><span class="sub">'+tab+' · '+(partTier===-1?'全部档位':'T'+partTier)+' · '+keys.length+' / '+D.attachments.length+' 件</span>'+
+  button('清除筛选','clearParts();go(2)','jump')+'</div>'+(entries||'<p class="empty">'+label+'</p>')+pager
+}
+function drawList(){
+ const gun=tab==='枪械',ammo=tab==='弹药',key=gun?'guns':ammo?'ammo':'extended';
+ let count=0;
+ const list=D[key].map((g,i)=>{
+  if(gun&&((kind!=='all'&&g.type!==kind)||(tier&&g.tier!==tier)))return '';
+  if(!(g.name+' '+g.id+' '+(gun?getA(g).name+' '+g.ammo:'')).toLowerCase().includes(query.trim().toLowerCase()))return '';
+  count++;
+  const a=gun?getA(g):null,ok=gun?owned(g):ammo?canAmmo(g):false;
+  let detail=gun?'首段 '+g.near_damage+' · 穿甲 '+Math.round(100*g.armor_ignore)+'% · '+(g.capacity?g.capacity+' 发':'背包供弹')+'<br>'+g.note+'<br>'+a.name+' ×'+a.count+'　'+money(a.price):ammo?'每批 '+g.count+' 发 · 适配 '+D.guns.filter(x=>x.ammo===g.id).length+' 款':'重型武器 · '+g.parts.map(p=>p.role+' '+p.name).join('、');
+  const pay=ok?button(g.price<=state.cash?(gun?'仅购枪':'购买'):'差 '+money(g.price-state.cash),"buy('"+key+"',"+i+")",'dark',g.price<=state.cash):ammo||gun?button('查看会员',"go(1,'会员')",'light'):'';
+  return '<div class="entry"><div><h3>'+(ammo?'':badge(g.tier))+g.name+'</h3><div class="sub">'+detail+'</div><div class="id">'+g.id+'</div></div><div class="price"><b>'+money(g.price)+'</b>'+
+   (ok?'':'<small>'+(gun?D.types[g.type]+' T'+g.tier+' 未开':ammo?'尚未解锁':'待实测')+'</small>')+pay+
+   (ok&&gun?button('套装 '+money(g.price+a.price),"buy('guns',"+i+",true)",'light',state.cash>=g.price+a.price):'')+
+   (gun?button('查看配件','partsFor('+i+')','jump'):'')+'</div></div>'
+ }).join('');
+ $('list').innerHTML='<div class="sub">共 '+count+' 项</div>'+ (list||'<p class="note" style="color:#53636a">没有匹配的商品，请换个关键词或档位。</p>')
+}
+function render(){
+ ['grey','north','tech'].forEach((k,i)=>$(k).className=store===i?'active':'');
+ $('storefront').className=store===2?'tech':store===0&&tab==='回收'&&(ready()||sum(state.pending))?'cargo':'';
+ $('wallet').innerHTML=(store===1?[['铁锭',state.iron],['钻石',state.diamond],['许可',state.permits]].map(([k,v])=>'<span>'+k+'<b>'+v+'</b></span>').join(''):
+ '<span>外部记忆</span>'+shades.map(c=>gem(c,c+' '+state.memory[c])).join(''))+'<b class="balance">'+money(state.cash)+'</b>';
+ $('tabs').innerHTML=tabs[store].map(t=>button(t,"go("+store+",'"+t+"')",tab===t?'active':'')).join('');
+ $('sheet').innerHTML=store===2?partsSheet():store===1?(tab==='会员'?members():armory()):(tab==='回收'?recycleSheet():tab==='图鉴'?collection():goods());
+ if($('search')){$('search').value=query;if(store===2)drawParts();else drawList()}
+ side();$('status').textContent=''
+}
+reset()
+</script></body></html>

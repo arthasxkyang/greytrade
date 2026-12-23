@@ -1,0 +1,847 @@
+{
+  "scope": "新蒸程 V1.8 服务端原包和本机联机客户端，静态核对。旧币是 ViScriptShop 报价，buy 指玩家买入，sell 指玩家卖出。未验证运行时权限、库存和实际交易。",
+  "server": "你好新蒸程1.8-Server.exe",
+  "client": "新蒸程 V1.8.1 联机客户端",
+  "jars": [
+    "ViScriptShop-neoforge-1.21.1-1.2.3.jar",
+    "ftb-library-neoforge-2101.1.37.jar",
+    "otc-vss-currency-bridge-1.0.0.jar",
+    "[机械动力] create-1.21.1-6.0.10.jar",
+    "[传奇怪物] legendary_monsters-2.2.3 MC 1.21.1.jar",
+    "[机械动力：柴油动力] createdieselgenerators-1.21.1-1.3.15.jar",
+    "mianbaos_modernwarfare-2.7.0.jar"
+  ],
+  "currency_bridge": "OrderToCook 通过 otc-vss-currency-bridge 接入 ViScriptShop。",
+  "sidebar": {
+    "file": "assets/viscript_shop/sidebar_buttons/shop.json",
+    "button": {
+      "icon": "viscript_shop:textures/icons/shop.png",
+      "sort_index": 1000,
+      "click": [
+        "static_method:com.viscriptshop.compat.FtbLibraryComPat:click"
+      ],
+      "required_server_mods": [
+        "ftbquests"
+      ]
+    },
+    "label": "打开商店",
+    "tooltip": "选择商店名打开",
+    "rpc": "viscript_shop:open_ftb_shop_c2s",
+    "config": "config/ftblibrary-client.snbt",
+    "position": "top_left",
+    "grid": {
+      "ftbteams:my_team": [
+        0,
+        1
+      ],
+      "ftbquests:quests": [
+        1,
+        1
+      ],
+      "viscript_shop:shop": [
+        0,
+        2
+      ],
+      "ftblibrary:toggle/night": [
+        1,
+        0
+      ],
+      "ftblibrary:toggle/day": [
+        0,
+        0
+      ],
+      "ftblibrary:toggle/rain": [
+        2,
+        0
+      ]
+    },
+    "show": true,
+    "default_shop": "",
+    "layout": "SidebarButtonManager.apply 读取已保存网格，SidebarGroupGuiButton.ensureGridAlignment 压紧可见行列。图标 16×16，步长 17 个 GUI 单位。"
+  },
+  "shops": [
+    {
+      "name": "齿轮市场",
+      "file": "ldlib2/assets/viscript_shop/shop/new.shop",
+      "sha256": "5af2b2427d5db91199cca8cb1807e8acc43984212dcf75300b6b9b3401c302a5",
+      "same_as_client_template": true,
+      "category_counts": {
+        "齿轮银行": 12,
+        "零件购买": 26,
+        "矿物出售": 15,
+        "面包出售": 6,
+        "菜品出售": 12,
+        "酒品出售": 7
+      },
+      "quotes": [
+        {
+          "category": "齿轮银行",
+          "side": "buy",
+          "id": "numismatics:spur",
+          "count": 1,
+          "price": 1.0,
+          "stage_restriction": false,
+          "flags": []
+        },
+        {
+          "category": "齿轮银行",
+          "side": "buy",
+          "id": "numismatics:bevel",
+          "count": 1,
+          "price": 8.0,
+          "stage_restriction": false,
+          "flags": []
+        },
+        {
+          "category": "齿轮银行",
+          "side": "buy",
+          "id": "numismatics:sprocket",
+          "count": 1,
+          "price": 16.0,
+          "stage_restriction": false,
+          "flags": []
+        },
+        {
+          "category": "齿轮银行",
+          "side": "buy",
+          "id": "numismatics:cog",
+          "count": 1,
+          "price": 64.0,
+          "stage_restriction": false,
+          "flags": []
+        },
+        {
+          "category": "齿轮银行",
+          "side": "buy",
+          "id": "numismatics:crown",
+          "count": 1,
+          "price": 512.0,
+          "stage_restriction": false,
+          "flags": []
+        },
+        {
+          "category": "齿轮银行",
+          "side": "buy",
+          "id": "numismatics:sun",
+          "count": 1,
+          "price": 4096.0,
+          "stage_restriction": false,
+          "flags": []
+        },
+        {
+          "category": "齿轮银行",
+          "side": "sell",
+          "id": "numismatics:spur",
+          "count": 1,
+          "price": 1.0,
+          "stage_restriction": false,
+          "flags": []
+        },
+        {
+          "category": "齿轮银行",
+          "side": "sell",
+          "id": "numismatics:bevel",
+          "count": 1,
+          "price": 8.0,
+          "stage_restriction": false,
+          "flags": []
+        },
+        {
+          "category": "齿轮银行",
+          "side": "sell",
+          "id": "numismatics:sprocket",
+          "count": 1,
+          "price": 16.0,
+          "stage_restriction": false,
+          "flags": []
+        },
+        {
+          "category": "齿轮银行",
+          "side": "sell",
+          "id": "numismatics:cog",
+          "count": 1,
+          "price": 64.0,
+          "stage_restriction": false,
+          "flags": []
+        },
+        {
+          "category": "齿轮银行",
+          "side": "sell",
+          "id": "numismatics:crown",
+          "count": 1,
+          "price": 512.0,
+          "stage_restriction": false,
+          "flags": []
+        },
+        {
+          "category": "齿轮银行",
+          "side": "sell",
+          "id": "numismatics:sun",
+          "count": 1,
+          "price": 4096.0,
+          "stage_restriction": false,
+          "flags": []
+        },
+        {
+          "category": "零件购买",
+          "side": "buy",
+          "id": "create:shaft",
+          "count": 1,
+          "price": 8.0,
+          "stage_restriction": false,
+          "flags": []
+        },
+        {
+          "category": "零件购买",
+          "side": "buy",
+          "id": "create:belt_connector",
+          "count": 1,
+          "price": 10.0,
+          "stage_restriction": false,
+          "flags": []
+        },
+        {
+          "category": "零件购买",
+          "side": "buy",
+          "id": "create:cogwheel",
+          "count": 1,
+          "price": 16.0,
+          "stage_restriction": false,
+          "flags": []
+        },
+        {
+          "category": "零件购买",
+          "side": "buy",
+          "id": "create:encased_chain_drive",
+          "count": 1,
+          "price": 16.0,
+          "stage_restriction": false,
+          "flags": []
+        },
+        {
+          "category": "零件购买",
+          "side": "buy",
+          "id": "create:large_cogwheel",
+          "count": 1,
+          "price": 20.0,
+          "stage_restriction": false,
+          "flags": []
+        },
+        {
+          "category": "零件购买",
+          "side": "buy",
+          "id": "create:clutch",
+          "count": 1,
+          "price": 32.0,
+          "stage_restriction": false,
+          "flags": []
+        },
+        {
+          "category": "零件购买",
+          "side": "buy",
+          "id": "create:gearshift",
+          "count": 1,
+          "price": 32.0,
+          "stage_restriction": false,
+          "flags": []
+        },
+        {
+          "category": "零件购买",
+          "side": "buy",
+          "id": "create:gearbox",
+          "count": 1,
+          "price": 64.0,
+          "stage_restriction": false,
+          "flags": []
+        },
+        {
+          "category": "零件购买",
+          "side": "buy",
+          "id": "create:depot",
+          "count": 1,
+          "price": 64.0,
+          "stage_restriction": false,
+          "flags": []
+        },
+        {
+          "category": "零件购买",
+          "side": "buy",
+          "id": "create:andesite_funnel",
+          "count": 1,
+          "price": 80.0,
+          "stage_restriction": false,
+          "flags": []
+        },
+        {
+          "category": "零件购买",
+          "side": "buy",
+          "id": "create:chute",
+          "count": 1,
+          "price": 100.0,
+          "stage_restriction": false,
+          "flags": []
+        },
+        {
+          "category": "零件购买",
+          "side": "buy",
+          "id": "create:mechanical_mixer",
+          "count": 1,
+          "price": 160.0,
+          "stage_restriction": false,
+          "flags": []
+        },
+        {
+          "category": "零件购买",
+          "side": "buy",
+          "id": "create:encased_fan",
+          "count": 1,
+          "price": 200.0,
+          "stage_restriction": false,
+          "flags": []
+        },
+        {
+          "category": "零件购买",
+          "side": "buy",
+          "id": "create:mechanical_drill",
+          "count": 1,
+          "price": 240.0,
+          "stage_restriction": false,
+          "flags": []
+        },
+        {
+          "category": "零件购买",
+          "side": "buy",
+          "id": "create:mechanical_saw",
+          "count": 1,
+          "price": 240.0,
+          "stage_restriction": false,
+          "flags": []
+        },
+        {
+          "category": "零件购买",
+          "side": "buy",
+          "id": "create:mechanical_press",
+          "count": 1,
+          "price": 360.0,
+          "stage_restriction": false,
+          "flags": []
+        },
+        {
+          "category": "零件购买",
+          "side": "buy",
+          "id": "create:crushing_wheel",
+          "count": 1,
+          "price": 360.0,
+          "stage_restriction": false,
+          "flags": []
+        },
+        {
+          "category": "零件购买",
+          "side": "buy",
+          "id": "create:deployer",
+          "count": 1,
+          "price": 400.0,
+          "stage_restriction": false,
+          "flags": []
+        },
+        {
+          "category": "零件购买",
+          "side": "buy",
+          "id": "create:blaze_burner",
+          "count": 1,
+          "price": 500.0,
+          "stage_restriction": false,
+          "flags": []
+        },
+        {
+          "category": "零件购买",
+          "side": "buy",
+          "id": "create:brass_funnel",
+          "count": 1,
+          "price": 500.0,
+          "stage_restriction": false,
+          "flags": []
+        },
+        {
+          "category": "零件购买",
+          "side": "buy",
+          "id": "create:rotation_speed_controller",
+          "count": 1,
+          "price": 1000.0,
+          "stage_restriction": false,
+          "flags": []
+        },
+        {
+          "category": "零件购买",
+          "side": "buy",
+          "id": "create:mechanical_arm",
+          "count": 1,
+          "price": 1500.0,
+          "stage_restriction": false,
+          "flags": []
+        },
+        {
+          "category": "零件购买",
+          "side": "buy",
+          "id": "create:fluid_tank",
+          "count": 1,
+          "price": 32.0,
+          "stage_restriction": false,
+          "flags": []
+        },
+        {
+          "category": "零件购买",
+          "side": "buy",
+          "id": "create:mechanical_pump",
+          "count": 1,
+          "price": 32.0,
+          "stage_restriction": false,
+          "flags": []
+        },
+        {
+          "category": "零件购买",
+          "side": "buy",
+          "id": "create:spout",
+          "count": 1,
+          "price": 64.0,
+          "stage_restriction": false,
+          "flags": []
+        },
+        {
+          "category": "零件购买",
+          "side": "buy",
+          "id": "create:steam_engine",
+          "count": 1,
+          "price": 1000.0,
+          "stage_restriction": false,
+          "flags": []
+        },
+        {
+          "category": "矿物出售",
+          "side": "sell",
+          "id": "minecraft:charcoal",
+          "count": 1,
+          "price": 16.0,
+          "stage_restriction": true,
+          "flags": [
+            "k1"
+          ]
+        },
+        {
+          "category": "矿物出售",
+          "side": "sell",
+          "id": "minecraft:copper_ingot",
+          "count": 1,
+          "price": 32.0,
+          "stage_restriction": true,
+          "flags": [
+            "k2"
+          ]
+        },
+        {
+          "category": "矿物出售",
+          "side": "sell",
+          "id": "minecraft:iron_ingot",
+          "count": 1,
+          "price": 32.0,
+          "stage_restriction": true,
+          "flags": [
+            "k4"
+          ]
+        },
+        {
+          "category": "矿物出售",
+          "side": "sell",
+          "id": "create:zinc_ingot",
+          "count": 1,
+          "price": 54.0,
+          "stage_restriction": true,
+          "flags": [
+            "k3"
+          ]
+        },
+        {
+          "category": "矿物出售",
+          "side": "sell",
+          "id": "create:brass_ingot",
+          "count": 1,
+          "price": 128.0,
+          "stage_restriction": true,
+          "flags": [
+            "k5"
+          ]
+        },
+        {
+          "category": "矿物出售",
+          "side": "sell",
+          "id": "minecraft:gold_ingot",
+          "count": 1,
+          "price": 512.0,
+          "stage_restriction": false,
+          "flags": [
+            "k6"
+          ]
+        },
+        {
+          "category": "矿物出售",
+          "side": "sell",
+          "id": "minecraft:diamond",
+          "count": 1,
+          "price": 1024.0,
+          "stage_restriction": true,
+          "flags": [
+            "k7"
+          ]
+        },
+        {
+          "category": "矿物出售",
+          "side": "sell",
+          "id": "minecraft:netherite_scrap",
+          "count": 1,
+          "price": 4096.0,
+          "stage_restriction": true,
+          "flags": [
+            "k8"
+          ]
+        },
+        {
+          "category": "矿物出售",
+          "side": "buy",
+          "id": "minecraft:lapis_lazuli",
+          "count": 1,
+          "price": 24.0,
+          "stage_restriction": false,
+          "flags": []
+        },
+        {
+          "category": "矿物出售",
+          "side": "buy",
+          "id": "minecraft:raw_copper",
+          "count": 1,
+          "price": 48.0,
+          "stage_restriction": false,
+          "flags": []
+        },
+        {
+          "category": "矿物出售",
+          "side": "buy",
+          "id": "minecraft:raw_iron",
+          "count": 1,
+          "price": 48.0,
+          "stage_restriction": false,
+          "flags": []
+        },
+        {
+          "category": "矿物出售",
+          "side": "buy",
+          "id": "minecraft:raw_gold",
+          "count": 1,
+          "price": 768.0,
+          "stage_restriction": false,
+          "flags": []
+        },
+        {
+          "category": "矿物出售",
+          "side": "buy",
+          "id": "minecraft:emerald",
+          "count": 1,
+          "price": 1024.0,
+          "stage_restriction": false,
+          "flags": []
+        },
+        {
+          "category": "矿物出售",
+          "side": "buy",
+          "id": "minecraft:diamond",
+          "count": 1,
+          "price": 1536.0,
+          "stage_restriction": false,
+          "flags": []
+        },
+        {
+          "category": "矿物出售",
+          "side": "buy",
+          "id": "minecraft:netherite_scrap",
+          "count": 1,
+          "price": 6144.0,
+          "stage_restriction": false,
+          "flags": []
+        }
+      ]
+    },
+    {
+      "name": "载具市场",
+      "file": "ldlib2/assets/viscript_shop/shop/new_1.shop",
+      "sha256": "113a057e288f7efb12af83069c8ebc2fff6419c05fa44ce9ecb9893bacac9d10",
+      "same_as_client_template": false,
+      "category_counts": {
+        "陆地载具": 32,
+        "海洋载具": 27,
+        "空中载具": 40,
+        "大型飞艇": 20,
+        "工程载具": 7,
+        "陆军军用": 46
+      },
+      "quotes": []
+    },
+    {
+      "name": "我的商店",
+      "file": "ldlib2/assets/viscript_shop/shop/new_2.shop",
+      "sha256": "279ef59d28b13db78e5158d2184f7170e4ca7a43998cba5a0e0b53cecb7ae752",
+      "same_as_client_template": true,
+      "category_counts": {
+        "治愈小卖铺": 21,
+        "面包军火库": 6,
+        "火力军火库": 28
+      },
+      "quotes": [
+        {
+          "category": "面包军火库",
+          "side": "buy",
+          "id": "mianbaos_modernwarfare:far_missile_2",
+          "count": 1,
+          "price": 40000.0,
+          "stage_restriction": false,
+          "flags": []
+        },
+        {
+          "category": "面包军火库",
+          "side": "buy",
+          "id": "mianbaos_modernwarfare:agmmissile_1",
+          "count": 1,
+          "price": 20000.0,
+          "stage_restriction": false,
+          "flags": []
+        },
+        {
+          "category": "面包军火库",
+          "side": "buy",
+          "id": "mianbaos_modernwarfare:agmmissile_2",
+          "count": 1,
+          "price": 20000.0,
+          "stage_restriction": false,
+          "flags": []
+        },
+        {
+          "category": "面包军火库",
+          "side": "buy",
+          "id": "mianbaos_modernwarfare:groundmissile_1",
+          "count": 1,
+          "price": 30000.0,
+          "stage_restriction": false,
+          "flags": []
+        },
+        {
+          "category": "面包军火库",
+          "side": "buy",
+          "id": "mianbaos_modernwarfare:groundmissile_2",
+          "count": 1,
+          "price": 30000.0,
+          "stage_restriction": false,
+          "flags": []
+        },
+        {
+          "category": "面包军火库",
+          "side": "buy",
+          "id": "mianbaos_modernwarfare:portableantiairmissile_2",
+          "count": 1,
+          "price": 1000.0,
+          "stage_restriction": false,
+          "flags": []
+        }
+      ]
+    }
+  ],
+  "non_tacz": [
+    {
+      "id": "create:potato_cannon",
+      "name": "土豆加农炮",
+      "kind": "手持炮",
+      "source": "动力合成器，配套弹药仅列示例",
+      "parts": [
+        {
+          "id": "minecraft:potato",
+          "name": "马铃薯",
+          "role": "弹药示例"
+        }
+      ],
+      "evidence": [
+        "data/create/recipe/mechanical_crafting/potato_cannon.json",
+        "data/create/create/potato_projectile/type/potato.json"
+      ]
+    },
+    {
+      "id": "legendary_monsters:sand_cannon",
+      "name": "沙地加农",
+      "kind": "手持炮",
+      "source": "工作台，需沙暴水晶",
+      "parts": [
+        {
+          "id": "minecraft:chiseled_sandstone",
+          "name": "錾制砂岩",
+          "role": "维修材料"
+        }
+      ],
+      "evidence": [
+        "data/legendary_monsters/recipe/sand_cannon.json",
+        "net/miauczel/legendary_monsters/item/custom/HandCannonItem.class"
+      ]
+    },
+    {
+      "id": "legendary_monsters:chorus_cannon",
+      "name": "紫颂加农",
+      "kind": "手持炮",
+      "source": "工作台，需沙地加农和紫颂水晶",
+      "parts": [
+        {
+          "id": "legendary_monsters:infected_chorus_fruit",
+          "name": "侵染紫颂果",
+          "role": "维修材料"
+        }
+      ],
+      "evidence": [
+        "data/legendary_monsters/recipe/chorus_cannon.json",
+        "net/miauczel/legendary_monsters/item/custom/ChorusCannonItem.class"
+      ]
+    },
+    {
+      "id": "createdieselgenerators:chemical_sprayer",
+      "name": "化学喷雾器",
+      "kind": "喷射工具",
+      "source": "动力合成器，用注液器填充",
+      "parts": [],
+      "evidence": [
+        "data/createdieselgenerators/recipe/mechanical_crafting/chemcial_sprayer.json"
+      ]
+    },
+    {
+      "id": "createdieselgenerators:chemical_sprayer_lighter",
+      "name": "装有打火机的化学喷雾器",
+      "kind": "喷射工具",
+      "source": "机械手加工，用注液器填充",
+      "parts": [],
+      "evidence": [
+        "data/createdieselgenerators/recipe/deploying/chemical_sprayer_lighter.json"
+      ]
+    },
+    {
+      "id": "mianbaos_modernwarfare:portableflamelauncher",
+      "name": "单兵喷火器",
+      "kind": "单兵装备",
+      "source": "武器匠交易候选，需喷火器背包",
+      "parts": [
+        {
+          "id": "mianbaos_modernwarfare:portableflamelauncherpack_chestplate",
+          "name": "单兵喷火器背包",
+          "role": "胸甲位装备"
+        }
+      ],
+      "evidence": [
+        "net/mcreator/myfirstmod/procedures/PortableflamelauncherfireProcedure.class",
+        "net/mcreator/myfirstmod/init/MianbaosModernwarfareModTrades.class"
+      ]
+    },
+    {
+      "id": "mianbaos_modernwarfare:portableantitankrocketlauncher",
+      "name": "反坦克火箭筒",
+      "kind": "单兵装备",
+      "source": "火箭手、堡垒掉落逻辑，原包关闭该模组敌对自然生成",
+      "parts": [
+        {
+          "id": "mianbaos_modernwarfare:portableantitankrocket",
+          "name": "反坦克火箭弹(破甲弹头)",
+          "role": "弹药"
+        },
+        {
+          "id": "mianbaos_modernwarfare:portableantitankrocket_2",
+          "name": "反坦克火箭弹(高爆弹头)",
+          "role": "弹药"
+        }
+      ],
+      "evidence": [
+        "net/mcreator/myfirstmod/procedures/PortableantitankrocketlauncherworkProcedure.class",
+        "net/mcreator/myfirstmod/procedures/BunkerdeadProcedure.class",
+        "net/mcreator/myfirstmod/procedures/Rocketer_deadProcedure.class"
+      ]
+    },
+    {
+      "id": "mianbaos_modernwarfare:portable_rpg_item",
+      "name": "RPG发射器（物品）",
+      "kind": "单兵装备",
+      "source": "未确认空筒生存来源，_2 和 _3 为装填态",
+      "parts": [
+        {
+          "id": "mianbaos_modernwarfare:portableantitankrocket",
+          "name": "反坦克火箭弹(破甲弹头)",
+          "role": "弹药"
+        },
+        {
+          "id": "mianbaos_modernwarfare:portableantitankrocket_2",
+          "name": "反坦克火箭弹(高爆弹头)",
+          "role": "弹药"
+        }
+      ],
+      "evidence": [
+        "net/mcreator/myfirstmod/procedures/PortableRPGItemReloadProcedure.class"
+      ]
+    },
+    {
+      "id": "mianbaos_modernwarfare:portableantiairmissilelauncher",
+      "name": "单兵防空导弹发射器",
+      "kind": "单兵装备",
+      "source": "未确认发射器生存来源，高速弹见面包军火库",
+      "parts": [
+        {
+          "id": "mianbaos_modernwarfare:portableantiairmissile",
+          "name": "防空导弹",
+          "role": "弹药"
+        },
+        {
+          "id": "mianbaos_modernwarfare:portableantiairmissile_2",
+          "name": "高速防空导弹",
+          "role": "弹药"
+        }
+      ],
+      "evidence": [
+        "net/mcreator/myfirstmod/procedures/PortableantiairmissilelaunchergoProcedure.class"
+      ]
+    },
+    {
+      "id": "mianbaos_modernwarfare:antitankmissilelauncherportable",
+      "name": "单兵反坦克导弹发射器",
+      "kind": "单兵装备",
+      "source": "未确认发射器生存来源",
+      "parts": [
+        {
+          "id": "mianbaos_modernwarfare:antitankmissile_1",
+          "name": "反坦克导弹（普通）",
+          "role": "弹药"
+        },
+        {
+          "id": "mianbaos_modernwarfare:antitankmissile_2",
+          "name": "反坦克导弹（攻顶）",
+          "role": "弹药"
+        }
+      ],
+      "evidence": [
+        "net/mcreator/myfirstmod/procedures/Antitankmissilelauncherportablefire1Procedure.class"
+      ]
+    },
+    {
+      "id": "mianbaos_modernwarfare:portable_saclo_smissilelauncher",
+      "name": "单兵半自动指令线反坦克筒",
+      "kind": "单兵装备",
+      "source": "未确认发射器生存来源",
+      "parts": [
+        {
+          "id": "mianbaos_modernwarfare:antitankmissile_1",
+          "name": "反坦克导弹（普通）",
+          "role": "弹药"
+        }
+      ],
+      "evidence": [
+        "net/mcreator/myfirstmod/procedures/PortableSACLOSmissilelauncherwork1Procedure.class"
+      ]
+    }
+  ]
+}

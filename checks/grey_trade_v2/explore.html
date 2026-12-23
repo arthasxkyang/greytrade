@@ -1,0 +1,80 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>归航贸易 · 探索手册 0.4</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#192d31;background:#f3f1ea;font:15px/1.6 "Microsoft YaHei","PingFang SC",sans-serif;font-variant-numeric:tabular-nums}header{background:#102f33;color:#fff;position:relative;overflow:hidden}header svg{position:absolute;right:5%;top:-70px;width:365px;opacity:.26}header div,nav,main,footer{max-width:1190px;margin:auto;padding:25px 4%}header div{position:relative}h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,4vw,39px);letter-spacing:2px;margin:6px 0}h2{font-size:21px}h3{font-size:16px}header b{letter-spacing:3px;color:#efc484}header p{color:#c2dcda}nav{padding-block:0;display:flex;gap:25px;overflow:auto;border-bottom:1px solid #ccc8bd}button,input,select{font:inherit;color:inherit;padding:8px 11px;border:1px solid #c5cbc3;background:#fffefa;border-radius:5px;max-width:100%}button,select{cursor:pointer}button:hover,button:focus-visible{color:#00675b;border-color:#287a68;background:#f1f9f5}nav button{border:0;border-radius:0;border-bottom:3px solid transparent;background:none;padding:16px 0 12px;white-space:nowrap}nav button.on{font-weight:bold;border-color:#ba612f;color:#a94717}main{padding-top:20px}.tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:10px 0 16px}.tools input[type=search]{flex:1;min-width:180px}.tools select{max-width:100%}.panel,article{border:1px solid #dddcd3;border-radius:9px;background:#fffefa;padding:18px;margin-bottom:15px}.line{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center}.meta,small,footer{font-size:13px;color:#536967;overflow-wrap:anywhere}.meta{margin-top:6px}.stats{display:grid;grid-template-columns:repeat(4,1fr);border-radius:8px;overflow:hidden;background:#144442;color:#cee2da;padding:15px 0;margin:14px 0 18px}.stats div{padding-left:18px;border-left:1px solid #ffffff25}.stats strong{display:block;font-size:clamp(20px,3vw,29px);color:white;line-height:1.4}.stats div:first-child strong{color:#ffce87}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}article{margin:0;border-top:4px solid var(--ink)}article b,.price{color:var(--ink);font-weight:bold}article h3{margin:5px 0}article p{font-size:14px}article button{margin-top:11px;font-size:13px;text-align:left}.tokens{display:inline-block;padding:3px 8px;background:#e4eee8;color:#245b50;font-size:13px;border-radius:4px}.band{display:flex;height:15px;border-radius:4px;overflow:hidden;margin:10px 0}.key{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.key b{display:block}.key span{font-size:14px}.wrap{overflow:auto;max-height:560px}table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:right;white-space:nowrap;padding:9px 8px;border-bottom:1px solid #e2e6df}th{position:sticky;top:0;background:#eff0e9;color:#4e625e;font-size:13px}td:first-child,th:first-child{text-align:left}td small{display:block}tr:hover{background:#f4f6ef}.note{border-left:4px solid #bd7842;background:#fcf5e8;padding:13px 15px;margin:13px 0}.controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.controls label{font-size:13px;color:#425e59}.controls select,.controls input{display:block;width:100%;margin-top:5px;color:#122e2f;font-size:15px}summary{cursor:pointer;font-weight:bold}details{margin-top:15px}footer{border-top:1px solid #ccc8bd}button.on{background:#e2ede5;color:#145343}nav button.on{background:none;color:#a94717}.align{font-size:14px;color:#425e59}.badge{display:inline-block;border-radius:100%;width:9px;height:9px;margin-right:6px;background:var(--ink)}.nowrap{white-space:nowrap}
+@media(max-width:780px){.grid{grid-template-columns:repeat(2,1fr)}.controls{grid-template-columns:repeat(2,minmax(0,1fr))}.key{grid-template-columns:repeat(3,1fr)}.stats{grid-template-columns:1fr 1fr;gap:12px 0}nav{gap:18px}nav button{font-size:14px}header svg{opacity:.12}.panel,article{padding:13px}.stats div{padding-left:11px;font-size:13px}}
+@media(max-width:500px){.grid{grid-template-columns:1fr}.tools>*{width:100%}nav{gap:12px;justify-content:space-between}nav button{font-size:13px}.controls{gap:10px}header p{font-size:13px}td,th{padding:8px 6px}}
+</style></head><body>
+<header><svg viewBox="0 0 300 300" aria-hidden="true"><g stroke="#efc485" fill="none"><circle cx="150" cy="150" r="117"/><circle cx="150" cy="150" r="108" stroke-dasharray="1 6" stroke-width="9"/><circle cx="150" cy="150" r="87"/><path d="M0 150H300M150 0V300M45 45L255 255M45 255L255 45"/><path fill="#efc485" d="M222 38L169 167 78 262 132 133Z"/><path fill="#102f33" d="M222 38L150 150 132 133ZM78 262L169 167 150 150Z"/></g></svg>
+<div><b>格雷商行　×　北方兵器</b><h1>归航贸易 · 探索手册</h1><p>新蒸程 V1.8　/　R2000　/　掉落 0.2 · 回收 0.4　　个人首开额外获得一件。撤离和阵亡均可全价回收。</p></div></header>
+<nav id="nav"></nav><main id="main"></main>
+<footer>此页离线试算，不连接游戏。样本取自初始地图，按带表方块统计，未合并双箱、扣除已开箱或验证实际可达性。标为“金以上”的概率包含红品。所有报价均为游戏内 G 信用点。</footer>
+<script>
+const d=__MODEL__
+const $=s=>document.getElementById(s), main=$('main'), money=n=>n.toLocaleString('zh-CN',{maximumFractionDigits:2})+' G',pc=n=>n>0&&n<.000001?'低于 0.0001%':n<1&&n>.999999?'超过 99.9999%':+(100*n).toFixed(4)+'%',colors=['#737c82','#358257','#226ea0','#87549c','#a46308','#b73f38']
+const options=(list,chosen)=>list.map(([v,t])=>'<option value="'+v+'" '+(chosen==v?'selected':'')+'>'+t+'</option>').join('')
+const stats=seq=>'<div class="stats">'+seq.map(([k,v])=>'<div>'+k+'<strong>'+v+'</strong></div>').join('')+'</div>'
+const table=(heads,rows)=>'<div class="wrap"><table><thead><tr>'+heads.split(' ').map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
+const swatch=i=>'<span style="--ink:'+colors[i]+'" class="price"><i class="badge"></i>'+d.colors[i]+'</span>'
+const strip=w=>'<div class="band">'+w.map((n,i)=>'<i style="background:'+colors[i]+';width:'+n/100+'%"></i>').join('')+'</div><div class="key">'+w.map((n,i)=>'<span>'+swatch(i)+'<b>'+pc(n/1e4)+'</b></span>').join('')+'</div>'
+const memory=color=>['紫','金','红'].includes(color)?'外部记忆·'+color+' ×1':'—'
+const rules=d.rules.map((x,i)=>({...x,i})).filter(x=>x.ppm)
+let room=7
+function roomPage(){
+ main.innerHTML='<h2>查一间房，看看能带回什么</h2><div class="tools"><input type="search" id="search" aria-label="搜索房间" placeholder="搜建筑、房间或完整表 ID"><select id="room" aria-label="房间"></select></div><div id="res"></div>'
+ function filter(){const q=$('search').value.trim().toLowerCase(),a=rules.filter(x=>(x.place+x.room+x.id+x.structure).toLowerCase().includes(q));$('room').innerHTML=options(a.map(x=>[x.i,x.place+' · '+x.room+(x.structure?'（结构优先）':'')]),room);draw()}
+ function draw(){
+ if(!$('room').value){$('res').textContent='没有匹配项。可试试“地牢”“飞艇”或“神庙”。';return}
+ room=+$('room').value
+ const x=d.rules[room],w=d.grades[x.grade][1],a=d.items.map((it,i)=>[it,x.ppm[i],Math.floor(i/6)]).filter(z=>z[1]>0).sort((a,b)=>b[1]-a[1])
+ $('res').innerHTML='<div class="panel"><div class="line"><h2>'+x.place+' · '+x.room+'</h2><span class="tokens">'+x.grade+' '+d.grades[x.grade][0]+'　/　'+x.theme+'</span></div><div class="meta">'+x.id+'　'+(x.structure?'仅限 '+x.structure:'默认规则，唯一匹配的结构例外优先')+'　·　样本 '+x.n+' 个</div>'+stats([['单箱平均',money(x.mean)],['最低回收',money(Math.min(...a.map(z=>z[0].g)))],['金以上',(pc((w[4]+w[5])/1e4))],['可能搜到',a.length+' 种']])+strip(w)+'<p class="meta">单件概率等于品质概率乘以下列品类占比。'+d.themes[x.theme].map((n,i)=>n?d.categories[i]+' '+n+'%':'').filter(Boolean).join('　')+'</p></div><div class="panel"><h2>单件掉率</h2><p class="meta">每次只出一件。表中省略概率为零的物品，按完整概率从高到低排列。</p>'+table('搜获物 品质 品类 回收价 额外奖励 单箱概率',a.map(([it,v,i])=>[it.name,swatch(i),it.category,money(it.g),memory(it.color),pc(v/1e6)]))+'</div>'
+ }
+ $('room').onchange=draw;$('search').oninput=filter;filter()
+}
+function collection(){
+ main.innerHTML='<h2>36 件专属搜获物</h2><p class="meta">格雷回收时，紫、金、红每件另得 1 点同色外部记忆。每件列出一个单箱掉率最高的样本房间，点击可反查整张表。未计前往该房间的难度。</p><div class="tools"><select id="cat" aria-label="筛选品类">'+options(['全部品类',...d.categories].map(x=>[x,x]))+'</select><select id="rare" aria-label="筛选品质">'+options(['全部品质',...d.colors].map(x=>[x,x]))+'</select></div><div class="grid" id="cards"></div>'
+ function draw(){
+ $('cards').innerHTML=d.items.map((x,i)=>{
+ if(($('cat').selectedIndex&&$('cat').value!==x.category)||($('rare').selectedIndex&&$('rare').value!==x.color))return ''
+ const z=Math.floor(i/6),r=rules.find(a=>a.ppm[i]===x.peak&&a.n)
+ return '<article style="--ink:'+colors[z]+'"><div class="line">'+swatch(z)+'<small>'+x.category+'</small><b>'+money(x.g)+'</b></div><h3>'+x.name+'</h3><small>'+x.icon+(z>=3?'　·　'+memory(x.color):'')+'</small><p>'+x.desc+'</p><button data-room="'+r.i+'">'+x.best+'　'+pc(x.peak/1e6)+' ↗</button></article>'
+ }).join('')
+ }
+ $('cat').onchange=$('rare').onchange=draw;draw()
+}
+function sites(){
+ const a=d.routes.map((x,i)=>({...x,i})).sort((x,y)=>y.mean-x.mean)
+ const label=x=>x.structure.split(':')[1].split('/').pop()+' · '+x.n+' 箱 · 样本 '+x.variant
+ main.innerHTML='<h2>整处搜完，能换多少？</h2><p class="meta">51 类结构，220 处样本。按三维结构范围内的箱桶组合试算，未匹配及交叠点不并入。</p><div class="tools"><select id="site" aria-label="选择整处样本">'+options(a.map(x=>[x.i,siteName(x)+' / '+label(x)]),a.find(x=>x.structure.endsWith('small_blimp')).i)+'</select></div><div id="loc"></div>'
+ function siteName(x){const st=x.structure.split(':')[1];return ({bunker:'地下掩体',sunken_city:'沉没之城',trial_chambers:'试炼密室',ancient_dungeon:'古代地牢',frostbitten_temple:'霜冻神庙',underground_house:'地下屋',deepslate_camp:'深板岩营地'})[st]||d.rules[x.combo[0][0]].place}
+ function draw(){
+ const x=d.routes[+$('site').value]
+ $('loc').innerHTML='<div class="panel"><h2>'+siteName(x)+'</h2><div class="meta">'+x.structure+'　·　'+x.sites+' 处同组合　·　计入 '+x.n+' / '+x.blocks+' 个箱桶</div>'+stats([['全部回收均值',money(x.mean)],['中位数',money(x.q[1])],['至少一件金以上',pc(x.gold)],['至少一件红品',pc(x.red)]])+'<p>约八成结果落在 '+money(x.q[0])+' 到 '+money(x.q[2])+'。足够买 300 G 许可的概率为 '+pc(x.permit)+'。</p><p class="meta">自备 256 铁和 10 钻，能从零开通步枪 T3 并买 M4A1 和 30 发的概率为 '+pc(x.rifle)+'。撤离和阵亡均可全价回收。</p></div><div class="panel">'+table('套用规则 件数 单箱期望 小计',x.combo.map(([j,n])=>{const v=d.rules[j];return ['<button data-room="'+j+'">'+v.place+' · '+v.room+' ↗</button>',n,money(v.mean),money(v.mean*n)]}))+'<p class="meta">首列为表对应的规则名。原版表可被不同建筑复用，点开查看完整 ID。</p></div>'
+ }
+ $('site').onchange=draw;draw()
+}
+function purchase(){
+ main.innerHTML='<h2>从搜刮到起装</h2><p class="meta">按实际开箱数试算一趟收支。撤离和阵亡的回收价相同。默认从零余额出发，选择武器时计入一批匹配弹药。</p><div class="panel controls"><label>采购目标<select id="sku">'+options([...d.guns.map((x,i)=>['g'+i,x.kind+' T'+x.tier+' · '+x.name]),...d.goods.map((x,i)=>['s'+i,'格雷 · '+x.name+' × '+x.count]),...d.ammo.map((x,i)=>['a'+i,'补弹 · '+x.name+' × '+x.count])],'g'+d.guns.findIndex(x=>x.id==='tacz:m4a1'))+'</select></label><label>会员与材料<select id="mode">'+options([[0,'已解锁'],[1,'从默认起步 · 自备铁钻'],[2,'从默认起步 · 铁钻全买']],1)+'</select></label><label>本次路线<select id="mix">'+options(['补给','常规','攻坚','地牢','古迹','全图'].map(k=>[k,k]),'常规')+'</select></label><label>本趟箱数（1 至 50）<input id="num" type="number" value="10" min="1" max="50"></label><label>本趟消耗（G）<input id="fee" type="number" min="0" max="99999" value="0"></label></div><div id="plan"></div>'
+ function draw(){
+ const key=$('sku').value,gun=key[0]==='g',x=({g:d.guns,s:d.goods,a:d.ammo})[key[0]][+key.slice(1)],group=d.groups[$('mix').value],mode=+$('mode').value
+ $('mode').disabled=!gun
+ const n=Math.max(1,Math.min(50,Math.floor(+$('num').value||1))),fee=Math.min(99999,Math.max(0,Math.floor(+$('fee').value||0)))
+ $('num').value=n;$('fee').value=fee
+ const target=gun?[x.kit,x.self,x.all][mode]:x.price,average=group.ppm.reduce((sum,w,i)=>sum+d.items[i].g*w,0)*n/1e6-fee
+ // 面值均为偶数，分布下标每格代表 2 G。
+ let pm=new Float64Array([1])
+ for(let step=0;step<n;step++){
+  const y=new Float64Array(pm.length+480)
+  group.ppm.forEach((w,i)=>{if(!w)return;const j=d.items[i].g/2;for(let a=0;a<pm.length;a++)if(pm[a])y[a+j]+=pm[a]*w/1e6})
+  pm=y
+ }
+ const p=t=>pm.reduce((a,x,i)=>a+(2*i>=t?x:0),0)
+ const g=group.target[target]
+ $('plan').innerHTML=stats([['采购合计',money(target)],['本趟平均净得',money(average)],['此趟挣够概率',pc(Math.max(0,Math.min(1,p(target+fee))))],['净收益不亏概率',pc(Math.min(1,p(fee)))]])+'<div class="panel"><h2>'+x.name+'</h2><p>'+(gun?'裸枪 '+money(x.price)+'，另配 '+x.ammo+' × '+x.n+'，弹药 '+money(x.cost)+'。'+(mode?'累计需 '+x.P+' 张许可、'+x.I+' 铁、'+x.D+' 钻。'+(mode===1?'铁钻自备，许可计入。':'已计入全部材料。'):'已解锁，仅买枪弹。'):'每批 '+x.count+' 件，按整批购买。'+(key[0]==='a'?'假设已解锁对应弹种。':''))+'</p><div class="note">'+(g?'不计消耗、全部回收时，约 10% / 50% / 90% 的玩家分别在 '+g.join(' / ')+' 箱内攒够。':'不计消耗、全部回收时，按单箱均值折算约 '+(target/group.mean).toFixed(1)+' 箱。该比值不代表首达中位数。')+'</div><p class="meta">按当前路线各表的样本数独立加权。每件全价回收，本趟支出只扣一次。此处只算目标的购买力，不会自动开通其他会员。</p></div>'+table('路线 单箱均值 十箱中位 十箱够许可 十箱出红', ['补给','常规','攻坚','全图'].map(k=>{const x=d.groups[k];return [k,money(x.mean),money(x.ten[1]),pc(x.permit10),pc(x.red10)]}))+'<p class="meta">上表按全部回收且无消耗计算。补给含 A/B/C，常规含 L/D，攻坚含 E/F/G。地牢指原版普通地牢表，古迹指古代遗迹废墟箱。</p>'
+ }
+ document.querySelectorAll('.controls select,.controls input').forEach(e=>e.onchange=draw);draw()
+}
+const pages=[roomPage,collection,sites,purchase]
+function openPage(i){$('nav').innerHTML=['建筑掉率','搜获物图鉴','整处收益','起装试算'].map((k,j)=>'<button data-page="'+j+'" class="'+(i===j?'on':'')+'">'+k+'</button>').join('');pages[i]()}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.page!=null)openPage(+b.dataset.page);if(b.dataset.room!=null){room=+b.dataset.room;openPage(0);window.scrollTo(0,0)}})
+openPage(0)
+</script></body></html>

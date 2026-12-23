@@ -1,0 +1,79 @@
+﻿枪种,档位,商品,GunId,裸枪G,配套弹药,AmmoId,一批发数,弹药G,枪加一批G,首段伤害,穿甲率,首段上界格,基础RPM,弹容,弹丸数,模式,爆炸伤害,爆炸半径,空仓冷却秒,数据组,判断依据
+手枪,T3,.22 943型 左轮手枪,tacz:taurus943,36,.22 温彻斯特 马格南 手枪弹,tacz:22wmr,32,12,48,6,25%,15,180,8,1,semi,,,7.25,tacz:taurus943_data,开局箱同款，廉价补枪
+手枪,T3,格洛克 17 手枪,tacz:glock_17,60,9mm 手枪弹,tacz:9mm,30,24,84,7,0%,18,400,17,1,semi,,,1.88,tacz:glock_17_data,17发，基础无穿甲
+手枪,T3,伯莱塔 M9A4 手枪,tacz:m9a4,60,9mm 手枪弹,tacz:9mm,30,24,84,7,0%,18,400,17,1,semi,,,2,tacz:m9a4_data,17发，基础无穿甲
+手枪,T3,【机械动力】活塞手枪,1001:m1911,72,.45 ACP 手枪弹,tacz:45acp,24,32,104,8.5,23%,8,510,7,1,semi,,,2.48,1001:m1911_data,7发短程活塞，首段仅8格
+手枪,T3,【安山科技】活塞手枪,1001:m1911_a,72,.45 ACP 手枪弹,tacz:45acp,24,32,104,8.5,23%,8,510,7,1,semi,,,2.48,1001:m1911_data,7发短程活塞，首段仅8格
+手枪,T3,M1911 手枪,tacz:m1911,84,.45 ACP 手枪弹,tacz:45acp,24,32,116,11,20%,19,350,7,1,semi,,,2,tacz:m1911_data,近距11点，7发需精打
+手枪,T3,“扭矩” 转轮手枪,create_armorer:pistol_revolver_torque,96,凸缘钝头穿甲弹,create_armorer:rbapb,16,24,120,18,40%,25,75,4,1,semi,,,2.58,create_armorer:pistol_revolver_torque_data,近距18点，4发慢射，任务可领
+手枪,T2,.357 犀牛 左轮手枪,tacz:rhino357,128,.357 马格南 手枪弹,tacz:357mag,18,40,168,10.5,30%,25,200,6,1,semi,,,3.7,tacz:rhino357_data,25格首段，30%穿甲
+手枪,T2,P320 手枪,tacz:p320,144,.45 ACP 手枪弹,tacz:45acp,24,32,176,10,20%,20,450,12,1,semi,,,2.48,tacz:p320_data,12发弹匣与高频半自动
+手枪,T2,MK23 进攻手枪,tacz:hk_mk23,156,.45 ACP 手枪弹,tacz:45acp,24,32,188,12,20%,20,50,12,1,semi/burst,,,2.48,tacz:hk_mk23_data,单发12点，模式脚本另测
+手枪,T2,CZ 75 自动手枪,tacz:cz75,168,9mm 手枪弹,tacz:9mm,30,24,192,5,20%,15,900,16,1,auto,,,2.15,tacz:cz75_data,16发全自动，单发较低
+手枪,T2,B93R 冲锋手枪,tacz:b93r,180,9mm 手枪弹,tacz:9mm,30,24,204,7.5,20%,16,900,20,1,burst/semi,,,2.1,tacz:b93r_data,三连发，受点射间隔约束
+手枪,T2,.357 黄金沙漠之鹰,tacz:deagle_golden,204,.357 马格南 手枪弹,tacz:357mag,18,40,244,12,20%,18,350,9,1,semi,,,2,tacz:deagle_golden_data,9发中口径，兼顾容量
+手枪,T1,.50 沙漠之鹰,tacz:deagle,256,.50 AE 手枪弹,tacz:50ae,12,48,304,16,25%,15,300,7,1,semi,,,2,tacz:deagle_data,近距16点，重型副武器
+手枪,T1,永恒 .50 Z型,tacz:timeless50,284,.50 AE 手枪弹,tacz:50ae,12,48,332,16,25%,20,300,8,1,semi,,,2.48,tacz:timeless50_data,同伤害，8发与较长首段
+手枪,T1,.30-06 孤星 手炮,tacz:lonetrail,300,.30-06 春田 步枪弹,tacz:30_06,12,36,336,24,40%,45,90,1,1,semi,,,1.9,tacz:lonetrail_data,45格首段，单发后重装
+手枪,T1,“应力” 自动手枪,create_armorer:pistol_auto_stress,336,气动手枪弹,create_armorer:gas_pistol_ammo,30,20,356,7,20%,15,960,16,1,semi/auto,,,2.15,create_armorer:pistol_auto_stress_data,960转速档，单发7点
+手枪,T1,金牛座 “狂暴猎手” 手炮,tacz:taurus500,640,.500 马格南 手枪弹,tacz:500mag,8,56,696,40,50%,40,120,5,1,semi,,,2.72,tacz:taurus500_data,40点与50%穿甲，5发
+霰弹枪,T3,DB-2 杜林人,tacz:db_short,96,12 号口径霰弹,tacz:12g,12,84,180,24,33%,5,150,2,16,burst/semi,,,2.3,tacz:db_short_data,双发贴身自卫
+霰弹枪,T3,DB-4 乌萨斯,tacz:db_long,116,12 号口径霰弹,tacz:12g,12,84,200,30,33%,16,100,2,10,semi,,,2.3,tacz:db_long_data,双发，首段延长至16格
+霰弹枪,T3,“磐石” 双管霰弹枪,create_armorer:shotgun_db_stone,128,12 号口径霰弹,tacz:12g,12,84,212,36,30%,7,300,2,12,semi,,,2.3,create_armorer:shotgun_db_stone_data,双发36点，续战受限
+霰弹枪,T2,“轴承” 泵动式霰弹枪,create_armorer:shotgun_pump_bearing,176,12 号口径霰弹,tacz:12g,12,84,260,32,20%,10,300,4,8,semi,,,1.92,create_armorer:shotgun_pump_bearing_data,4发，首段10格
+霰弹枪,T2,M870 霰弹枪,tacz:m870,200,12 号口径霰弹,tacz:12g,12,84,284,36,25%,18,180,5,9,semi,,,0.67,tacz:m870_data,5发，首段18格
+霰弹枪,T2,M1014 战斗霰弹枪,tacz:m1014,252,12 号口径霰弹,tacz:12g,12,84,336,40,25%,14,200,6,8,semi,,,0.67,tacz:m1014_data,6发半自动，单发40点
+霰弹枪,T1,【机械动力】石磨霰弹枪,1001:m870,368,12 号口径霰弹,tacz:12g,12,84,452,48,75%,5,180,5,12,semi,,,0.67,1001:m870_data,贴脸48点与75%穿甲，5格即衰减
+霰弹枪,T1,【安山科技】石磨霰弹枪,1001:m870_a,368,12 号口径霰弹,tacz:12g,12,84,452,48,75%,5,180,5,12,semi,,,0.67,1001:m870_data,贴脸48点与75%穿甲，5格即衰减
+霰弹枪,T1,AA12 霰弹枪,tacz:aa12,400,12 号口径霰弹,tacz:12g,12,84,484,30,0%,15,350,8,10,semi/auto,,,3.65,tacz:aa12_data,8发全自动，基础无穿甲
+霰弹枪,T1,SPAS-12 多功能霰弹枪,tacz:spas_12,448,12 号口径霰弹,tacz:12g,12,84,532,64,25%,15,200,5,8,semi/burst,,,0.67,tacz:spas_12_data,首段64点，另有低伤模式
+冲锋枪,T3,乌兹冲锋枪,tacz:uzi,152,9mm 手枪弹,tacz:9mm,30,24,176,6.5,15%,24,600,20,1,auto,,,2.83,tacz:uzi_data,20发，低成本全自动
+冲锋枪,T3,MP5A5 冲锋枪,tacz:hk_mp5a5,184,9mm 手枪弹,tacz:9mm,30,24,208,6,15%,18,820,30,1,auto/burst/semi,,,3.03,tacz:hk_mp5a5_data,30发，易补给
+冲锋枪,T2,UMP45 冲锋枪,tacz:ump45,256,.45 ACP 手枪弹,tacz:45acp,24,32,288,9,20%,30,660,25,1,auto/burst,,,2.87,tacz:ump45_data,9点，首段30格
+冲锋枪,T2,“曲柄” 冲锋枪,create_armorer:smg_auto_crank,320,气动手枪弹,create_armorer:gas_pistol_ammo,30,20,340,9.5,20%,30,720,30,1,auto/semi,,,2.38,create_armorer:smg_auto_crank_data,30发，首段30格，使用气动弹
+冲锋枪,T1,维克托 冲锋枪,tacz:vector45,456,.45 ACP 手枪弹,tacz:45acp,24,32,488,7,20%,15,1200,20,1,auto/burst/semi,,,2.47,tacz:vector45_data,1200转速档，弹匣仅20发
+冲锋枪,T1,P90 冲锋枪,tacz:p90,504,5.7x28mm 穿甲弹,tacz:57x28,36,56,560,5.5,70%,14,810,50,1,auto/burst,,,3.04,tacz:p90_data,50发与70%穿甲
+狙击枪,T3,春田 1873 活门步枪,tacz:springfield1873,80,.45-70“政府”步枪弹,tacz:45_70,12,48,128,35,25%,40,90,1,1,semi,,,2.5,tacz:springfield1873_data,近距35点，单装填且原配方仅3铁加原木
+狙击枪,T3,“发条” 转轮狙击步枪,create_armorer:sniper_semi_clockwork,180,凸缘钝头穿甲弹,create_armorer:rbapb,16,24,204,18,40%,60,120,8,1,semi,,,3.21,create_armorer:sniper_semi_clockwork_data,8发中速，首段60格
+狙击枪,T3,“经典 M1” 半自动步枪,create_armorer:sniper_semi_m1,216,凸缘钝头穿甲弹,create_armorer:rbapb,16,24,240,14,35%,60,300,8,1,semi,,,2.25,create_armorer:sniper_semi_m1_data,8发半自动，首段伤害14点
+狙击枪,T2,毛瑟 KAR98K 制式步枪,tacz:kar98,300,8mm 毛瑟 步枪弹,tacz:792x57,12,24,324,26,40%,40,250,4,1,semi,,,3.05,tacz:kar98_data,26点与40%穿甲，需拉栓
+狙击枪,T2,M700 狙击步枪,tacz:m700,336,.30-06 春田 步枪弹,tacz:30_06,12,36,372,24,50%,48,180,5,1,semi,,,3.45,tacz:m700_data,24点与50%穿甲，首段48格
+狙击枪,T2,【机械动力】锻锤狙击步枪,1001:ai_awp,600,.338 拉普马格南 狙击弹,tacz:338,6,44,644,42,60%,80,171,5,1,semi,,,3.25,1001:ai_awp_data,42点与60%穿甲，80格首段，需拉栓
+狙击枪,T2,【安山科技】锻锤狙击步枪,1001:ai_awp_a,600,.338 拉普马格南 狙击弹,tacz:338,6,44,644,42,60%,80,171,5,1,semi,,,3.25,1001:ai_awp_data,42点与60%穿甲，80格首段，需拉栓
+狙击枪,T2,精密国际 AWM 狙击步枪,tacz:ai_awp,600,.338 拉普马格南 狙击弹,tacz:338,6,44,644,42,60%,80,171,5,1,semi,,,3.25,tacz:ai_awp_data,42点与60%穿甲，80格首段，需拉栓
+狙击枪,T1,M95 .50口径反器材步枪,tacz:m95,1200,.50 BMG 狙击弹,tacz:50bmg,5,128,1328,75,75%,75,151,5,1,semi,,,5.23,tacz:m95_data,75点与75%穿甲，5发慢速拉栓
+狙击枪,T1,M107 .50口径反器材步枪,tacz:m107,1320,.50 BMG 狙击弹,tacz:50bmg,5,128,1448,50,50%,65,400,10,1,semi,,,5.25,tacz:m107_data,首段50点，10发，空仓换弹5.25秒
+步枪,T3,SKS 战术步枪,tacz:sks_tactical,168,7.62x39mm 步枪弹,tacz:762x39,30,52,220,11,25%,55,510,10,1,semi,,,2.84,tacz:sks_tactical_data,10发半自动，首段55格
+步枪,T3,M16A4 制式步枪,tacz:m16a4,208,5.56x45mm 步枪弹,tacz:556x45,30,44,252,8,25%,45,400,30,1,burst/semi,,,2.65,tacz:m16a4_data,远程点射，非全自动
+步枪,T3,M4A1 卡宾枪,tacz:m4a1,224,5.56x45mm 步枪弹,tacz:556x45,30,44,268,6.5,20%,25,810,30,1,auto/semi,,,2.2,tacz:m4a1_data,30发，25格首段
+步枪,T3,【机械动力】铁路轻型突击步枪,1001:scar_l,240,5.56x45mm 步枪弹,tacz:556x45,30,44,284,7.5,25%,30,650,30,1,auto/burst/semi,,,2.3,1001:scar_l_data,轻型全自动，常规穿甲
+步枪,T3,【安山科技】铁路轻型突击步枪,1001:scar_l_a,240,5.56x45mm 步枪弹,tacz:556x45,30,44,284,7.5,25%,30,650,30,1,auto/burst/semi,,,2.3,1001:scar_l_data,轻型全自动，常规穿甲
+步枪,T3,SCAR-L 突击步枪,tacz:scar_l,240,5.56x45mm 步枪弹,tacz:556x45,30,44,284,7.5,25%,30,650,30,1,auto/burst/semi,,,2.3,tacz:scar_l_data,轻型全自动，常规穿甲
+步枪,T3,81-1式 制式步枪,tacz:type_81,248,7.62x39mm 步枪弹,tacz:762x39,30,52,300,9,20%,25,630,30,1,auto/semi,,,2.6,tacz:type_81_data,自动穿甲20%，半自动另有加成
+步枪,T3,AUG 突击步枪,tacz:aug,260,5.56x45mm 步枪弹,tacz:556x45,30,44,304,7,25%,28,710,30,1,auto/semi,,,3,tacz:aug_data,30发与25%穿甲
+步枪,T2,【机械动力】游骑兵-18突击步枪,1001:mk18,296,7.62x39mm 步枪弹,tacz:762x39,30,52,348,9,25%,30,600,30,1,auto/semi,,,2.6,1001:mk18_data,近距9点，25%穿甲
+步枪,T2,【安山科技】游骑兵-18突击步枪,1001:mk18_a,296,7.62x39mm 步枪弹,tacz:762x39,30,52,348,9,25%,30,600,30,1,auto/semi,,,2.6,1001:mk18_data,近距9点，25%穿甲
+步枪,T2,AKM 突击步枪,tacz:ak47,296,7.62x39mm 步枪弹,tacz:762x39,30,52,348,9,25%,30,600,30,1,auto/semi,,,2.6,tacz:ak47_data,近距9点，25%穿甲
+步枪,T2,G36K 突击步枪,tacz:g36k,308,5.56x45mm 步枪弹,tacz:556x45,30,44,352,7,20%,45,780,30,1,auto/semi,,,2.97,tacz:g36k_data,45格衰减阈值，穿甲20%
+步枪,T2,M16A1 制式步枪,tacz:m16a1,324,5.56x45mm 步枪弹,tacz:556x45,30,44,368,8.5,25%,45,750,20,1,auto/semi,,,2.65,tacz:m16a1_data,首段8.5点，20发
+步枪,T2,“起重机” 突击步枪,create_armorer:rifle_assult_crane,336,次口径脱壳穿甲弹,create_armorer:slap,30,28,364,10,30%,35,600,10,1,auto/semi,,,2.63,create_armorer:rifle_assult_crane_data,脱壳弹，10发与30%穿甲
+步枪,T2,“辊压机” 突击步枪,create_armorer:rifle_assult_roller,352,次口径脱壳穿甲弹,create_armorer:slap,30,28,380,7.5,20%,35,600,10,1,auto,,,2.6,create_armorer:rifle_assult_roller_data,小弹匣，连射加速脚本
+步枪,T2,95式 “长弓” 突击步枪,tacz:qbz_95,376,5.8x42mm 步枪弹,tacz:58x42,30,48,424,7.5,40%,25,660,30,1,auto/semi/burst,,,2.63,tacz:qbz_95_data,25格与40%穿甲
+步枪,T2,HK-416A5 突击步枪,tacz:hk416d,400,5.56x45mm 步枪弹,tacz:556x45,30,44,444,6.5,20%,30,943,30,1,auto/semi,,,2.3,tacz:hk416d_data,高频射击，基础穿甲20%
+步枪,T1,191式 突击步枪,tacz:qbz_191,476,5.8x42mm 步枪弹,tacz:58x42,30,48,524,7.5,40%,40,750,30,1,auto/semi,,,2.23,tacz:qbz_191_data,40格与40%穿甲
+步枪,T1,SPR-15 HB “射手座” 反狙击步枪,tacz:spr15hb,504,5.56x45mm 步枪弹,tacz:556x45,30,44,548,10,30%,40,700,15,1,semi/burst,,,2.46,tacz:spr15hb_data,15发，二连发或半自动11点
+步枪,T1,FN FAL 战斗步枪,tacz:fn_fal,536,.308 温彻斯特 步枪弹,tacz:308,30,76,612,13,40%,45,350,20,1,semi/auto,,,2.8,tacz:fn_fal_data,半自动13点，自动11点
+步枪,T1,G3 战斗步枪,tacz:hk_g3,560,.308 温彻斯特 步枪弹,tacz:308,30,76,636,12,50%,35,350,20,1,semi/auto,,,3.15,tacz:hk_g3_data,半自动12点，自动10点
+步枪,T1,【机械动力】列车头战斗步枪,1001:scar_h,600,.308 温彻斯特 步枪弹,tacz:308,30,76,676,14,50%,35,570,20,1,semi/auto,,,2.53,1001:scar_h_data,14点与50%穿甲，20发
+步枪,T1,【安山科技】列车头战斗步枪,1001:scar_h_a,600,.308 温彻斯特 步枪弹,tacz:308,30,76,676,14,50%,35,570,20,1,semi/auto,,,2.53,1001:scar_h_data,14点与50%穿甲，20发
+步枪,T1,SCAR-H 战斗步枪,tacz:scar_h,600,.308 温彻斯特 步枪弹,tacz:308,30,76,676,14,50%,35,570,20,1,semi/auto,,,2.53,tacz:scar_h_data,14点与50%穿甲，20发
+步枪,T1,MK14 EBR 精确射手步枪,tacz:mk14,636,.308 温彻斯特 步枪弹,tacz:308,30,76,712,16,50%,60,300,10,1,semi/auto,,,2.4,tacz:mk14_data,首段60格，半自动16点，自动11点
+机枪,T3,RPK 轻机枪,tacz:rpk,352,7.62x39mm 步枪弹,tacz:762x39,30,52,404,10,30%,36,630,40,1,auto/semi,,,3.69,tacz:rpk_data,40发，单发10点
+机枪,T3,M249 机枪,tacz:m249,408,5.56x45mm 步枪弹,tacz:556x45,30,44,452,7,30%,35,750,75,1,auto,,,7.57,tacz:m249_data,75发，单发7点
+机枪,T2,“飞轮” 通用机枪,create_armorer:mg_platemag_flywheel,624,次口径脱壳穿甲弹,create_armorer:slap,30,28,652,13,30%,35,600,50,1,auto/semi,,,3.25,create_armorer:mg_platemag_flywheel_data,50发与13点单发
+机枪,T2,FN EVOLYS 机枪,tacz:fn_evolys,756,.308 温彻斯特 步枪弹,tacz:308,30,76,832,12,40%,40,750,75,1,auto,,,6.69,tacz:fn_evolys_data,75发与40%穿甲
+机枪,T1,M134 转管机枪,tacz:minigun,1920,.308 温彻斯特 步枪弹,tacz:308,30,76,1996,8,50%,50,1200,背包,1,auto/burst,,,2.6,tacz:minigun_data,背包供弹，高射速和热量约束
+重型武器,T3,M320 榴弹发射器,tacz:m320,448,40mm 榴弹,tacz:40mm,3,72,520,10,0%,,150,1,1,semi,50,6,3,tacz:m320_data,单发榴弹，爆炸半径6格
+重型武器,T2,“爆裂者” 榴弹发射器,create_armorer:gl_revolver_devastator,680,气动榴弹,create_armorer:gernade,4,44,724,10,0%,50,120,8,1,semi,50,4,3.5,create_armorer:gl_revolver_devastator_data,8发榴弹，半径4格，可连续控场
+重型武器,T2,RPG-7 火箭筒,tacz:rpg7,780,RPG-7 火箭弹,tacz:rpg_rocket,2,144,924,20,0%,,150,1,1,semi,120,3,3.2,tacz:rpg7_data,单发爆炸120，配置允许破坏方块
+重型武器,T1,“火蜥蜴” 肩扛式 40mm 野战炮,create_armorer:cannon_40mm_salamander,1440,40mm 高爆弹,create_armorer:40mmhe,2,180,1620,200,70%,200,60,1,1,semi,100,3,4.5,create_armorer:cannon_40mm_salamander_data,直击200与70%穿甲，空仓换弹4.5秒

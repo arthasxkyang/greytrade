@@ -1,0 +1,1335 @@
+{
+  "block_entity_counts": {
+    "aerowarptics:rift_fissure": 6,
+    "bakery:baker_station": 2,
+    "bakery:cabinet": 8,
+    "bakery:cake_candle": 2,
+    "bakery:storage": 3,
+    "create:adjustable_chain_gearshift": 1,
+    "create:basin": 19,
+    "create:belt": 6,
+    "create:chassis": 20,
+    "create:chute": 11,
+    "create:clipboard": 7,
+    "create:clutch": 11,
+    "create:copycat": 5417,
+    "create:cuckoo_clock": 7,
+    "create:depot": 5,
+    "create:drill": 15,
+    "create:encased_cogwheel": 18,
+    "create:encased_fan": 13,
+    "create:encased_fluid_pipe": 78,
+    "create:encased_large_cogwheel": 13,
+    "create:encased_shaft": 166,
+    "create:flap_display": 54,
+    "create:fluid_pipe": 153,
+    "create:fluid_tank": 7,
+    "create:flywheel": 14,
+    "create:funnel": 8,
+    "create:gearbox": 58,
+    "create:gearshift": 1,
+    "create:hand_crank": 32,
+    "create:harvester": 3,
+    "create:item_vault": 3,
+    "create:large_water_wheel": 8,
+    "create:mechanical_arm": 2,
+    "create:mechanical_bearing": 21,
+    "create:mechanical_mixer": 2,
+    "create:mechanical_piston": 3,
+    "create:mechanical_pump": 2,
+    "create:millstone": 10,
+    "create:nixie_tube": 1,
+    "create:nozzle": 8,
+    "create:peculiar_bell": 2,
+    "create:placard": 264,
+    "create:pulse_extender": 4,
+    "create:pulse_repeater": 2,
+    "create:redstone_link": 3,
+    "create:rope_pulley": 12,
+    "create:saw": 5,
+    "create:sequenced_gearshift": 2,
+    "create:simple_kinetic": 164,
+    "create:sliding_door": 17,
+    "create:speedometer": 3,
+    "create:steam_whistle": 10,
+    "create:table_cloth": 20,
+    "create:toolbox": 14,
+    "create:turntable": 1,
+    "create:valve_handle": 10,
+    "create:water_wheel": 16,
+    "create:weighted_ejector": 1,
+    "create:windmill_bearing": 4,
+    "farm_and_charm:cooking_pot": 1,
+    "farm_and_charm:storage": 8,
+    "farm_and_charm:stove_block": 1,
+    "farmersdelight:basket": 1,
+    "farmersdelight:cabinet": 37,
+    "farmersdelight:canvas_sign": 1,
+    "farmersdelight:cooking_pot": 3,
+    "farmersdelight:cutting_board": 10,
+    "farmersdelight:skillet": 2,
+    "farmersdelight:stove": 11,
+    "foundation:sink": 1,
+    "legendary_monsters:somber_trapdoor": 18,
+    "legendary_monsters:swinging_axe": 16,
+    "lootr:brushable_block": 4,
+    "lootr:decorated_pot": 8,
+    "lootr:lootr_barrel": 85,
+    "lootr:lootr_chest": 256,
+    "minecraft:banner": 410,
+    "minecraft:barrel": 721,
+    "minecraft:bed": 644,
+    "minecraft:beehive": 381,
+    "minecraft:bell": 15,
+    "minecraft:blast_furnace": 61,
+    "minecraft:brewing_stand": 40,
+    "minecraft:brushable_block": 250,
+    "minecraft:calibrated_sculk_sensor": 4,
+    "minecraft:campfire": 561,
+    "minecraft:chest": 1211,
+    "minecraft:chiseled_bookshelf": 82,
+    "minecraft:comparator": 7,
+    "minecraft:decorated_pot": 602,
+    "minecraft:dispenser": 322,
+    "minecraft:dropper": 1,
+    "minecraft:enchanting_table": 3,
+    "minecraft:furnace": 117,
+    "minecraft:hanging_sign": 24,
+    "minecraft:hopper": 20,
+    "minecraft:jukebox": 6,
+    "minecraft:lectern": 134,
+    "minecraft:mob_spawner": 433,
+    "minecraft:sculk_catalyst": 5463,
+    "minecraft:sculk_sensor": 20914,
+    "minecraft:sculk_shrieker": 2106,
+    "minecraft:sign": 1047,
+    "minecraft:skull": 169,
+    "minecraft:smoker": 48,
+    "minecraft:trapped_chest": 8,
+    "minecraft:trial_spawner": 126,
+    "minecraft:vault": 132,
+    "quark:feeding_trough": 11,
+    "quark:monster_box": 1178,
+    "quark:variant_chest": 85,
+    "quark:variant_furnace": 4,
+    "quark:variant_trapped_chest": 2,
+    "spawn:anthill": 358,
+    "spawn:item_in_a_bottle": 2,
+    "spawn:sea_star": 32,
+    "spawn:sea_urchin": 13,
+    "supplementaries:bellows": 14,
+    "supplementaries:block_generator": 5,
+    "supplementaries:book_pile": 110,
+    "supplementaries:cage": 30,
+    "supplementaries:clock_block": 8,
+    "supplementaries:doormat": 17,
+    "supplementaries:enderman_head": 1,
+    "supplementaries:faucet": 29,
+    "supplementaries:flower_box": 264,
+    "supplementaries:globe": 14,
+    "supplementaries:goblet": 70,
+    "supplementaries:hourglass": 8,
+    "supplementaries:item_shelf": 168,
+    "supplementaries:jar": 38,
+    "supplementaries:key_lockable_tile": 20,
+    "supplementaries:lunch_basket": 1,
+    "supplementaries:notice_board": 204,
+    "supplementaries:pedestal": 39,
+    "supplementaries:present": 9,
+    "supplementaries:pulley_block": 64,
+    "supplementaries:rope_knot": 18,
+    "supplementaries:sack": 133,
+    "supplementaries:speaker_block": 2,
+    "supplementaries:statue": 23,
+    "supplementaries:structure_temp": 340,
+    "supplementaries:timber_frame": 39,
+    "supplementaries:trapped_present": 13,
+    "supplementaries:urn": 108,
+    "supplementaries:wind_vane": 4,
+    "tongdarailway:track_spawner": 302,
+    "waystones:waystone": 138
+  },
+  "chunk_axis_inclusive": [
+    -125,
+    125
+  ],
+  "container_fields_by_id": {
+    "lootr:brushable_block": {
+      "opened_flag_false": 4,
+      "total": 4,
+      "with_lootr_id": 4,
+      "with_table": 4
+    },
+    "lootr:decorated_pot": {
+      "opened_flag_false": 8,
+      "total": 8,
+      "with_lootr_id": 8,
+      "with_seed": 8,
+      "with_table": 8
+    },
+    "lootr:item_frame": {
+      "neither_table_nor_items_tag": 143,
+      "opened_flag_false": 143,
+      "total": 143
+    },
+    "lootr:lootr_barrel": {
+      "opened_flag_false": 85,
+      "total": 85,
+      "with_lootr_id": 85,
+      "with_seed": 85,
+      "with_table": 85
+    },
+    "lootr:lootr_chest": {
+      "opened_flag_false": 256,
+      "total": 256,
+      "with_lootr_id": 256,
+      "with_seed": 256,
+      "with_table": 256
+    },
+    "lootr:lootr_minecart": {
+      "opened_flag_false": 235,
+      "total": 235,
+      "with_seed": 235,
+      "with_table": 235
+    },
+    "minecraft:barrel": {
+      "items_empty_no_table": 408,
+      "items_nonempty_no_table": 25,
+      "total": 721,
+      "with_seed": 288,
+      "with_table": 288
+    },
+    "minecraft:brushable_block": {
+      "total": 247,
+      "with_seed": 37,
+      "with_table": 247
+    },
+    "minecraft:chest": {
+      "items_empty_no_table": 66,
+      "items_nonempty_no_table": 40,
+      "total": 1211,
+      "with_seed": 1105,
+      "with_table": 1105
+    },
+    "minecraft:decorated_pot": {
+      "total": 450,
+      "with_seed": 450,
+      "with_table": 450
+    },
+    "minecraft:dispenser": {
+      "total": 278,
+      "with_seed": 278,
+      "with_table": 278
+    },
+    "minecraft:trapped_chest": {
+      "total": 8,
+      "with_seed": 8,
+      "with_table": 8
+    },
+    "quark:monster_box": {
+      "neither_table_nor_items_tag": 1178,
+      "total": 1178
+    },
+    "quark:variant_chest": {
+      "items_empty_no_table": 3,
+      "items_nonempty_no_table": 11,
+      "total": 85,
+      "with_seed": 71,
+      "with_table": 71
+    },
+    "quark:variant_trapped_chest": {
+      "total": 2,
+      "with_seed": 2,
+      "with_table": 2
+    },
+    "spawn:item_in_a_bottle": {
+      "total": 2,
+      "with_seed": 2,
+      "with_table": 2
+    }
+  },
+  "entity_chunk_records": 4578,
+  "full_chunks": 63001,
+  "notes": [
+    "空间统计仅含保留 LootTable 的箱桶方块实体，按物理方块计数。未合并双箱，不含矿车、罐、展示框、考古、发射器。",
+    "网格起点为连续区域西北角，末排与末列可能不完整。分位数使用非空格的升序最近秩。高度不代表实际可达性。",
+    "Lootr 的开启标记仅描述文件记录。普通箱是否随后转换、实际个人开箱次数、战利品表是否成功加载均需运行验证。",
+    "Items 为空或非空仅说明列表状态。没有 LootTable 的容器不据此反推其来源。缺省计数为零。"
+  ],
+  "scope": "本地 R2000 初始副本，主世界连续 FULL 区域。未读取在线存档及个人背包。",
+  "source": "R2000-private-world.zip",
+  "source_sha256": "b7e282ab0e09b7c41571e33b9da8d2ae30756ad70352888d9566524379c62799",
+  "spatial_with_loot_table": {
+    "barrels": {
+      "by_namespace": {
+        "dungeons_arise": 32,
+        "idas": 4,
+        "integrated_villages": 55,
+        "kaisyn": 1,
+        "legendary_monsters": 17,
+        "minecraft": 62,
+        "nova_structures": 131,
+        "trek": 71
+      },
+      "by_type": {
+        "lootr:lootr_barrel": 85,
+        "minecraft:barrel": 288
+      },
+      "by_y": {
+        "0_to_62": 62,
+        "63_up": 167,
+        "below_0": 144
+      },
+      "distinct_tables": 35,
+      "per_million_xz": 23.13,
+      "square_grid_by_side_length": {
+        "16": {
+          "all_cells": 63001,
+          "count_per_occupied_cell": {
+            "1": 39,
+            "2": 26,
+            "3": 38,
+            "4": 16,
+            "5": 2,
+            "6": 4,
+            "7": 3,
+            "9": 4,
+            "13": 1
+          },
+          "occupied_cells": 133,
+          "p50_p90_max_nonempty": [
+            3,
+            5,
+            13
+          ]
+        },
+        "64": {
+          "all_cells": 3969,
+          "count_per_occupied_cell": {
+            "1": 16,
+            "2": 7,
+            "3": 39,
+            "4": 12,
+            "5": 2,
+            "6": 5,
+            "8": 1,
+            "9": 5,
+            "11": 2,
+            "13": 2,
+            "17": 1,
+            "20": 1
+          },
+          "occupied_cells": 93,
+          "p50_p90_max_nonempty": [
+            3,
+            9,
+            20
+          ]
+        },
+        "128": {
+          "all_cells": 1024,
+          "count_per_occupied_cell": {
+            "1": 11,
+            "2": 3,
+            "3": 32,
+            "4": 12,
+            "5": 1,
+            "6": 2,
+            "7": 1,
+            "9": 2,
+            "10": 3,
+            "11": 2,
+            "13": 1,
+            "14": 1,
+            "15": 1,
+            "16": 1,
+            "20": 3
+          },
+          "occupied_cells": 76,
+          "p50_p90_max_nonempty": [
+            3,
+            11,
+            20
+          ]
+        },
+        "256": {
+          "all_cells": 256,
+          "count_per_occupied_cell": {
+            "1": 8,
+            "2": 2,
+            "3": 27,
+            "4": 11,
+            "5": 2,
+            "6": 2,
+            "7": 1,
+            "9": 3,
+            "10": 2,
+            "11": 2,
+            "13": 2,
+            "14": 1,
+            "15": 1,
+            "20": 3,
+            "23": 1
+          },
+          "occupied_cells": 68,
+          "p50_p90_max_nonempty": [
+            3,
+            13,
+            23
+          ]
+        }
+      },
+      "total_blocks": 373,
+      "within_xz_radius_of_spawn": {
+        "256": 32,
+        "512": 50,
+        "1024": 136,
+        "1536": 250,
+        "2048": 327
+      }
+    },
+    "chests": {
+      "by_namespace": {
+        "dungeons_arise": 16,
+        "idas": 29,
+        "integrated_villages": 171,
+        "kaisyn": 2,
+        "legendary_monsters": 29,
+        "minecraft": 691,
+        "nova_structures": 165,
+        "philipsruins": 263,
+        "trek": 76
+      },
+      "by_type": {
+        "lootr:lootr_chest": 256,
+        "minecraft:chest": 1105,
+        "minecraft:trapped_chest": 8,
+        "quark:variant_chest": 71,
+        "quark:variant_trapped_chest": 2
+      },
+      "by_y": {
+        "0_to_62": 326,
+        "63_up": 627,
+        "below_0": 489
+      },
+      "distinct_tables": 107,
+      "per_million_xz": 89.41,
+      "square_grid_by_side_length": {
+        "16": {
+          "all_cells": 63001,
+          "count_per_occupied_cell": {
+            "1": 473,
+            "2": 269,
+            "3": 32,
+            "4": 30,
+            "5": 7,
+            "6": 7,
+            "7": 3,
+            "8": 7,
+            "9": 2,
+            "10": 2,
+            "11": 1,
+            "12": 1
+          },
+          "occupied_cells": 834,
+          "p50_p90_max_nonempty": [
+            1,
+            3,
+            12
+          ]
+        },
+        "64": {
+          "all_cells": 3969,
+          "count_per_occupied_cell": {
+            "1": 156,
+            "2": 286,
+            "3": 31,
+            "4": 24,
+            "5": 10,
+            "6": 8,
+            "7": 6,
+            "8": 8,
+            "9": 3,
+            "10": 4,
+            "11": 1,
+            "12": 3,
+            "13": 1,
+            "16": 1,
+            "17": 2,
+            "33": 2,
+            "34": 1,
+            "44": 1
+          },
+          "occupied_cells": 548,
+          "p50_p90_max_nonempty": [
+            2,
+            4,
+            44
+          ]
+        },
+        "128": {
+          "all_cells": 1024,
+          "count_per_occupied_cell": {
+            "1": 76,
+            "2": 208,
+            "3": 31,
+            "4": 53,
+            "5": 6,
+            "6": 10,
+            "7": 3,
+            "8": 7,
+            "9": 2,
+            "10": 5,
+            "11": 1,
+            "12": 3,
+            "13": 2,
+            "14": 1,
+            "17": 1,
+            "18": 1,
+            "19": 2,
+            "26": 1,
+            "29": 1,
+            "47": 1,
+            "51": 1,
+            "97": 1
+          },
+          "occupied_cells": 417,
+          "p50_p90_max_nonempty": [
+            2,
+            6,
+            97
+          ]
+        },
+        "256": {
+          "all_cells": 256,
+          "count_per_occupied_cell": {
+            "1": 12,
+            "2": 49,
+            "3": 28,
+            "4": 29,
+            "5": 17,
+            "6": 16,
+            "7": 10,
+            "8": 21,
+            "9": 6,
+            "10": 6,
+            "11": 3,
+            "12": 4,
+            "14": 3,
+            "15": 1,
+            "17": 2,
+            "18": 1,
+            "21": 1,
+            "23": 2,
+            "24": 1,
+            "25": 1,
+            "31": 1,
+            "35": 1,
+            "51": 1,
+            "78": 1,
+            "98": 1
+          },
+          "occupied_cells": 218,
+          "p50_p90_max_nonempty": [
+            4,
+            11,
+            98
+          ]
+        }
+      },
+      "total_blocks": 1442,
+      "within_xz_radius_of_spawn": {
+        "256": 93,
+        "512": 205,
+        "1024": 496,
+        "1536": 844,
+        "2048": 1211
+      }
+    },
+    "chests_and_barrels": {
+      "by_namespace": {
+        "dungeons_arise": 48,
+        "idas": 33,
+        "integrated_villages": 226,
+        "kaisyn": 3,
+        "legendary_monsters": 46,
+        "minecraft": 753,
+        "nova_structures": 296,
+        "philipsruins": 263,
+        "trek": 147
+      },
+      "by_type": {
+        "lootr:lootr_barrel": 85,
+        "lootr:lootr_chest": 256,
+        "minecraft:barrel": 288,
+        "minecraft:chest": 1105,
+        "minecraft:trapped_chest": 8,
+        "quark:variant_chest": 71,
+        "quark:variant_trapped_chest": 2
+      },
+      "by_y": {
+        "0_to_62": 388,
+        "63_up": 794,
+        "below_0": 633
+      },
+      "distinct_tables": 121,
+      "per_million_xz": 112.54,
+      "square_grid_by_side_length": {
+        "16": {
+          "all_cells": 63001,
+          "count_per_occupied_cell": {
+            "1": 434,
+            "2": 275,
+            "3": 38,
+            "4": 66,
+            "5": 17,
+            "6": 13,
+            "7": 7,
+            "8": 11,
+            "9": 4,
+            "10": 4,
+            "11": 2,
+            "12": 2,
+            "14": 1,
+            "17": 1
+          },
+          "occupied_cells": 875,
+          "p50_p90_max_nonempty": [
+            2,
+            4,
+            17
+          ]
+        },
+        "64": {
+          "all_cells": 3969,
+          "count_per_occupied_cell": {
+            "1": 114,
+            "2": 290,
+            "3": 23,
+            "4": 51,
+            "5": 14,
+            "6": 17,
+            "7": 8,
+            "8": 9,
+            "9": 3,
+            "10": 5,
+            "12": 4,
+            "13": 2,
+            "14": 1,
+            "15": 1,
+            "17": 2,
+            "18": 3,
+            "20": 1,
+            "24": 1,
+            "25": 1,
+            "26": 2,
+            "33": 1,
+            "40": 1,
+            "42": 1,
+            "44": 1
+          },
+          "occupied_cells": 556,
+          "p50_p90_max_nonempty": [
+            2,
+            6,
+            44
+          ]
+        },
+        "128": {
+          "all_cells": 1024,
+          "count_per_occupied_cell": {
+            "1": 53,
+            "2": 206,
+            "3": 22,
+            "4": 62,
+            "5": 11,
+            "6": 16,
+            "7": 9,
+            "8": 8,
+            "9": 4,
+            "10": 5,
+            "12": 2,
+            "13": 4,
+            "15": 2,
+            "16": 1,
+            "17": 1,
+            "23": 1,
+            "24": 1,
+            "26": 2,
+            "28": 1,
+            "29": 1,
+            "30": 1,
+            "32": 2,
+            "33": 1,
+            "39": 1,
+            "56": 1,
+            "58": 1,
+            "97": 1
+          },
+          "occupied_cells": 420,
+          "p50_p90_max_nonempty": [
+            2,
+            7,
+            97
+          ]
+        },
+        "256": {
+          "all_cells": 256,
+          "count_per_occupied_cell": {
+            "1": 7,
+            "2": 50,
+            "3": 19,
+            "4": 30,
+            "5": 12,
+            "6": 20,
+            "7": 7,
+            "8": 23,
+            "9": 5,
+            "10": 11,
+            "11": 5,
+            "12": 6,
+            "14": 2,
+            "15": 2,
+            "17": 5,
+            "18": 1,
+            "19": 1,
+            "27": 1,
+            "28": 1,
+            "29": 1,
+            "31": 2,
+            "34": 1,
+            "35": 1,
+            "36": 2,
+            "37": 1,
+            "41": 1,
+            "48": 1,
+            "58": 1,
+            "87": 1,
+            "98": 1
+          },
+          "occupied_cells": 221,
+          "p50_p90_max_nonempty": [
+            5,
+            15,
+            98
+          ]
+        }
+      },
+      "total_blocks": 1815,
+      "within_xz_radius_of_spawn": {
+        "256": 125,
+        "512": 255,
+        "1024": 632,
+        "1536": 1094,
+        "2048": 1538
+      }
+    },
+    "lootr_chests_and_barrels": {
+      "by_namespace": {
+        "dungeons_arise": 25,
+        "idas": 5,
+        "integrated_villages": 158,
+        "legendary_monsters": 37,
+        "minecraft": 75,
+        "nova_structures": 9,
+        "philipsruins": 23,
+        "trek": 9
+      },
+      "by_type": {
+        "lootr:lootr_barrel": 85,
+        "lootr:lootr_chest": 256
+      },
+      "by_y": {
+        "0_to_62": 83,
+        "63_up": 202,
+        "below_0": 56
+      },
+      "distinct_tables": 48,
+      "per_million_xz": 21.14,
+      "square_grid_by_side_length": {
+        "16": {
+          "all_cells": 63001,
+          "count_per_occupied_cell": {
+            "1": 50,
+            "2": 28,
+            "3": 15,
+            "4": 15,
+            "5": 4,
+            "6": 3,
+            "7": 3,
+            "8": 4,
+            "9": 2,
+            "10": 1,
+            "11": 1
+          },
+          "occupied_cells": 126,
+          "p50_p90_max_nonempty": [
+            2,
+            6,
+            11
+          ]
+        },
+        "64": {
+          "all_cells": 3969,
+          "count_per_occupied_cell": {
+            "1": 8,
+            "2": 20,
+            "3": 2,
+            "4": 5,
+            "6": 1,
+            "7": 2,
+            "8": 4,
+            "10": 1,
+            "12": 3,
+            "13": 1,
+            "14": 1,
+            "15": 1,
+            "17": 1,
+            "18": 1,
+            "24": 1,
+            "26": 1,
+            "42": 1
+          },
+          "occupied_cells": 54,
+          "p50_p90_max_nonempty": [
+            2,
+            15,
+            42
+          ]
+        },
+        "128": {
+          "all_cells": 1024,
+          "count_per_occupied_cell": {
+            "1": 4,
+            "2": 15,
+            "3": 1,
+            "4": 3,
+            "8": 2,
+            "19": 1,
+            "22": 1,
+            "26": 2,
+            "27": 1,
+            "30": 1,
+            "32": 1,
+            "38": 1,
+            "56": 1
+          },
+          "occupied_cells": 34,
+          "p50_p90_max_nonempty": [
+            2,
+            30,
+            56
+          ]
+        },
+        "256": {
+          "all_cells": 256,
+          "count_per_occupied_cell": {
+            "1": 2,
+            "2": 5,
+            "3": 2,
+            "4": 3,
+            "8": 3,
+            "19": 1,
+            "24": 1,
+            "26": 1,
+            "27": 1,
+            "30": 1,
+            "36": 1,
+            "38": 1,
+            "87": 1
+          },
+          "occupied_cells": 23,
+          "p50_p90_max_nonempty": [
+            4,
+            36,
+            87
+          ]
+        }
+      },
+      "total_blocks": 341,
+      "within_xz_radius_of_spawn": {
+        "256": 125,
+        "512": 194,
+        "1024": 290,
+        "1536": 341,
+        "2048": 341
+      }
+    }
+  },
+  "spawn_xz": [
+    209,
+    79
+  ],
+  "tables_by_container_id": {
+    "dungeons_arise:chests/abandoned_temple/abandoned_temple_entrance": {
+      "minecraft:chest": 2
+    },
+    "dungeons_arise:chests/abandoned_temple/abandoned_temple_map": {
+      "minecraft:chest": 1
+    },
+    "dungeons_arise:chests/abandoned_temple/abandoned_temple_top": {
+      "minecraft:chest": 1
+    },
+    "dungeons_arise:chests/bathhouse/bathhouse_barrels": {
+      "lootr:lootr_barrel": 17,
+      "minecraft:barrel": 15
+    },
+    "dungeons_arise:chests/bathhouse/bathhouse_normal": {
+      "lootr:lootr_chest": 3,
+      "minecraft:chest": 4
+    },
+    "dungeons_arise:chests/small_blimp/small_blimp_coal_storage": {
+      "lootr:lootr_chest": 2
+    },
+    "dungeons_arise:chests/small_blimp/small_blimp_redstone_chamber": {
+      "lootr:lootr_chest": 1
+    },
+    "dungeons_arise:chests/small_blimp/small_blimp_treasure": {
+      "lootr:lootr_chest": 2
+    },
+    "idas:archeology/suspicious_gravel_mining": {
+      "lootr:brushable_block": 4,
+      "minecraft:brushable_block": 41
+    },
+    "idas:archeology/suspicious_gravel_surface": {
+      "minecraft:brushable_block": 15
+    },
+    "idas:chests/ancient_statue/ancient_statue_treasure_plains": {
+      "quark:variant_chest": 2
+    },
+    "idas:chests/bearclaw_inn/bearclaw_inn_bedroom": {
+      "quark:variant_chest": 5
+    },
+    "idas:chests/bearclaw_inn/bearclaw_inn_food": {
+      "minecraft:barrel": 4
+    },
+    "idas:chests/brickhouse/brickhouse_windmill": {
+      "quark:variant_chest": 2
+    },
+    "idas:chests/brickhouse_windmill": {
+      "quark:variant_chest": 2
+    },
+    "idas:chests/enchantingtower/enchantingtower_basic": {
+      "lootr:lootr_chest": 1,
+      "quark:variant_chest": 1
+    },
+    "idas:chests/enchantingtower/enchantingtower_library": {
+      "lootr:lootr_chest": 1,
+      "quark:variant_chest": 1
+    },
+    "idas:chests/enchantingtower/enchantingtower_top": {
+      "lootr:lootr_chest": 1,
+      "quark:variant_chest": 1
+    },
+    "idas:chests/mason_house/mason_house": {
+      "quark:variant_chest": 4
+    },
+    "idas:chests/mason_house/mason_house_food": {
+      "quark:variant_chest": 2
+    },
+    "idas:chests/pillager_camp/pillager_camp": {
+      "lootr:lootr_chest": 2,
+      "quark:variant_trapped_chest": 2
+    },
+    "idas:chests/windswept_shrine/windswept_shrine": {
+      "quark:variant_chest": 2
+    },
+    "integrated_villages:chests/airship_village/airship_village": {
+      "lootr:lootr_barrel": 2,
+      "lootr:lootr_chest": 6,
+      "minecraft:chest": 2
+    },
+    "integrated_villages:chests/airship_village/airship_village_bedroom": {
+      "lootr:lootr_barrel": 10,
+      "lootr:lootr_chest": 6,
+      "minecraft:barrel": 6
+    },
+    "integrated_villages:chests/airship_village/airship_village_cartographer": {
+      "lootr:lootr_barrel": 4
+    },
+    "integrated_villages:chests/airship_village/airship_village_cleric": {
+      "lootr:lootr_chest": 3
+    },
+    "integrated_villages:chests/airship_village/airship_village_farmhouse": {
+      "lootr:lootr_chest": 2
+    },
+    "integrated_villages:chests/airship_village/airship_village_fletcher": {
+      "lootr:lootr_barrel": 6,
+      "minecraft:barrel": 12
+    },
+    "integrated_villages:chests/airship_village/airship_village_library": {
+      "lootr:lootr_chest": 14
+    },
+    "integrated_villages:chests/airship_village/airship_village_mason": {
+      "lootr:lootr_barrel": 4,
+      "lootr:lootr_chest": 12
+    },
+    "integrated_villages:chests/marketstead_village/marketstead_village": {
+      "lootr:lootr_chest": 10
+    },
+    "integrated_villages:chests/marketstead_village/marketstead_village_bedroom": {
+      "lootr:lootr_chest": 12
+    },
+    "integrated_villages:chests/marketstead_village/marketstead_village_blacksmith": {
+      "lootr:lootr_chest": 4
+    },
+    "integrated_villages:chests/marketstead_village/marketstead_village_butcher": {
+      "lootr:lootr_chest": 6
+    },
+    "integrated_villages:chests/marketstead_village/marketstead_village_cleric": {
+      "lootr:lootr_chest": 1
+    },
+    "integrated_villages:chests/marketstead_village/marketstead_village_create": {
+      "lootr:lootr_chest": 1
+    },
+    "integrated_villages:chests/marketstead_village/marketstead_village_kitchen": {
+      "lootr:lootr_chest": 3
+    },
+    "integrated_villages:chests/marketstead_village/marketstead_village_mason": {
+      "lootr:lootr_chest": 2
+    },
+    "integrated_villages:chests/marketstead_village/marketstead_village_tomb": {
+      "lootr:lootr_chest": 6
+    },
+    "integrated_villages:chests/minka_village/minka_village_bedroom": {
+      "lootr:lootr_barrel": 9,
+      "lootr:lootr_chest": 3
+    },
+    "integrated_villages:chests/minka_village/minka_village_farmhouse": {
+      "lootr:lootr_chest": 5
+    },
+    "integrated_villages:chests/minka_village/minka_village_fisherman": {
+      "lootr:lootr_barrel": 1
+    },
+    "integrated_villages:chests/minka_village/minka_village_fletcher": {
+      "lootr:lootr_chest": 12
+    },
+    "integrated_villages:chests/minka_village/minka_village_kitchen": {
+      "lootr:lootr_chest": 1
+    },
+    "integrated_villages:chests/minka_village/minka_village_library": {
+      "lootr:lootr_chest": 9
+    },
+    "integrated_villages:chests/minka_village/minka_village_treasure": {
+      "lootr:lootr_chest": 4,
+      "quark:variant_chest": 1
+    },
+    "integrated_villages:chests/mossy_mounds/mossy_mounds": {
+      "minecraft:chest": 9
+    },
+    "integrated_villages:chests/mossy_mounds/mossy_mounds_bedroom": {
+      "minecraft:chest": 7
+    },
+    "integrated_villages:chests/mossy_mounds/mossy_mounds_cartographer": {
+      "minecraft:chest": 4
+    },
+    "integrated_villages:chests/mossy_mounds/mossy_mounds_cleric": {
+      "minecraft:chest": 2
+    },
+    "integrated_villages:chests/mossy_mounds/mossy_mounds_farmhouse": {
+      "minecraft:chest": 5
+    },
+    "integrated_villages:chests/mossy_mounds/mossy_mounds_fisherman": {
+      "minecraft:barrel": 1
+    },
+    "integrated_villages:chests/mossy_mounds/mossy_mounds_kitchen": {
+      "minecraft:chest": 6
+    },
+    "integrated_villages:chests/mossy_mounds/mossy_mounds_library": {
+      "minecraft:chest": 6
+    },
+    "integrated_villages:chests/mossy_mounds/mossy_mounds_shepard": {
+      "minecraft:chest": 3
+    },
+    "integrated_villages:chests/mossy_mounds/mossy_mounds_treasure": {
+      "minecraft:chest": 4
+    },
+    "kaisyn:archeology/forest_ruins_common": {
+      "minecraft:brushable_block": 18
+    },
+    "kaisyn:archeology/forest_ruins_rare": {
+      "minecraft:brushable_block": 19
+    },
+    "kaisyn:outpost/common/armory": {
+      "minecraft:chest": 1
+    },
+    "kaisyn:outpost/common/food": {
+      "minecraft:barrel": 1
+    },
+    "kaisyn:village/village_forest_ruins/forest_ruins_temple": {
+      "minecraft:chest": 1
+    },
+    "legendary_monsters:chests/collapsed_kingdom_basic_loot_table": {
+      "lootr:lootr_barrel": 5,
+      "lootr:lootr_chest": 10,
+      "minecraft:barrel": 4,
+      "minecraft:chest": 1
+    },
+    "legendary_monsters:chests/collapsed_kingdom_luxury_loot_table": {
+      "lootr:lootr_barrel": 7,
+      "lootr:lootr_chest": 15,
+      "minecraft:barrel": 1,
+      "minecraft:chest": 3
+    },
+    "minecraft:archaelogy/ancient_city": {
+      "minecraft:brushable_block": 16
+    },
+    "minecraft:archaelogy/ruins": {
+      "minecraft:brushable_block": 138
+    },
+    "minecraft:chests/abandoned_mineshaft": {
+      "lootr:lootr_minecart": 235
+    },
+    "minecraft:chests/ancient_city": {
+      "quark:variant_chest": 1
+    },
+    "minecraft:chests/igloo_chest": {
+      "minecraft:chest": 1
+    },
+    "minecraft:chests/pillager_outpost": {
+      "minecraft:chest": 3
+    },
+    "minecraft:chests/ruined_portal": {
+      "lootr:lootr_chest": 3,
+      "quark:variant_chest": 33
+    },
+    "minecraft:chests/simple_dungeon": {
+      "lootr:lootr_barrel": 2,
+      "lootr:lootr_chest": 44,
+      "minecraft:barrel": 8,
+      "minecraft:chest": 483
+    },
+    "minecraft:chests/stronghold_corridor": {
+      "lootr:lootr_chest": 3,
+      "minecraft:chest": 1,
+      "minecraft:trapped_chest": 1,
+      "quark:variant_chest": 4
+    },
+    "minecraft:chests/stronghold_crossing": {
+      "lootr:lootr_chest": 1,
+      "minecraft:chest": 1
+    },
+    "minecraft:chests/stronghold_library": {
+      "minecraft:chest": 3,
+      "quark:variant_chest": 4
+    },
+    "minecraft:chests/trial_chambers/corridor": {
+      "minecraft:barrel": 41
+    },
+    "minecraft:chests/trial_chambers/entrance": {
+      "minecraft:chest": 15
+    },
+    "minecraft:chests/trial_chambers/intersection_barrel": {
+      "minecraft:barrel": 5
+    },
+    "minecraft:chests/trial_chambers/reward": {
+      "minecraft:chest": 13
+    },
+    "minecraft:chests/village/village_armorer": {
+      "minecraft:chest": 1
+    },
+    "minecraft:chests/village/village_butcher": {
+      "minecraft:barrel": 3,
+      "minecraft:chest": 1
+    },
+    "minecraft:chests/village/village_cartographer": {
+      "minecraft:chest": 3
+    },
+    "minecraft:chests/village/village_fisher": {
+      "minecraft:chest": 1
+    },
+    "minecraft:chests/village/village_mason": {
+      "minecraft:chest": 1
+    },
+    "minecraft:chests/village/village_plains_house": {
+      "lootr:lootr_chest": 20,
+      "minecraft:chest": 16
+    },
+    "minecraft:chests/village/village_shepherd": {
+      "minecraft:chest": 2
+    },
+    "minecraft:chests/village/village_tannery": {
+      "minecraft:barrel": 2,
+      "minecraft:chest": 1
+    },
+    "minecraft:chests/village/village_temple": {
+      "minecraft:barrel": 1,
+      "minecraft:chest": 2
+    },
+    "minecraft:chests/village/village_toolsmith": {
+      "minecraft:chest": 1
+    },
+    "minecraft:chests/village/village_weaponsmith": {
+      "lootr:lootr_chest": 2,
+      "minecraft:chest": 26
+    },
+    "minecraft:dispensers/trial_chambers/chamber": {
+      "minecraft:dispenser": 278
+    },
+    "minecraft:pots/trial_chambers/corridor": {
+      "minecraft:decorated_pot": 225
+    },
+    "nova_structures:chests/ancient_city": {
+      "quark:variant_chest": 6
+    },
+    "nova_structures:chests/badland_miner_outpost_forge": {
+      "minecraft:chest": 7
+    },
+    "nova_structures:chests/bunker_altar": {
+      "minecraft:chest": 4
+    },
+    "nova_structures:chests/dungeon_1": {
+      "minecraft:chest": 7
+    },
+    "nova_structures:chests/dungeon_2": {
+      "lootr:lootr_barrel": 8,
+      "minecraft:barrel": 109,
+      "minecraft:chest": 14
+    },
+    "nova_structures:chests/dungeon_3": {
+      "minecraft:chest": 7,
+      "minecraft:trapped_chest": 6
+    },
+    "nova_structures:chests/dungeon_4": {
+      "lootr:lootr_barrel": 1,
+      "minecraft:barrel": 13,
+      "minecraft:chest": 32
+    },
+    "nova_structures:chests/dungeon_5": {
+      "minecraft:chest": 4
+    },
+    "nova_structures:chests/firewatch_tower": {
+      "minecraft:chest": 1
+    },
+    "nova_structures:chests/food_supply": {
+      "minecraft:chest": 7
+    },
+    "nova_structures:chests/illager_camp": {
+      "minecraft:chest": 2
+    },
+    "nova_structures:chests/ruin_loot_master": {
+      "minecraft:chest": 25
+    },
+    "nova_structures:chests/shrine/combat_pot": {
+      "minecraft:decorated_pot": 16
+    },
+    "nova_structures:chests/undead_crypts_grave": {
+      "minecraft:chest": 36
+    },
+    "nova_structures:chests/village/village_birch_house": {
+      "minecraft:chest": 7
+    },
+    "nova_structures:pots/pot_ancient_city": {
+      "minecraft:decorated_pot": 6
+    },
+    "nova_structures:pots/pot_bunker": {
+      "minecraft:decorated_pot": 72
+    },
+    "nova_structures:pots/pot_generic_ruin": {
+      "lootr:decorated_pot": 7,
+      "minecraft:decorated_pot": 100
+    },
+    "nova_structures:pots/pot_illager_camp": {
+      "minecraft:decorated_pot": 3
+    },
+    "nova_structures:pots/pot_tavern": {
+      "minecraft:decorated_pot": 25
+    },
+    "nova_structures:pots/pot_wild_ruin": {
+      "lootr:decorated_pot": 1,
+      "minecraft:decorated_pot": 3
+    },
+    "philipsruins:chest/ancient_ruins": {
+      "lootr:lootr_chest": 1,
+      "minecraft:chest": 2
+    },
+    "philipsruins:chest/ancient_ruins_loot": {
+      "lootr:lootr_chest": 16,
+      "minecraft:chest": 210
+    },
+    "philipsruins:chest/lost_soul_city_loot": {
+      "lootr:lootr_chest": 6,
+      "minecraft:chest": 28
+    },
+    "spawn:archaeology/item_in_a_bottle_ocean": {
+      "spawn:item_in_a_bottle": 2
+    },
+    "trek:overworld/medium/hobbit_hole": {
+      "minecraft:barrel": 2
+    },
+    "trek:overworld/medium/plains_cottage/1_floor": {
+      "minecraft:barrel": 8,
+      "minecraft:chest": 2
+    },
+    "trek:overworld/medium/plains_cottage/2_floor": {
+      "minecraft:barrel": 4,
+      "minecraft:chest": 3
+    },
+    "trek:overworld/medium/plains_cottage/2_floor_barrels": {
+      "minecraft:barrel": 8
+    },
+    "trek:overworld/medium/plains_cottage/2_floor_bed": {
+      "minecraft:chest": 1
+    },
+    "trek:overworld/medium/ritual": {
+      "minecraft:chest": 1
+    },
+    "trek:overworld/medium/ruine_bateaux": {
+      "minecraft:barrel": 3,
+      "minecraft:chest": 4
+    },
+    "trek:overworld/medium/witch_tower": {
+      "minecraft:chest": 3
+    },
+    "trek:overworld/rare/abandoned_castle_pillager": {
+      "minecraft:chest": 7
+    },
+    "trek:overworld/rare/castle": {
+      "minecraft:barrel": 2,
+      "minecraft:chest": 17
+    },
+    "trek:overworld/rare/pyramide_of_anubis/bottom": {
+      "minecraft:chest": 8,
+      "minecraft:trapped_chest": 1
+    },
+    "trek:overworld/rare/pyramide_of_anubis/top": {
+      "minecraft:barrel": 6,
+      "minecraft:chest": 6
+    },
+    "trek:overworld/rare/villager_castle/bedroom": {
+      "lootr:lootr_barrel": 4,
+      "minecraft:barrel": 2,
+      "minecraft:chest": 4
+    },
+    "trek:overworld/rare/villager_castle/default_loot_food": {
+      "minecraft:barrel": 5
+    },
+    "trek:overworld/rare/villager_castle/default_loot_food_better": {
+      "minecraft:barrel": 6,
+      "minecraft:chest": 1
+    },
+    "trek:overworld/rare/villager_castle/default_loot_trash": {
+      "minecraft:barrel": 7
+    },
+    "trek:overworld/rare/villager_castle/defending_tower": {
+      "minecraft:barrel": 2,
+      "minecraft:chest": 1
+    },
+    "trek:overworld/rare/villager_castle/enchantment_room": {
+      "minecraft:chest": 1
+    },
+    "trek:overworld/rare/villager_castle/potions": {
+      "lootr:lootr_barrel": 5
+    },
+    "trek:overworld/very_common/crystal_rock": {
+      "minecraft:chest": 1
+    },
+    "trek:overworld/very_rare/farm_island/house": {
+      "minecraft:barrel": 7,
+      "minecraft:chest": 14
+    },
+    "trek:overworld/very_rare/farm_island/mill": {
+      "minecraft:chest": 1
+    }
+  }
+}

@@ -1,0 +1,10 @@
+﻿商品,ID,枪种,档位,G价,关联物品,状态
+土豆加农炮,create:potato_cannon,重型武器,T3,104,马铃薯（弹药示例）,待实测
+沙地加农,legendary_monsters:sand_cannon,重型武器,T3,344,錾制砂岩（维修材料）,待实测
+紫颂加农,legendary_monsters:chorus_cannon,重型武器,T2,648,侵染紫颂果（维修材料）,待实测
+单兵喷火器,mianbaos_modernwarfare:portableflamelauncher,重型武器,T2,720,单兵喷火器背包（胸甲位装备）,待实测
+反坦克火箭筒,mianbaos_modernwarfare:portableantitankrocketlauncher,重型武器,T2,800,反坦克火箭弹(破甲弹头)（弹药）、反坦克火箭弹(高爆弹头)（弹药）,待实测
+RPG发射器（物品）,mianbaos_modernwarfare:portable_rpg_item,重型武器,T2,820,反坦克火箭弹(破甲弹头)（弹药）、反坦克火箭弹(高爆弹头)（弹药）,待实测
+单兵防空导弹发射器,mianbaos_modernwarfare:portableantiairmissilelauncher,重型武器,T1,1280,防空导弹（弹药）、高速防空导弹（弹药）,待实测
+单兵反坦克导弹发射器,mianbaos_modernwarfare:antitankmissilelauncherportable,重型武器,T1,1360,反坦克导弹（普通）（弹药）、反坦克导弹（攻顶）（弹药）,待实测
+单兵半自动指令线反坦克筒,mianbaos_modernwarfare:portable_saclo_smissilelauncher,重型武器,T1,1520,反坦克导弹（普通）（弹药）,待实测

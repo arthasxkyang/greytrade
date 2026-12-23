@@ -1,0 +1,85 @@
+﻿方向,标签,商品,ID,数量,整批G价,单件G价,用途或高概率地点,每件回收额外获得
+回收,灰·工业,磨损轴承,greytrade:find/bearing,1,10,10,飞艇村 · 石匠铺（55.2%）,
+回收,灰·电子,废旧电路板,greytrade:find/board,1,12,12,村民城堡 · 药房（33%）,
+回收,灰·航空,破损空速管,greytrade:find/pitot,1,12,12,飞艇村 · 制图室（35.75%）,
+回收,灰·生活,空罐头盒,greytrade:find/tin,1,8,8,浴场 · 木桶（69%）,
+回收,灰·文物,残破陶片,greytrade:find/sherd,1,10,10,飞艇村 · 教堂（56.8%）,
+回收,灰·军需,废弹壳,greytrade:find/case,1,10,10,飞艇村 · 制箭铺（46%）,
+回收,绿·工业,铜芯继电器,greytrade:find/relay,1,24,24,荒地矿哨 · 锻造间（21%）,
+回收,绿·电子,老式收音机,greytrade:find/radio,1,26,26,小飞艇 · 红石舱（20.4%）,
+回收,绿·航空,机械压力表,greytrade:find/gauge,1,24,24,飞艇村 · 制图室（20.8%）,
+回收,绿·生活,机械怀表,greytrade:find/watch,1,18,18,地下屋 · 生活区（24%）,
+回收,绿·文物,古旧铜币,greytrade:find/coin,1,22,22,平原古像 · 藏宝处（27.2%）,
+回收,绿·军需,军用水壶,greytrade:find/flask,1,20,20,Nova地牢 · 四号表（21%）,
+回收,蓝·工业,精密齿轮组,greytrade:find/gears,1,48,48,荒地矿哨 · 锻造间（13.8%）,
+回收,蓝·电子,便携示波器,greytrade:find/scope,1,52,52,小飞艇 · 红石舱（16.8%）,
+回收,蓝·航空,航空高度计,greytrade:find/altimeter,1,56,56,小飞艇 · 宝藏箱（21.45%）,
+回收,蓝·生活,银质餐具,greytrade:find/silver,1,40,40,崩塌王国 · 高级箱（9.9%）,
+回收,蓝·文物,古代银币,greytrade:find/denarius,1,44,44,废弃神庙 · 顶层（27.2%）,
+回收,蓝·军需,军用望远镜,greytrade:find/binoculars,1,48,48,前哨营 · 军械库（16.8%）,
+回收,紫·工业,高精度主轴,greytrade:find/spindle,1,96,96,地下掩体 · 祭坛（9.6%）,外部记忆·紫 ×1
+回收,紫·电子,加密通信机,greytrade:find/cipher_radio,1,112,112,原版远古城市 · 普通箱（11.2%）,外部记忆·紫 ×1
+回收,紫·航空,航向陀螺仪,greytrade:find/gyro,1,104,104,小飞艇 · 宝藏箱（12.35%）,外部记忆·紫 ×1
+回收,紫·生活,珐琅座钟,greytrade:find/clock,1,80,80,崩塌王国 · 高级箱（5.7%）,外部记忆·紫 ×1
+回收,紫·文物,黄金雕像,greytrade:find/idol,1,100,100,废弃神庙 · 顶层（25.6%）,外部记忆·紫 ×1
+回收,紫·军需,火控计算器,greytrade:find/sight,1,108,108,前哨营 · 军械库（6.48%）,外部记忆·紫 ×1
+回收,金·工业,原型动力核心,greytrade:find/core,1,240,240,地下掩体 · 祭坛（3.45%）,外部记忆·金 ×1
+回收,金·电子,精密计算模块,greytrade:find/computer,1,280,280,原版远古城市 · 普通箱（4.025%）,外部记忆·金 ×1
+回收,金·航空,航空黑匣子,greytrade:find/recorder,1,320,320,小飞艇 · 宝藏箱（3.575%）,外部记忆·金 ×1
+回收,金·生活,古董金表,greytrade:find/gold_watch,1,200,200,崩塌王国 · 高级箱（1.65%）,外部记忆·金 ×1
+回收,金·文物,王冠残件,greytrade:find/crown,1,264,264,废弃神庙 · 顶层（9.2%）,外部记忆·金 ×1
+回收,金·军需,军用密码机,greytrade:find/cipher,1,288,288,地下掩体 · 祭坛（2.3%）,外部记忆·金 ×1
+回收,红·工业,永动机试制模型,greytrade:find/model,1,600,600,地下掩体 · 祭坛（0.45%）,外部记忆·红 ×1
+回收,红·电子,量子计算核心,greytrade:find/quantum,1,800,800,原版远古城市 · 普通箱（0.525%）,外部记忆·红 ×1
+回收,红·航空,失落航线记录仪,greytrade:find/route,1,960,960,小飞艇 · 宝藏箱（0.325%）,外部记忆·红 ×1
+回收,红·生活,皇家珠宝盒,greytrade:find/jewels,1,500,500,废弃神庙 · 顶层（0.15%）,外部记忆·红 ×1
+回收,红·文物,远古文明圣杯,greytrade:find/chalice,1,880,880,废弃神庙 · 顶层（1.2%）,外部记忆·红 ×1
+回收,红·军需,绝密军事档案,greytrade:find/dossier,1,720,720,地下掩体 · 祭坛（0.3%）,外部记忆·红 ×1
+买入,矿石,铁锭,minecraft:iron_ingot,8,32,4.0,造枪、铁板、会员,
+买入,矿石,铜锭,minecraft:copper_ingot,12,48,4.0,弹壳与流体管道,
+买入,矿石,锌锭,create:zinc_ingot,2,56,28.0,黄铜与安山合金,
+买入,矿石,金锭,minecraft:gold_ingot,2,128,64.0,精密构件与高级枪,
+买入,矿石,钻石,minecraft:diamond,1,160,160.0,会员与高阶枪,
+买入,矿石,青金石,minecraft:lapis_lazuli,12,36,3.0,步枪与特殊弹,
+买入,矿石,红石粉,minecraft:redstone,16,32,2.0,电路与玫瑰石英,
+买入,矿石,紫水晶碎片,minecraft:amethyst_shard,8,40,5.0,光学与枪械,
+买入,矿石,煤炭,minecraft:coal,16,32,2.0,冶炼与蒸汽动力,
+买入,工厂,安山岩,minecraft:andesite,32,24,0.75,安山合金基材,
+买入,工厂,安山合金,create:andesite_alloy,8,40,5.0,传动与早期设备,
+买入,工厂,黄铜锭,create:brass_ingot,4,64,16.0,精密机械与枪包,
+买入,工厂,铁板,create:iron_sheet,8,40,5.0,螺旋桨轴承与电子管,
+买入,工厂,铜板,create:copper_sheet,8,40,5.0,流体设备,
+买入,工厂,黄铜板,create:brass_sheet,4,72,18.0,物流组件,
+买入,工厂,传动杆,create:shaft,16,28,1.75,产线延伸,
+买入,工厂,齿轮,create:cogwheel,8,32,4.0,调速与传动,
+买入,工厂,磨制玫瑰石英,create:polished_rose_quartz,2,56,28.0,电子管与枪包,
+买入,工厂,电子管,create:electron_tube,2,64,32.0,自动化控制,
+买入,工厂,精密构件,create:precision_mechanism,1,112,112.0,后期机械与枪包,
+买入,工厂,坚固板,create:sturdy_sheet,2,96,48.0,铁路与耐热机械,
+买入,航运,橡木原木,minecraft:oak_log,16,32,2.0,船体与枪托,
+买入,航运,白色羊毛,minecraft:white_wool,16,40,2.5,风帆与装饰,
+买入,航运,玻璃,minecraft:glass,16,20,1.25,舷窗与温室,
+买入,航运,黏液球,minecraft:slime_ball,8,48,6.0,黏合与装配,
+买入,航运,皮革,minecraft:leather,8,48,6.0,飞行护目镜与装备,
+买入,航运,干海带,minecraft:dried_kelp,12,24,2.0,制作两条传送带,
+买入,航运,风帆,create:white_sail,8,36,4.5,风车、合成对称风帆,
+买入,航运,木制螺旋桨,aeronautics:wooden_propeller,4,56,14.0,推进阵列,
+买入,航运,螺旋桨轴承,aeronautics:propeller_bearing,1,48,48.0,飞行器推进,
+买入,航运,列车轨道,create:track,32,64,2.0,路网延伸,
+买入,军需,火药,minecraft:gunpowder,8,32,4.0,全部 24 种枪包弹药,
+买入,军需,纸,minecraft:paper,32,20,0.625,图纸与包装,
+买入,军需,线,minecraft:string,16,24,1.5,布料与弓具,
+买入,军需,铸铁锭,createbigcannons:cast_iron_ingot,4,40,10.0,火炮铸造,
+买入,军需,钢锭,createbigcannons:steel_ingot,4,80,20.0,重型炮件,
+买入,军需,火棉,createbigcannons:guncotton,4,64,16.0,火炮发射药,
+买入,异界,下界石英,minecraft:quartz,8,48,6.0,电子管与高端枪,
+买入,异界,荧石粉,minecraft:glowstone_dust,8,48,6.0,照明与酿造,
+买入,异界,灵魂沙,minecraft:soul_sand,8,48,6.0,培育与水电梯,
+买入,异界,下界疣,minecraft:nether_wart,4,72,18.0,酿造起步,
+买入,异界,岩浆膏,minecraft:magma_cream,4,72,18.0,抗火药水,
+买入,异界,烈焰棒,minecraft:blaze_rod,1,120,120.0,酿造、狙击枪与弹药,
+买入,异界,恶魂之泪,minecraft:ghast_tear,1,192,192.0,再生药水,
+买入,异界,末影珍珠,minecraft:ender_pearl,2,96,48.0,探索与传送,
+买入,异界,哭泣的黑曜石,minecraft:crying_obsidian,2,96,48.0,重生锚,
+买入,异界,下界合金碎片,minecraft:netherite_scrap,1,720,720.0,高级枪械与合金,
+买入,许可,北方兵器军火贸易许可,greytrade:northern_permit,1,300,300.0,每次开通或升档消耗一张,

@@ -1,0 +1,763 @@
+{
+  "summary": {
+    "full_chunks": 63001,
+    "container_blocks": 1815,
+    "structure_types": 51,
+    "matched_structure_instances": 220,
+    "unique_match_blocks": 1216,
+    "multi_match_blocks": 24,
+    "unmatched_blocks": 575
+  },
+  "groups": {
+    "dungeons_arise:abandoned_temple": [
+      {
+        "sites": 1,
+        "blocks": 4,
+        "tables": {
+          "dungeons_arise:chests/abandoned_temple/abandoned_temple_entrance": 2,
+          "dungeons_arise:chests/abandoned_temple/abandoned_temple_map": 1,
+          "dungeons_arise:chests/abandoned_temple/abandoned_temple_top": 1
+        }
+      }
+    ],
+    "dungeons_arise:bathhouse": [
+      {
+        "sites": 1,
+        "blocks": 13,
+        "tables": {
+          "dungeons_arise:chests/bathhouse/bathhouse_barrels": 9,
+          "dungeons_arise:chests/bathhouse/bathhouse_normal": 4
+        }
+      },
+      {
+        "sites": 1,
+        "blocks": 20,
+        "tables": {
+          "dungeons_arise:chests/bathhouse/bathhouse_barrels": 17,
+          "dungeons_arise:chests/bathhouse/bathhouse_normal": 3
+        }
+      }
+    ],
+    "dungeons_arise:small_blimp": [
+      {
+        "sites": 1,
+        "blocks": 5,
+        "tables": {
+          "dungeons_arise:chests/small_blimp/small_blimp_coal_storage": 2,
+          "dungeons_arise:chests/small_blimp/small_blimp_redstone_chamber": 1,
+          "dungeons_arise:chests/small_blimp/small_blimp_treasure": 2
+        }
+      }
+    ],
+    "idas:ancient_statue/ancient_statue_plains": [
+      {
+        "sites": 1,
+        "blocks": 2,
+        "tables": {
+          "idas:chests/ancient_statue/ancient_statue_treasure_plains": 2
+        }
+      }
+    ],
+    "idas:bearclaw_inn": [
+      {
+        "sites": 1,
+        "blocks": 9,
+        "tables": {
+          "idas:chests/bearclaw_inn/bearclaw_inn_bedroom": 5,
+          "idas:chests/bearclaw_inn/bearclaw_inn_food": 4
+        }
+      }
+    ],
+    "idas:brickhouse": [
+      {
+        "sites": 2,
+        "blocks": 2,
+        "tables": {
+          "idas:chests/brickhouse/brickhouse_windmill": 1,
+          "idas:chests/brickhouse_windmill": 1
+        }
+      }
+    ],
+    "idas:enchantingtower": [
+      {
+        "sites": 2,
+        "blocks": 3,
+        "tables": {
+          "idas:chests/enchantingtower/enchantingtower_basic": 1,
+          "idas:chests/enchantingtower/enchantingtower_library": 1,
+          "idas:chests/enchantingtower/enchantingtower_top": 1
+        }
+      }
+    ],
+    "idas:mason_house": [
+      {
+        "sites": 1,
+        "blocks": 6,
+        "tables": {
+          "idas:chests/mason_house/mason_house": 4,
+          "idas:chests/mason_house/mason_house_food": 2
+        }
+      }
+    ],
+    "idas:pillager_camp": [
+      {
+        "sites": 2,
+        "blocks": 2,
+        "tables": {
+          "idas:chests/pillager_camp/pillager_camp": 2
+        }
+      }
+    ],
+    "idas:windswept_shrine": [
+      {
+        "sites": 2,
+        "blocks": 1,
+        "tables": {
+          "idas:chests/windswept_shrine/windswept_shrine": 1
+        }
+      }
+    ],
+    "integrated_villages:airship_village": [
+      {
+        "sites": 1,
+        "blocks": 89,
+        "tables": {
+          "integrated_villages:chests/airship_village/airship_village": 10,
+          "integrated_villages:chests/airship_village/airship_village_bedroom": 22,
+          "integrated_villages:chests/airship_village/airship_village_cartographer": 4,
+          "integrated_villages:chests/airship_village/airship_village_cleric": 3,
+          "integrated_villages:chests/airship_village/airship_village_farmhouse": 2,
+          "integrated_villages:chests/airship_village/airship_village_fletcher": 18,
+          "integrated_villages:chests/airship_village/airship_village_library": 14,
+          "integrated_villages:chests/airship_village/airship_village_mason": 16
+        }
+      }
+    ],
+    "integrated_villages:marketstead_village": [
+      {
+        "sites": 1,
+        "blocks": 40,
+        "tables": {
+          "integrated_villages:chests/marketstead_village/marketstead_village": 9,
+          "integrated_villages:chests/marketstead_village/marketstead_village_bedroom": 10,
+          "integrated_villages:chests/marketstead_village/marketstead_village_blacksmith": 4,
+          "integrated_villages:chests/marketstead_village/marketstead_village_butcher": 6,
+          "integrated_villages:chests/marketstead_village/marketstead_village_cleric": 1,
+          "integrated_villages:chests/marketstead_village/marketstead_village_create": 1,
+          "integrated_villages:chests/marketstead_village/marketstead_village_kitchen": 3,
+          "integrated_villages:chests/marketstead_village/marketstead_village_tomb": 6
+        }
+      }
+    ],
+    "integrated_villages:mossy_mounds": [
+      {
+        "sites": 1,
+        "blocks": 47,
+        "tables": {
+          "integrated_villages:chests/mossy_mounds/mossy_mounds": 9,
+          "integrated_villages:chests/mossy_mounds/mossy_mounds_bedroom": 7,
+          "integrated_villages:chests/mossy_mounds/mossy_mounds_cartographer": 4,
+          "integrated_villages:chests/mossy_mounds/mossy_mounds_cleric": 2,
+          "integrated_villages:chests/mossy_mounds/mossy_mounds_farmhouse": 5,
+          "integrated_villages:chests/mossy_mounds/mossy_mounds_fisherman": 1,
+          "integrated_villages:chests/mossy_mounds/mossy_mounds_kitchen": 6,
+          "integrated_villages:chests/mossy_mounds/mossy_mounds_library": 6,
+          "integrated_villages:chests/mossy_mounds/mossy_mounds_shepard": 3,
+          "integrated_villages:chests/mossy_mounds/mossy_mounds_treasure": 4
+        }
+      }
+    ],
+    "integrated_villages:quark/minka_village": [
+      {
+        "sites": 1,
+        "blocks": 45,
+        "tables": {
+          "integrated_villages:chests/minka_village/minka_village_bedroom": 12,
+          "integrated_villages:chests/minka_village/minka_village_farmhouse": 5,
+          "integrated_villages:chests/minka_village/minka_village_fisherman": 1,
+          "integrated_villages:chests/minka_village/minka_village_fletcher": 12,
+          "integrated_villages:chests/minka_village/minka_village_kitchen": 1,
+          "integrated_villages:chests/minka_village/minka_village_library": 9,
+          "integrated_villages:chests/minka_village/minka_village_treasure": 5
+        }
+      }
+    ],
+    "legendary_monsters:collapsed_kingdom": [
+      {
+        "sites": 1,
+        "blocks": 54,
+        "tables": {
+          "legendary_monsters:chests/collapsed_kingdom_basic_loot_table": 20,
+          "legendary_monsters:chests/collapsed_kingdom_luxury_loot_table": 26,
+          "minecraft:chests/simple_dungeon": 8
+        }
+      }
+    ],
+    "legendary_monsters:frostbitten_temple": [
+      {
+        "sites": 1,
+        "blocks": 3,
+        "tables": {
+          "minecraft:chests/igloo_chest": 1,
+          "minecraft:chests/simple_dungeon": 2
+        }
+      }
+    ],
+    "minecraft:ruined_portal": [
+      {
+        "sites": 29,
+        "blocks": 1,
+        "tables": {
+          "minecraft:chests/ruined_portal": 1
+        }
+      }
+    ],
+    "minecraft:ruined_portal_desert": [
+      {
+        "sites": 2,
+        "blocks": 1,
+        "tables": {
+          "minecraft:chests/ruined_portal": 1
+        }
+      }
+    ],
+    "minecraft:ruined_portal_mountain": [
+      {
+        "sites": 4,
+        "blocks": 1,
+        "tables": {
+          "minecraft:chests/ruined_portal": 1
+        }
+      }
+    ],
+    "minecraft:stronghold": [
+      {
+        "sites": 1,
+        "blocks": 8,
+        "tables": {
+          "minecraft:chests/stronghold_corridor": 4,
+          "minecraft:chests/stronghold_library": 4
+        }
+      }
+    ],
+    "minecraft:trial_chambers": [
+      {
+        "sites": 1,
+        "blocks": 15,
+        "tables": {
+          "minecraft:chests/trial_chambers/corridor": 9,
+          "minecraft:chests/trial_chambers/entrance": 2,
+          "minecraft:chests/trial_chambers/intersection_barrel": 1,
+          "minecraft:chests/trial_chambers/reward": 3
+        }
+      },
+      {
+        "sites": 1,
+        "blocks": 9,
+        "tables": {
+          "minecraft:chests/trial_chambers/corridor": 4,
+          "minecraft:chests/trial_chambers/entrance": 2,
+          "minecraft:chests/trial_chambers/intersection_barrel": 1,
+          "minecraft:chests/trial_chambers/reward": 2
+        }
+      },
+      {
+        "sites": 1,
+        "blocks": 13,
+        "tables": {
+          "minecraft:chests/trial_chambers/corridor": 6,
+          "minecraft:chests/trial_chambers/entrance": 3,
+          "minecraft:chests/trial_chambers/intersection_barrel": 1,
+          "minecraft:chests/trial_chambers/reward": 3
+        }
+      },
+      {
+        "sites": 1,
+        "blocks": 16,
+        "tables": {
+          "minecraft:chests/trial_chambers/corridor": 10,
+          "minecraft:chests/trial_chambers/entrance": 3,
+          "minecraft:chests/trial_chambers/intersection_barrel": 1,
+          "minecraft:chests/trial_chambers/reward": 2
+        }
+      },
+      {
+        "sites": 1,
+        "blocks": 12,
+        "tables": {
+          "minecraft:chests/trial_chambers/corridor": 8,
+          "minecraft:chests/trial_chambers/entrance": 2,
+          "minecraft:chests/trial_chambers/intersection_barrel": 1,
+          "minecraft:chests/trial_chambers/reward": 1
+        }
+      }
+    ],
+    "nova_structures:bunker": [
+      {
+        "sites": 1,
+        "blocks": 4,
+        "tables": {
+          "nova_structures:chests/badland_miner_outpost_forge": 1,
+          "nova_structures:chests/dungeon_4": 3
+        }
+      },
+      {
+        "sites": 1,
+        "blocks": 97,
+        "tables": {
+          "nova_structures:chests/badland_miner_outpost_forge": 6,
+          "nova_structures:chests/bunker_altar": 4,
+          "nova_structures:chests/dungeon_2": 14,
+          "nova_structures:chests/dungeon_3": 2,
+          "nova_structures:chests/dungeon_4": 29,
+          "nova_structures:chests/ruin_loot_master": 6,
+          "nova_structures:chests/undead_crypts_grave": 36
+        }
+      }
+    ],
+    "nova_structures:deepslate_camp": [
+      {
+        "sites": 27,
+        "blocks": 4,
+        "tables": {
+          "minecraft:chests/village/village_weaponsmith": 1,
+          "nova_structures:chests/dungeon_2": 3
+        }
+      }
+    ],
+    "nova_structures:firewatch_tower_forest": [
+      {
+        "sites": 1,
+        "blocks": 1,
+        "tables": {
+          "nova_structures:chests/firewatch_tower": 1
+        }
+      }
+    ],
+    "nova_structures:illager_camp": [
+      {
+        "sites": 2,
+        "blocks": 1,
+        "tables": {
+          "nova_structures:chests/illager_camp": 1
+        }
+      }
+    ],
+    "nova_structures:ruin_town": [
+      {
+        "sites": 1,
+        "blocks": 7,
+        "tables": {
+          "nova_structures:chests/ruin_loot_master": 7
+        }
+      },
+      {
+        "sites": 1,
+        "blocks": 5,
+        "tables": {
+          "nova_structures:chests/ruin_loot_master": 5
+        }
+      },
+      {
+        "sites": 1,
+        "blocks": 6,
+        "tables": {
+          "nova_structures:chests/ruin_loot_master": 6
+        }
+      }
+    ],
+    "nova_structures:tavern_oak": [
+      {
+        "sites": 1,
+        "blocks": 4,
+        "tables": {
+          "nova_structures:chests/food_supply": 4
+        }
+      }
+    ],
+    "nova_structures:tavern_snowy": [
+      {
+        "sites": 1,
+        "blocks": 1,
+        "tables": {
+          "nova_structures:chests/food_supply": 1
+        }
+      }
+    ],
+    "nova_structures:tavern_spruce": [
+      {
+        "sites": 1,
+        "blocks": 2,
+        "tables": {
+          "nova_structures:chests/food_supply": 2
+        }
+      }
+    ],
+    "nova_structures:underground_house": [
+      {
+        "sites": 3,
+        "blocks": 4,
+        "tables": {
+          "nova_structures:chests/dungeon_1": 1,
+          "nova_structures:chests/dungeon_2": 2,
+          "nova_structures:chests/dungeon_4": 1
+        }
+      },
+      {
+        "sites": 2,
+        "blocks": 7,
+        "tables": {
+          "nova_structures:chests/dungeon_1": 1,
+          "nova_structures:chests/dungeon_2": 3,
+          "nova_structures:chests/dungeon_3": 2,
+          "nova_structures:chests/dungeon_4": 1
+        }
+      },
+      {
+        "sites": 2,
+        "blocks": 6,
+        "tables": {
+          "nova_structures:chests/dungeon_2": 3,
+          "nova_structures:chests/dungeon_3": 1,
+          "nova_structures:chests/dungeon_4": 1,
+          "nova_structures:chests/dungeon_5": 1
+        }
+      },
+      {
+        "sites": 1,
+        "blocks": 5,
+        "tables": {
+          "nova_structures:chests/dungeon_1": 1,
+          "nova_structures:chests/dungeon_2": 2,
+          "nova_structures:chests/dungeon_3": 1,
+          "nova_structures:chests/dungeon_4": 1
+        }
+      },
+      {
+        "sites": 1,
+        "blocks": 7,
+        "tables": {
+          "nova_structures:chests/dungeon_2": 3,
+          "nova_structures:chests/dungeon_3": 2,
+          "nova_structures:chests/dungeon_4": 1,
+          "nova_structures:chests/dungeon_5": 1
+        }
+      },
+      {
+        "sites": 1,
+        "blocks": 5,
+        "tables": {
+          "nova_structures:chests/dungeon_2": 3,
+          "nova_structures:chests/dungeon_3": 1,
+          "nova_structures:chests/dungeon_4": 1
+        }
+      },
+      {
+        "sites": 1,
+        "blocks": 4,
+        "tables": {
+          "nova_structures:chests/dungeon_2": 2,
+          "nova_structures:chests/dungeon_4": 1,
+          "nova_structures:chests/dungeon_5": 1
+        }
+      },
+      {
+        "sites": 1,
+        "blocks": 3,
+        "tables": {
+          "nova_structures:chests/dungeon_2": 2,
+          "nova_structures:chests/dungeon_4": 1
+        }
+      },
+      {
+        "sites": 1,
+        "blocks": 4,
+        "tables": {
+          "nova_structures:chests/dungeon_2": 3,
+          "nova_structures:chests/dungeon_4": 1
+        }
+      }
+    ],
+    "nova_structures:village_birch": [
+      {
+        "sites": 1,
+        "blocks": 5,
+        "tables": {
+          "minecraft:chests/village/village_weaponsmith": 1,
+          "nova_structures:chests/village/village_birch_house": 4
+        }
+      }
+    ],
+    "nova_structures:wild_ruin": [
+      {
+        "sites": 1,
+        "blocks": 1,
+        "tables": {
+          "nova_structures:chests/ruin_loot_master": 1
+        }
+      }
+    ],
+    "philipsruins:ancient_dungeon": [
+      {
+        "sites": 61,
+        "blocks": 2,
+        "tables": {
+          "philipsruins:chest/ancient_ruins_loot": 2
+        }
+      },
+      {
+        "sites": 10,
+        "blocks": 4,
+        "tables": {
+          "philipsruins:chest/ancient_ruins_loot": 4
+        }
+      },
+      {
+        "sites": 6,
+        "blocks": 3,
+        "tables": {
+          "philipsruins:chest/ancient_ruins_loot": 3
+        }
+      },
+      {
+        "sites": 5,
+        "blocks": 8,
+        "tables": {
+          "philipsruins:chest/ancient_ruins_loot": 8
+        }
+      },
+      {
+        "sites": 4,
+        "blocks": 1,
+        "tables": {
+          "philipsruins:chest/ancient_ruins_loot": 1
+        }
+      }
+    ],
+    "philipsruins:ancient_towers": [
+      {
+        "sites": 1,
+        "blocks": 2,
+        "tables": {
+          "philipsruins:chest/ancient_ruins": 2
+        }
+      },
+      {
+        "sites": 1,
+        "blocks": 1,
+        "tables": {
+          "philipsruins:chest/ancient_ruins": 1
+        }
+      }
+    ],
+    "philipsruins:lost_soul_city": [
+      {
+        "sites": 1,
+        "blocks": 34,
+        "tables": {
+          "philipsruins:chest/lost_soul_city_loot": 34
+        }
+      }
+    ],
+    "towns_and_towers:exclusives/village_rustic": [
+      {
+        "sites": 1,
+        "blocks": 8,
+        "tables": {
+          "minecraft:chests/village/village_cartographer": 1,
+          "minecraft:chests/village/village_plains_house": 6,
+          "minecraft:chests/village/village_temple": 1
+        }
+      }
+    ],
+    "towns_and_towers:pillager_outpost_snowy_taiga": [
+      {
+        "sites": 1,
+        "blocks": 5,
+        "tables": {
+          "kaisyn:outpost/common/armory": 1,
+          "kaisyn:outpost/common/food": 1,
+          "minecraft:chests/pillager_outpost": 3
+        }
+      }
+    ],
+    "towns_and_towers:village_forest": [
+      {
+        "sites": 1,
+        "blocks": 6,
+        "tables": {
+          "kaisyn:village/village_forest_ruins/forest_ruins_temple": 1,
+          "minecraft:chests/village/village_armorer": 1,
+          "minecraft:chests/village/village_butcher": 1,
+          "minecraft:chests/village/village_fisher": 1,
+          "minecraft:chests/village/village_tannery": 1,
+          "minecraft:chests/village/village_temple": 1
+        }
+      }
+    ],
+    "trek:overworld/medium/destroyed_house": [
+      {
+        "sites": 1,
+        "blocks": 4,
+        "tables": {
+          "minecraft:chests/village/village_plains_house": 4
+        }
+      }
+    ],
+    "trek:overworld/medium/farm_pillager": [
+      {
+        "sites": 1,
+        "blocks": 6,
+        "tables": {
+          "minecraft:chests/village/village_plains_house": 6
+        }
+      }
+    ],
+    "trek:overworld/medium/hobbit_hole": [
+      {
+        "sites": 1,
+        "blocks": 2,
+        "tables": {
+          "trek:overworld/medium/hobbit_hole": 2
+        }
+      }
+    ],
+    "trek:overworld/medium/plains_cottage": [
+      {
+        "sites": 1,
+        "blocks": 26,
+        "tables": {
+          "trek:overworld/medium/plains_cottage/1_floor": 10,
+          "trek:overworld/medium/plains_cottage/2_floor": 7,
+          "trek:overworld/medium/plains_cottage/2_floor_barrels": 8,
+          "trek:overworld/medium/plains_cottage/2_floor_bed": 1
+        }
+      }
+    ],
+    "trek:overworld/medium/ritual": [
+      {
+        "sites": 1,
+        "blocks": 1,
+        "tables": {
+          "trek:overworld/medium/ritual": 1
+        }
+      }
+    ],
+    "trek:overworld/medium/ruine_bateaux": [
+      {
+        "sites": 1,
+        "blocks": 7,
+        "tables": {
+          "trek:overworld/medium/ruine_bateaux": 7
+        }
+      }
+    ],
+    "trek:overworld/medium/witch_tower": [
+      {
+        "sites": 1,
+        "blocks": 3,
+        "tables": {
+          "trek:overworld/medium/witch_tower": 3
+        }
+      }
+    ],
+    "trek:overworld/rare/castle": [
+      {
+        "sites": 1,
+        "blocks": 19,
+        "tables": {
+          "trek:overworld/rare/castle": 19
+        }
+      }
+    ],
+    "trek:overworld/rare/pyramide_of_anubis": [
+      {
+        "sites": 1,
+        "blocks": 21,
+        "tables": {
+          "trek:overworld/rare/pyramide_of_anubis/bottom": 9,
+          "trek:overworld/rare/pyramide_of_anubis/top": 12
+        }
+      }
+    ],
+    "trek:overworld/rare/sunken_city": [
+      {
+        "sites": 1,
+        "blocks": 33,
+        "tables": {
+          "minecraft:chests/stronghold_corridor": 3,
+          "minecraft:chests/stronghold_crossing": 1,
+          "minecraft:chests/village/village_plains_house": 20,
+          "trek:overworld/rare/villager_castle/bedroom": 4,
+          "trek:overworld/rare/villager_castle/potions": 5
+        }
+      }
+    ],
+    "trek:overworld/rare/villager_fortress": [
+      {
+        "sites": 1,
+        "blocks": 4,
+        "tables": {
+          "trek:overworld/rare/villager_castle/bedroom": 1,
+          "trek:overworld/rare/villager_castle/defending_tower": 3
+        }
+      }
+    ],
+    "trek:overworld/very_common/rocks": [
+      {
+        "sites": 1,
+        "blocks": 1,
+        "tables": {
+          "trek:overworld/very_common/crystal_rock": 1
+        }
+      }
+    ],
+    "trek:overworld/very_rare/farm_island": [
+      {
+        "sites": 1,
+        "blocks": 39,
+        "tables": {
+          "minecraft:chests/village/village_butcher": 3,
+          "minecraft:chests/village/village_cartographer": 2,
+          "minecraft:chests/village/village_shepherd": 2,
+          "minecraft:chests/village/village_tannery": 2,
+          "minecraft:chests/village/village_temple": 1,
+          "trek:overworld/rare/villager_castle/default_loot_trash": 7,
+          "trek:overworld/very_rare/farm_island/house": 21,
+          "trek:overworld/very_rare/farm_island/mill": 1
+        }
+      }
+    ]
+  },
+  "multi_match": {
+    "integrated_villages:chests/marketstead_village/marketstead_village": 1,
+    "integrated_villages:chests/marketstead_village/marketstead_village_bedroom": 2,
+    "integrated_villages:chests/marketstead_village/marketstead_village_mason": 2,
+    "minecraft:chests/ruined_portal": 1,
+    "trek:overworld/rare/villager_castle/bedroom": 5,
+    "trek:overworld/rare/villager_castle/default_loot_food": 5,
+    "trek:overworld/rare/villager_castle/default_loot_food_better": 7,
+    "trek:overworld/rare/villager_castle/enchantment_room": 1
+  },
+  "unmatched": {
+    "dungeons_arise:chests/bathhouse/bathhouse_barrels": 6,
+    "minecraft:chests/ancient_city": 1,
+    "minecraft:chests/simple_dungeon": 527,
+    "minecraft:chests/stronghold_corridor": 2,
+    "minecraft:chests/stronghold_crossing": 1,
+    "minecraft:chests/stronghold_library": 3,
+    "minecraft:chests/trial_chambers/corridor": 4,
+    "minecraft:chests/trial_chambers/entrance": 3,
+    "minecraft:chests/trial_chambers/reward": 2,
+    "minecraft:chests/village/village_mason": 1,
+    "minecraft:chests/village/village_toolsmith": 1,
+    "nova_structures:chests/ancient_city": 6,
+    "nova_structures:chests/dungeon_1": 1,
+    "nova_structures:chests/dungeon_2": 3,
+    "nova_structures:chests/dungeon_3": 1,
+    "nova_structures:chests/dungeon_4": 1,
+    "nova_structures:chests/village/village_birch_house": 3,
+    "philipsruins:chest/ancient_ruins_loot": 2,
+    "trek:overworld/rare/abandoned_castle_pillager": 7
+  }
+}

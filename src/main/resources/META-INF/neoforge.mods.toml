@@ -1,0 +1,23 @@
+modLoader = "javafml"
+loaderVersion = "[4,5)"
+license = "All Rights Reserved"
+
+[[mods]]
+modId = "greytrade"
+version = "0.4.0-dev.1"
+displayName = "归航贸易"
+description = '''新蒸程的个人搜获物与三店交易。开发版提供目录检查和回收试算，未开放实物交易。'''
+
+[[dependencies.greytrade]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1.264]"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.greytrade]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1]"
+ordering = "NONE"
+side = "BOTH"

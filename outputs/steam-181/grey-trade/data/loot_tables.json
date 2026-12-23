@@ -1,0 +1,1324 @@
+{
+  "jars_including_vanilla": 247,
+  "settings": {
+    "conversion": {
+      "disable": false,
+      "save_mode": "SMART",
+      "randomise_seed": true,
+      "max_age": 18000,
+      "bypass_spawn_protection": true,
+      "convert_mineshafts": true,
+      "convert_elytras_to_chests": false,
+      "convert_elytras_to_item_frames": true,
+      "convert_item_frames": true,
+      "skip_logging_no_loot_table_at_generation": true,
+      "report_unresolved_tables": false,
+      "check_world_border": false,
+      "perform_piecewise_check": true,
+      "tick_delay": 20
+    },
+    "team": {
+      "team_loot": false,
+      "pinned_team_resolver": ""
+    },
+    "refresh": {
+      "refresh_value": 24000,
+      "refresh_loot_tables": [],
+      "refresh_modids": [],
+      "refresh_dimensions": [],
+      "perform_refresh_while_ticking": true,
+      "start_refresh_while_ticking": true,
+      "refresh_all": false
+    },
+    "decay": {
+      "decay_value": 6000,
+      "decay_loot_tables": [],
+      "decay_modids": [],
+      "decay_dimensions": [],
+      "replace_when_decayed": false,
+      "perform_decay_while_ticking": true,
+      "start_decay_while_ticking": false,
+      "decay_all": false
+    }
+  },
+  "examples": {
+    "minecraft:chests/simple_dungeon": [
+      {
+        "rolls": {
+          "type": "minecraft:uniform",
+          "max": 3.0,
+          "min": 1.0
+        },
+        "entries": 11,
+        "total_weight": 129,
+        "empty_weight": 0,
+        "references": []
+      },
+      {
+        "rolls": {
+          "type": "minecraft:uniform",
+          "max": 4.0,
+          "min": 1.0
+        },
+        "entries": 10,
+        "total_weight": 125,
+        "empty_weight": 0,
+        "references": []
+      },
+      {
+        "rolls": 3.0,
+        "entries": 4,
+        "total_weight": 40,
+        "empty_weight": 0,
+        "references": []
+      }
+    ],
+    "dungeons_arise:chests/bathhouse/bathhouse_barrels": [
+      {
+        "rolls": 1,
+        "entries": 6,
+        "total_weight": 45,
+        "empty_weight": 40,
+        "references": []
+      },
+      {
+        "rolls": 3,
+        "entries": 8,
+        "total_weight": 8,
+        "empty_weight": 0,
+        "references": []
+      }
+    ],
+    "nova_structures:chests/dungeon_2": [
+      {
+        "rolls": 1.0,
+        "entries": 2,
+        "total_weight": 21,
+        "empty_weight": 0,
+        "references": [
+          {
+            "pools": [
+              {
+                "rolls": 3,
+                "bonus_rolls": 0.0,
+                "entries": [
+                  {
+                    "type": "minecraft:item",
+                    "functions": [
+                      {
+                        "function": "minecraft:set_count",
+                        "count": {
+                          "type": "minecraft:uniform",
+                          "min": 1.0,
+                          "max": 3.0
+                        },
+                        "add": false
+                      }
+                    ],
+                    "name": "minecraft:book",
+                    "weight": 3
+                  },
+                  {
+                    "type": "minecraft:item",
+                    "functions": [
+                      {
+                        "function": "minecraft:set_count",
+                        "count": {
+                          "type": "minecraft:uniform",
+                          "min": 2.0,
+                          "max": 6.0
+                        },
+                        "add": false
+                      }
+                    ],
+                    "name": "minecraft:paper",
+                    "weight": 3
+                  },
+                  {
+                    "type": "minecraft:item",
+                    "functions": [
+                      {
+                        "function": "minecraft:set_count",
+                        "count": {
+                          "type": "minecraft:uniform",
+                          "min": 2.0,
+                          "max": 5.0
+                        },
+                        "add": false
+                      }
+                    ],
+                    "name": "minecraft:candle",
+                    "weight": 3
+                  },
+                  {
+                    "type": "minecraft:item",
+                    "functions": [
+                      {
+                        "function": "minecraft:set_count",
+                        "count": {
+                          "type": "minecraft:uniform",
+                          "min": 1.0,
+                          "max": 3.0
+                        },
+                        "add": false
+                      }
+                    ],
+                    "name": "minecraft:feather",
+                    "weight": 2
+                  },
+                  {
+                    "type": "minecraft:item",
+                    "functions": [
+                      {
+                        "function": "minecraft:set_count",
+                        "count": {
+                          "type": "minecraft:uniform",
+                          "min": 1.0,
+                          "max": 4.0
+                        },
+                        "add": false
+                      }
+                    ],
+                    "name": "minecraft:ink_sac",
+                    "weight": 2
+                  },
+                  {
+                    "type": "minecraft:item",
+                    "functions": [
+                      {
+                        "function": "minecraft:enchant_with_levels",
+                        "levels": 5,
+                        "options": "#nova_structures:shrine"
+                      }
+                    ],
+                    "name": "minecraft:book",
+                    "weight": 1
+                  }
+                ]
+              }
+            ]
+          },
+          "minecraft:chests/simple_dungeon"
+        ]
+      }
+    ],
+    "philipsruins:chest/ancient_ruins_loot": [
+      {
+        "rolls": {
+          "type": "minecraft:uniform",
+          "max": 3.0,
+          "min": 1.0
+        },
+        "entries": 13,
+        "total_weight": 59,
+        "empty_weight": 0,
+        "references": []
+      },
+      {
+        "rolls": {
+          "type": "minecraft:uniform",
+          "max": 4.0,
+          "min": 1.0
+        },
+        "entries": 9,
+        "total_weight": 81,
+        "empty_weight": 0,
+        "references": []
+      },
+      {
+        "rolls": 3.0,
+        "entries": 4,
+        "total_weight": 43,
+        "empty_weight": 0,
+        "references": []
+      }
+    ]
+  },
+  "tables": [
+    {
+      "id": "dungeons_arise:chests/abandoned_temple/abandoned_temple_entrance",
+      "chests": 2,
+      "barrels": 0,
+      "converted": 0,
+      "source": [
+        "[地牢浮现之时] DungeonsArise-1.21.1-2.1.68-release.jar"
+      ]
+    },
+    {
+      "id": "dungeons_arise:chests/abandoned_temple/abandoned_temple_map",
+      "chests": 1,
+      "barrels": 0,
+      "converted": 0,
+      "source": [
+        "[地牢浮现之时] DungeonsArise-1.21.1-2.1.68-release.jar"
+      ]
+    },
+    {
+      "id": "dungeons_arise:chests/abandoned_temple/abandoned_temple_top",
+      "chests": 1,
+      "barrels": 0,
+      "converted": 0,
+      "source": [
+        "[地牢浮现之时] DungeonsArise-1.21.1-2.1.68-release.jar"
+      ]
+    },
+    {
+      "id": "dungeons_arise:chests/bathhouse/bathhouse_barrels",
+      "chests": 0,
+      "barrels": 32,
+      "converted": 17,
+      "source": [
+        "[地牢浮现之时] DungeonsArise-1.21.1-2.1.68-release.jar"
+      ]
+    },
+    {
+      "id": "dungeons_arise:chests/bathhouse/bathhouse_normal",
+      "chests": 7,
+      "barrels": 0,
+      "converted": 3,
+      "source": [
+        "[地牢浮现之时] DungeonsArise-1.21.1-2.1.68-release.jar"
+      ]
+    },
+    {
+      "id": "dungeons_arise:chests/small_blimp/small_blimp_coal_storage",
+      "chests": 2,
+      "barrels": 0,
+      "converted": 2,
+      "source": [
+        "[地牢浮现之时] DungeonsArise-1.21.1-2.1.68-release.jar"
+      ]
+    },
+    {
+      "id": "dungeons_arise:chests/small_blimp/small_blimp_redstone_chamber",
+      "chests": 1,
+      "barrels": 0,
+      "converted": 1,
+      "source": [
+        "[地牢浮现之时] DungeonsArise-1.21.1-2.1.68-release.jar"
+      ]
+    },
+    {
+      "id": "dungeons_arise:chests/small_blimp/small_blimp_treasure",
+      "chests": 2,
+      "barrels": 0,
+      "converted": 2,
+      "source": [
+        "[地牢浮现之时] DungeonsArise-1.21.1-2.1.68-release.jar"
+      ]
+    },
+    {
+      "id": "idas:chests/ancient_statue/ancient_statue_treasure_plains",
+      "chests": 2,
+      "barrels": 0,
+      "converted": 0,
+      "source": [
+        "[地牢建筑统合] idas-1.13.7+1.21.1-neoforge.jar"
+      ]
+    },
+    {
+      "id": "idas:chests/bearclaw_inn/bearclaw_inn_bedroom",
+      "chests": 5,
+      "barrels": 0,
+      "converted": 0,
+      "source": [
+        "[地牢建筑统合] idas-1.13.7+1.21.1-neoforge.jar"
+      ]
+    },
+    {
+      "id": "idas:chests/bearclaw_inn/bearclaw_inn_food",
+      "chests": 0,
+      "barrels": 4,
+      "converted": 0,
+      "source": [
+        "[地牢建筑统合] idas-1.13.7+1.21.1-neoforge.jar"
+      ]
+    },
+    {
+      "id": "idas:chests/brickhouse/brickhouse_windmill",
+      "chests": 2,
+      "barrels": 0,
+      "converted": 0,
+      "source": [
+        "[地牢建筑统合] idas-1.13.7+1.21.1-neoforge.jar"
+      ]
+    },
+    {
+      "id": "idas:chests/brickhouse_windmill",
+      "chests": 2,
+      "barrels": 0,
+      "converted": 0,
+      "source": []
+    },
+    {
+      "id": "idas:chests/enchantingtower/enchantingtower_basic",
+      "chests": 2,
+      "barrels": 0,
+      "converted": 1,
+      "source": [
+        "[地牢建筑统合] idas-1.13.7+1.21.1-neoforge.jar"
+      ]
+    },
+    {
+      "id": "idas:chests/enchantingtower/enchantingtower_library",
+      "chests": 2,
+      "barrels": 0,
+      "converted": 1,
+      "source": [
+        "[地牢建筑统合] idas-1.13.7+1.21.1-neoforge.jar"
+      ]
+    },
+    {
+      "id": "idas:chests/enchantingtower/enchantingtower_top",
+      "chests": 2,
+      "barrels": 0,
+      "converted": 1,
+      "source": [
+        "[地牢建筑统合] idas-1.13.7+1.21.1-neoforge.jar"
+      ]
+    },
+    {
+      "id": "idas:chests/mason_house/mason_house",
+      "chests": 4,
+      "barrels": 0,
+      "converted": 0,
+      "source": [
+        "[地牢建筑统合] idas-1.13.7+1.21.1-neoforge.jar"
+      ]
+    },
+    {
+      "id": "idas:chests/mason_house/mason_house_food",
+      "chests": 2,
+      "barrels": 0,
+      "converted": 0,
+      "source": [
+        "[地牢建筑统合] idas-1.13.7+1.21.1-neoforge.jar"
+      ]
+    },
+    {
+      "id": "idas:chests/pillager_camp/pillager_camp",
+      "chests": 4,
+      "barrels": 0,
+      "converted": 2,
+      "source": [
+        "[地牢建筑统合] idas-1.13.7+1.21.1-neoforge.jar"
+      ]
+    },
+    {
+      "id": "idas:chests/windswept_shrine/windswept_shrine",
+      "chests": 2,
+      "barrels": 0,
+      "converted": 0,
+      "source": [
+        "[地牢建筑统合] idas-1.13.7+1.21.1-neoforge.jar"
+      ]
+    },
+    {
+      "id": "integrated_villages:chests/airship_village/airship_village",
+      "chests": 8,
+      "barrels": 2,
+      "converted": 8,
+      "source": [
+        "integrated_villages-1.3.3+1.21.1-neoforge.jar"
+      ]
+    },
+    {
+      "id": "integrated_villages:chests/airship_village/airship_village_bedroom",
+      "chests": 6,
+      "barrels": 16,
+      "converted": 16,
+      "source": [
+        "integrated_villages-1.3.3+1.21.1-neoforge.jar"
+      ]
+    },
+    {
+      "id": "integrated_villages:chests/airship_village/airship_village_cartographer",
+      "chests": 0,
+      "barrels": 4,
+      "converted": 4,
+      "source": [
+        "integrated_villages-1.3.3+1.21.1-neoforge.jar"
+      ]
+    },
+    {
+      "id": "integrated_villages:chests/airship_village/airship_village_cleric",
+      "chests": 3,
+      "barrels": 0,
+      "converted": 3,
+      "source": [
+        "integrated_villages-1.3.3+1.21.1-neoforge.jar"
+      ]
+    },
+    {
+      "id": "integrated_villages:chests/airship_village/airship_village_farmhouse",
+      "chests": 2,
+      "barrels": 0,
+      "converted": 2,
+      "source": [
+        "integrated_villages-1.3.3+1.21.1-neoforge.jar"
+      ]
+    },
+    {
+      "id": "integrated_villages:chests/airship_village/airship_village_fletcher",
+      "chests": 0,
+      "barrels": 18,
+      "converted": 6,
+      "source": [
+        "integrated_villages-1.3.3+1.21.1-neoforge.jar"
+      ]
+    },
+    {
+      "id": "integrated_villages:chests/airship_village/airship_village_library",
+      "chests": 14,
+      "barrels": 0,
+      "converted": 14,
+      "source": [
+        "integrated_villages-1.3.3+1.21.1-neoforge.jar"
+      ]
+    },
+    {
+      "id": "integrated_villages:chests/airship_village/airship_village_mason",
+      "chests": 12,
+      "barrels": 4,
+      "converted": 16,
+      "source": [
+        "integrated_villages-1.3.3+1.21.1-neoforge.jar"
+      ]
+    },
+    {
+      "id": "integrated_villages:chests/marketstead_village/marketstead_village",
+      "chests": 10,
+      "barrels": 0,
+      "converted": 10,
+      "source": [
+        "integrated_villages-1.3.3+1.21.1-neoforge.jar"
+      ]
+    },
+    {
+      "id": "integrated_villages:chests/marketstead_village/marketstead_village_bedroom",
+      "chests": 12,
+      "barrels": 0,
+      "converted": 12,
+      "source": [
+        "integrated_villages-1.3.3+1.21.1-neoforge.jar"
+      ]
+    },
+    {
+      "id": "integrated_villages:chests/marketstead_village/marketstead_village_blacksmith",
+      "chests": 4,
+      "barrels": 0,
+      "converted": 4,
+      "source": [
+        "integrated_villages-1.3.3+1.21.1-neoforge.jar"
+      ]
+    },
+    {
+      "id": "integrated_villages:chests/marketstead_village/marketstead_village_butcher",
+      "chests": 6,
+      "barrels": 0,
+      "converted": 6,
+      "source": [
+        "integrated_villages-1.3.3+1.21.1-neoforge.jar"
+      ]
+    },
+    {
+      "id": "integrated_villages:chests/marketstead_village/marketstead_village_cleric",
+      "chests": 1,
+      "barrels": 0,
+      "converted": 1,
+      "source": [
+        "integrated_villages-1.3.3+1.21.1-neoforge.jar"
+      ]
+    },
+    {
+      "id": "integrated_villages:chests/marketstead_village/marketstead_village_create",
+      "chests": 1,
+      "barrels": 0,
+      "converted": 1,
+      "source": [
+        "integrated_villages-1.3.3+1.21.1-neoforge.jar"
+      ]
+    },
+    {
+      "id": "integrated_villages:chests/marketstead_village/marketstead_village_kitchen",
+      "chests": 3,
+      "barrels": 0,
+      "converted": 3,
+      "source": [
+        "integrated_villages-1.3.3+1.21.1-neoforge.jar"
+      ]
+    },
+    {
+      "id": "integrated_villages:chests/marketstead_village/marketstead_village_mason",
+      "chests": 2,
+      "barrels": 0,
+      "converted": 2,
+      "source": [
+        "integrated_villages-1.3.3+1.21.1-neoforge.jar"
+      ]
+    },
+    {
+      "id": "integrated_villages:chests/marketstead_village/marketstead_village_tomb",
+      "chests": 6,
+      "barrels": 0,
+      "converted": 6,
+      "source": [
+        "integrated_villages-1.3.3+1.21.1-neoforge.jar"
+      ]
+    },
+    {
+      "id": "integrated_villages:chests/minka_village/minka_village_bedroom",
+      "chests": 3,
+      "barrels": 9,
+      "converted": 12,
+      "source": [
+        "integrated_villages-1.3.3+1.21.1-neoforge.jar"
+      ]
+    },
+    {
+      "id": "integrated_villages:chests/minka_village/minka_village_farmhouse",
+      "chests": 5,
+      "barrels": 0,
+      "converted": 5,
+      "source": [
+        "integrated_villages-1.3.3+1.21.1-neoforge.jar"
+      ]
+    },
+    {
+      "id": "integrated_villages:chests/minka_village/minka_village_fisherman",
+      "chests": 0,
+      "barrels": 1,
+      "converted": 1,
+      "source": [
+        "integrated_villages-1.3.3+1.21.1-neoforge.jar"
+      ]
+    },
+    {
+      "id": "integrated_villages:chests/minka_village/minka_village_fletcher",
+      "chests": 12,
+      "barrels": 0,
+      "converted": 12,
+      "source": [
+        "integrated_villages-1.3.3+1.21.1-neoforge.jar"
+      ]
+    },
+    {
+      "id": "integrated_villages:chests/minka_village/minka_village_kitchen",
+      "chests": 1,
+      "barrels": 0,
+      "converted": 1,
+      "source": [
+        "integrated_villages-1.3.3+1.21.1-neoforge.jar"
+      ]
+    },
+    {
+      "id": "integrated_villages:chests/minka_village/minka_village_library",
+      "chests": 9,
+      "barrels": 0,
+      "converted": 9,
+      "source": [
+        "integrated_villages-1.3.3+1.21.1-neoforge.jar"
+      ]
+    },
+    {
+      "id": "integrated_villages:chests/minka_village/minka_village_treasure",
+      "chests": 5,
+      "barrels": 0,
+      "converted": 4,
+      "source": [
+        "integrated_villages-1.3.3+1.21.1-neoforge.jar"
+      ]
+    },
+    {
+      "id": "integrated_villages:chests/mossy_mounds/mossy_mounds",
+      "chests": 9,
+      "barrels": 0,
+      "converted": 0,
+      "source": [
+        "integrated_villages-1.3.3+1.21.1-neoforge.jar"
+      ]
+    },
+    {
+      "id": "integrated_villages:chests/mossy_mounds/mossy_mounds_bedroom",
+      "chests": 7,
+      "barrels": 0,
+      "converted": 0,
+      "source": [
+        "integrated_villages-1.3.3+1.21.1-neoforge.jar"
+      ]
+    },
+    {
+      "id": "integrated_villages:chests/mossy_mounds/mossy_mounds_cartographer",
+      "chests": 4,
+      "barrels": 0,
+      "converted": 0,
+      "source": [
+        "integrated_villages-1.3.3+1.21.1-neoforge.jar"
+      ]
+    },
+    {
+      "id": "integrated_villages:chests/mossy_mounds/mossy_mounds_cleric",
+      "chests": 2,
+      "barrels": 0,
+      "converted": 0,
+      "source": [
+        "integrated_villages-1.3.3+1.21.1-neoforge.jar"
+      ]
+    },
+    {
+      "id": "integrated_villages:chests/mossy_mounds/mossy_mounds_farmhouse",
+      "chests": 5,
+      "barrels": 0,
+      "converted": 0,
+      "source": [
+        "integrated_villages-1.3.3+1.21.1-neoforge.jar"
+      ]
+    },
+    {
+      "id": "integrated_villages:chests/mossy_mounds/mossy_mounds_fisherman",
+      "chests": 0,
+      "barrels": 1,
+      "converted": 0,
+      "source": [
+        "integrated_villages-1.3.3+1.21.1-neoforge.jar"
+      ]
+    },
+    {
+      "id": "integrated_villages:chests/mossy_mounds/mossy_mounds_kitchen",
+      "chests": 6,
+      "barrels": 0,
+      "converted": 0,
+      "source": [
+        "integrated_villages-1.3.3+1.21.1-neoforge.jar"
+      ]
+    },
+    {
+      "id": "integrated_villages:chests/mossy_mounds/mossy_mounds_library",
+      "chests": 6,
+      "barrels": 0,
+      "converted": 0,
+      "source": [
+        "integrated_villages-1.3.3+1.21.1-neoforge.jar"
+      ]
+    },
+    {
+      "id": "integrated_villages:chests/mossy_mounds/mossy_mounds_shepard",
+      "chests": 3,
+      "barrels": 0,
+      "converted": 0,
+      "source": [
+        "integrated_villages-1.3.3+1.21.1-neoforge.jar"
+      ]
+    },
+    {
+      "id": "integrated_villages:chests/mossy_mounds/mossy_mounds_treasure",
+      "chests": 4,
+      "barrels": 0,
+      "converted": 0,
+      "source": [
+        "integrated_villages-1.3.3+1.21.1-neoforge.jar"
+      ]
+    },
+    {
+      "id": "kaisyn:outpost/common/armory",
+      "chests": 1,
+      "barrels": 0,
+      "converted": 0,
+      "source": [
+        "t_and_t-fabric-neoforge-1.13.11.jar"
+      ]
+    },
+    {
+      "id": "kaisyn:outpost/common/food",
+      "chests": 0,
+      "barrels": 1,
+      "converted": 0,
+      "source": [
+        "t_and_t-fabric-neoforge-1.13.11.jar"
+      ]
+    },
+    {
+      "id": "kaisyn:village/village_forest_ruins/forest_ruins_temple",
+      "chests": 1,
+      "barrels": 0,
+      "converted": 0,
+      "source": []
+    },
+    {
+      "id": "legendary_monsters:chests/collapsed_kingdom_basic_loot_table",
+      "chests": 11,
+      "barrels": 9,
+      "converted": 15,
+      "source": [
+        "[传奇怪物] legendary_monsters-2.2.3 MC 1.21.1.jar"
+      ]
+    },
+    {
+      "id": "legendary_monsters:chests/collapsed_kingdom_luxury_loot_table",
+      "chests": 18,
+      "barrels": 8,
+      "converted": 22,
+      "source": [
+        "[传奇怪物] legendary_monsters-2.2.3 MC 1.21.1.jar"
+      ]
+    },
+    {
+      "id": "minecraft:chests/ancient_city",
+      "chests": 1,
+      "barrels": 0,
+      "converted": 0,
+      "source": [
+        "server-1.21.1-20240808.144430-extra.jar"
+      ]
+    },
+    {
+      "id": "minecraft:chests/igloo_chest",
+      "chests": 1,
+      "barrels": 0,
+      "converted": 0,
+      "source": [
+        "server-1.21.1-20240808.144430-extra.jar"
+      ]
+    },
+    {
+      "id": "minecraft:chests/pillager_outpost",
+      "chests": 3,
+      "barrels": 0,
+      "converted": 0,
+      "source": [
+        "server-1.21.1-20240808.144430-extra.jar"
+      ]
+    },
+    {
+      "id": "minecraft:chests/ruined_portal",
+      "chests": 36,
+      "barrels": 0,
+      "converted": 3,
+      "source": [
+        "server-1.21.1-20240808.144430-extra.jar"
+      ]
+    },
+    {
+      "id": "minecraft:chests/simple_dungeon",
+      "chests": 527,
+      "barrels": 10,
+      "converted": 46,
+      "source": [
+        "server-1.21.1-20240808.144430-extra.jar"
+      ]
+    },
+    {
+      "id": "minecraft:chests/stronghold_corridor",
+      "chests": 9,
+      "barrels": 0,
+      "converted": 3,
+      "source": [
+        "server-1.21.1-20240808.144430-extra.jar"
+      ]
+    },
+    {
+      "id": "minecraft:chests/stronghold_crossing",
+      "chests": 2,
+      "barrels": 0,
+      "converted": 1,
+      "source": [
+        "server-1.21.1-20240808.144430-extra.jar"
+      ]
+    },
+    {
+      "id": "minecraft:chests/stronghold_library",
+      "chests": 7,
+      "barrels": 0,
+      "converted": 0,
+      "source": [
+        "server-1.21.1-20240808.144430-extra.jar"
+      ]
+    },
+    {
+      "id": "minecraft:chests/trial_chambers/corridor",
+      "chests": 0,
+      "barrels": 41,
+      "converted": 0,
+      "source": [
+        "server-1.21.1-20240808.144430-extra.jar"
+      ]
+    },
+    {
+      "id": "minecraft:chests/trial_chambers/entrance",
+      "chests": 15,
+      "barrels": 0,
+      "converted": 0,
+      "source": [
+        "server-1.21.1-20240808.144430-extra.jar"
+      ]
+    },
+    {
+      "id": "minecraft:chests/trial_chambers/intersection_barrel",
+      "chests": 0,
+      "barrels": 5,
+      "converted": 0,
+      "source": [
+        "server-1.21.1-20240808.144430-extra.jar"
+      ]
+    },
+    {
+      "id": "minecraft:chests/trial_chambers/reward",
+      "chests": 13,
+      "barrels": 0,
+      "converted": 0,
+      "source": [
+        "server-1.21.1-20240808.144430-extra.jar"
+      ]
+    },
+    {
+      "id": "minecraft:chests/village/village_armorer",
+      "chests": 1,
+      "barrels": 0,
+      "converted": 0,
+      "source": [
+        "server-1.21.1-20240808.144430-extra.jar"
+      ]
+    },
+    {
+      "id": "minecraft:chests/village/village_butcher",
+      "chests": 1,
+      "barrels": 3,
+      "converted": 0,
+      "source": [
+        "server-1.21.1-20240808.144430-extra.jar"
+      ]
+    },
+    {
+      "id": "minecraft:chests/village/village_cartographer",
+      "chests": 3,
+      "barrels": 0,
+      "converted": 0,
+      "source": [
+        "server-1.21.1-20240808.144430-extra.jar"
+      ]
+    },
+    {
+      "id": "minecraft:chests/village/village_fisher",
+      "chests": 1,
+      "barrels": 0,
+      "converted": 0,
+      "source": [
+        "server-1.21.1-20240808.144430-extra.jar"
+      ]
+    },
+    {
+      "id": "minecraft:chests/village/village_mason",
+      "chests": 1,
+      "barrels": 0,
+      "converted": 0,
+      "source": [
+        "server-1.21.1-20240808.144430-extra.jar"
+      ]
+    },
+    {
+      "id": "minecraft:chests/village/village_plains_house",
+      "chests": 36,
+      "barrels": 0,
+      "converted": 20,
+      "source": [
+        "server-1.21.1-20240808.144430-extra.jar"
+      ]
+    },
+    {
+      "id": "minecraft:chests/village/village_shepherd",
+      "chests": 2,
+      "barrels": 0,
+      "converted": 0,
+      "source": [
+        "server-1.21.1-20240808.144430-extra.jar"
+      ]
+    },
+    {
+      "id": "minecraft:chests/village/village_tannery",
+      "chests": 1,
+      "barrels": 2,
+      "converted": 0,
+      "source": [
+        "server-1.21.1-20240808.144430-extra.jar"
+      ]
+    },
+    {
+      "id": "minecraft:chests/village/village_temple",
+      "chests": 2,
+      "barrels": 1,
+      "converted": 0,
+      "source": [
+        "server-1.21.1-20240808.144430-extra.jar"
+      ]
+    },
+    {
+      "id": "minecraft:chests/village/village_toolsmith",
+      "chests": 1,
+      "barrels": 0,
+      "converted": 0,
+      "source": [
+        "server-1.21.1-20240808.144430-extra.jar"
+      ]
+    },
+    {
+      "id": "minecraft:chests/village/village_weaponsmith",
+      "chests": 28,
+      "barrels": 0,
+      "converted": 2,
+      "source": [
+        "server-1.21.1-20240808.144430-extra.jar"
+      ]
+    },
+    {
+      "id": "nova_structures:chests/ancient_city",
+      "chests": 6,
+      "barrels": 0,
+      "converted": 0,
+      "source": [
+        "dungeons-and-taverns-ancient-city-overhaul-v2.jar"
+      ]
+    },
+    {
+      "id": "nova_structures:chests/badland_miner_outpost_forge",
+      "chests": 7,
+      "barrels": 0,
+      "converted": 0,
+      "source": [
+        "dungeons-and-taverns-v4.4.4.jar"
+      ]
+    },
+    {
+      "id": "nova_structures:chests/bunker_altar",
+      "chests": 4,
+      "barrels": 0,
+      "converted": 0,
+      "source": [
+        "dungeons-and-taverns-v4.4.4.jar"
+      ]
+    },
+    {
+      "id": "nova_structures:chests/dungeon_1",
+      "chests": 7,
+      "barrels": 0,
+      "converted": 0,
+      "source": [
+        "dungeons-and-taverns-v4.4.4.jar"
+      ]
+    },
+    {
+      "id": "nova_structures:chests/dungeon_2",
+      "chests": 14,
+      "barrels": 117,
+      "converted": 8,
+      "source": [
+        "dungeons-and-taverns-v4.4.4.jar"
+      ]
+    },
+    {
+      "id": "nova_structures:chests/dungeon_3",
+      "chests": 13,
+      "barrels": 0,
+      "converted": 0,
+      "source": [
+        "dungeons-and-taverns-v4.4.4.jar"
+      ]
+    },
+    {
+      "id": "nova_structures:chests/dungeon_4",
+      "chests": 32,
+      "barrels": 14,
+      "converted": 1,
+      "source": [
+        "dungeons-and-taverns-v4.4.4.jar"
+      ]
+    },
+    {
+      "id": "nova_structures:chests/dungeon_5",
+      "chests": 4,
+      "barrels": 0,
+      "converted": 0,
+      "source": [
+        "dungeons-and-taverns-v4.4.4.jar"
+      ]
+    },
+    {
+      "id": "nova_structures:chests/firewatch_tower",
+      "chests": 1,
+      "barrels": 0,
+      "converted": 0,
+      "source": [
+        "dungeons-and-taverns-v4.4.4.jar"
+      ]
+    },
+    {
+      "id": "nova_structures:chests/food_supply",
+      "chests": 7,
+      "barrels": 0,
+      "converted": 0,
+      "source": [
+        "dungeons-and-taverns-v4.4.4.jar"
+      ]
+    },
+    {
+      "id": "nova_structures:chests/illager_camp",
+      "chests": 2,
+      "barrels": 0,
+      "converted": 0,
+      "source": [
+        "dungeons-and-taverns-v4.4.4.jar"
+      ]
+    },
+    {
+      "id": "nova_structures:chests/ruin_loot_master",
+      "chests": 25,
+      "barrels": 0,
+      "converted": 0,
+      "source": [
+        "dungeons-and-taverns-v4.4.4.jar"
+      ]
+    },
+    {
+      "id": "nova_structures:chests/undead_crypts_grave",
+      "chests": 36,
+      "barrels": 0,
+      "converted": 0,
+      "source": [
+        "dungeons-and-taverns-v4.4.4.jar"
+      ]
+    },
+    {
+      "id": "nova_structures:chests/village/village_birch_house",
+      "chests": 7,
+      "barrels": 0,
+      "converted": 0,
+      "source": [
+        "dungeons-and-taverns-v4.4.4.jar"
+      ]
+    },
+    {
+      "id": "philipsruins:chest/ancient_ruins",
+      "chests": 3,
+      "barrels": 0,
+      "converted": 1,
+      "source": [
+        "Philips-Ruins1.21.1-2.0-NeoForge.jar"
+      ]
+    },
+    {
+      "id": "philipsruins:chest/ancient_ruins_loot",
+      "chests": 226,
+      "barrels": 0,
+      "converted": 16,
+      "source": [
+        "Philips-Ruins1.21.1-2.0-NeoForge.jar"
+      ]
+    },
+    {
+      "id": "philipsruins:chest/lost_soul_city_loot",
+      "chests": 34,
+      "barrels": 0,
+      "converted": 6,
+      "source": [
+        "Philips-Ruins1.21.1-2.0-NeoForge.jar"
+      ]
+    },
+    {
+      "id": "trek:overworld/medium/hobbit_hole",
+      "chests": 0,
+      "barrels": 2,
+      "converted": 0,
+      "source": [
+        "trek-B0.6.2.jar"
+      ]
+    },
+    {
+      "id": "trek:overworld/medium/plains_cottage/1_floor",
+      "chests": 2,
+      "barrels": 8,
+      "converted": 0,
+      "source": [
+        "trek-B0.6.2.jar"
+      ]
+    },
+    {
+      "id": "trek:overworld/medium/plains_cottage/2_floor",
+      "chests": 3,
+      "barrels": 4,
+      "converted": 0,
+      "source": [
+        "trek-B0.6.2.jar"
+      ]
+    },
+    {
+      "id": "trek:overworld/medium/plains_cottage/2_floor_barrels",
+      "chests": 0,
+      "barrels": 8,
+      "converted": 0,
+      "source": [
+        "trek-B0.6.2.jar"
+      ]
+    },
+    {
+      "id": "trek:overworld/medium/plains_cottage/2_floor_bed",
+      "chests": 1,
+      "barrels": 0,
+      "converted": 0,
+      "source": [
+        "trek-B0.6.2.jar"
+      ]
+    },
+    {
+      "id": "trek:overworld/medium/ritual",
+      "chests": 1,
+      "barrels": 0,
+      "converted": 0,
+      "source": [
+        "trek-B0.6.2.jar"
+      ]
+    },
+    {
+      "id": "trek:overworld/medium/ruine_bateaux",
+      "chests": 4,
+      "barrels": 3,
+      "converted": 0,
+      "source": [
+        "trek-B0.6.2.jar"
+      ]
+    },
+    {
+      "id": "trek:overworld/medium/witch_tower",
+      "chests": 3,
+      "barrels": 0,
+      "converted": 0,
+      "source": [
+        "trek-B0.6.2.jar"
+      ]
+    },
+    {
+      "id": "trek:overworld/rare/abandoned_castle_pillager",
+      "chests": 7,
+      "barrels": 0,
+      "converted": 0,
+      "source": [
+        "trek-B0.6.2.jar"
+      ]
+    },
+    {
+      "id": "trek:overworld/rare/castle",
+      "chests": 17,
+      "barrels": 2,
+      "converted": 0,
+      "source": [
+        "trek-B0.6.2.jar"
+      ]
+    },
+    {
+      "id": "trek:overworld/rare/pyramide_of_anubis/bottom",
+      "chests": 9,
+      "barrels": 0,
+      "converted": 0,
+      "source": [
+        "trek-B0.6.2.jar"
+      ]
+    },
+    {
+      "id": "trek:overworld/rare/pyramide_of_anubis/top",
+      "chests": 6,
+      "barrels": 6,
+      "converted": 0,
+      "source": [
+        "trek-B0.6.2.jar"
+      ]
+    },
+    {
+      "id": "trek:overworld/rare/villager_castle/bedroom",
+      "chests": 4,
+      "barrels": 6,
+      "converted": 4,
+      "source": [
+        "trek-B0.6.2.jar"
+      ]
+    },
+    {
+      "id": "trek:overworld/rare/villager_castle/default_loot_food",
+      "chests": 0,
+      "barrels": 5,
+      "converted": 0,
+      "source": [
+        "trek-B0.6.2.jar"
+      ]
+    },
+    {
+      "id": "trek:overworld/rare/villager_castle/default_loot_food_better",
+      "chests": 1,
+      "barrels": 6,
+      "converted": 0,
+      "source": [
+        "trek-B0.6.2.jar"
+      ]
+    },
+    {
+      "id": "trek:overworld/rare/villager_castle/default_loot_trash",
+      "chests": 0,
+      "barrels": 7,
+      "converted": 0,
+      "source": [
+        "trek-B0.6.2.jar"
+      ]
+    },
+    {
+      "id": "trek:overworld/rare/villager_castle/defending_tower",
+      "chests": 1,
+      "barrels": 2,
+      "converted": 0,
+      "source": [
+        "trek-B0.6.2.jar"
+      ]
+    },
+    {
+      "id": "trek:overworld/rare/villager_castle/enchantment_room",
+      "chests": 1,
+      "barrels": 0,
+      "converted": 0,
+      "source": [
+        "trek-B0.6.2.jar"
+      ]
+    },
+    {
+      "id": "trek:overworld/rare/villager_castle/potions",
+      "chests": 0,
+      "barrels": 5,
+      "converted": 5,
+      "source": [
+        "trek-B0.6.2.jar"
+      ]
+    },
+    {
+      "id": "trek:overworld/very_common/crystal_rock",
+      "chests": 1,
+      "barrels": 0,
+      "converted": 0,
+      "source": [
+        "trek-B0.6.2.jar"
+      ]
+    },
+    {
+      "id": "trek:overworld/very_rare/farm_island/house",
+      "chests": 14,
+      "barrels": 7,
+      "converted": 0,
+      "source": [
+        "trek-B0.6.2.jar"
+      ]
+    },
+    {
+      "id": "trek:overworld/very_rare/farm_island/mill",
+      "chests": 1,
+      "barrels": 0,
+      "converted": 0,
+      "source": [
+        "trek-B0.6.2.jar"
+      ]
+    }
+  ]
+}
