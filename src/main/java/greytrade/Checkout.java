@@ -26,6 +26,26 @@ final class Checkout {
         return stack;
     }
 
+    private static boolean loaded() {
+        return net.neoforged.fml.ModList.get().isLoaded("tacz");
+    }
+
+    static ItemStack product(ServerPlayer p, String key) {
+        var quote = NORTH.get(key);
+        if (quote==null) return sample(key);
+        if (loaded()) {
+            try {
+                var stack = North.make(p,key,quote);
+                check(SAMPLES.get(key).digest().equals(digest(p,stack)));
+                return stack;
+            }
+            catch (RuntimeException | LinkageError ex) {
+                throw new IllegalArgumentException("枪包未通过核验 "+key,ex);
+            }
+        }
+        throw new IllegalArgumentException("未加载 TaCZ");
+    }
+
     static boolean available(String id) {
         return id.equals(PERMIT) || BuiltInRegistries.ITEM.containsKey(ResourceLocation.parse(id));
     }
@@ -36,13 +56,28 @@ final class Checkout {
         return new ArrayList<>(list);
     }
 
+    private static String digest(ServerPlayer p, ItemStack stack) {
+        return Journal.digest(stack.save(p.registryAccess()).toString().getBytes(UTF_8));
+    }
+
     static String snapshot(ServerPlayer p, List<ItemStack> slots) {
+        return snapshot(p,slots,true);
+    }
+
+    private static String snapshot(ServerPlayer p, List<ItemStack> slots, boolean recognizeProducts) {
         var text = new StringJoiner(",");
         for (var stack : slots) {
             if (stack.isEmpty()) text.add("-");
             else if (stack.getComponentsPatch().isEmpty())
                 text.add(BuiltInRegistries.ITEM.getKey(stack.getItem())+"="+stack.getCount());
-            else text.add("#"+Journal.digest(stack.save(p.registryAccess()).toString().getBytes(UTF_8)));
+            else {
+                // 只将与标准样本完全一致的栈计入可合并数量，手改或已装弹的枪保留整栈摘要。
+                String hash = digest(p,stack.copyWithCount(1));
+                String key = recognizeProducts ? SAMPLE_IDS.get(hash) : null;
+                if (key!=null && stack.getCount()<=SAMPLES.get(key).limit())
+                    text.add("@"+key+"~"+hash+"="+stack.getCount());
+                else text.add("#"+(stack.getCount()==1 ? hash : digest(p,stack)));
+            }
         }
         return text.toString();
     }
@@ -95,7 +130,9 @@ final class Checkout {
             }
             var trade = (Trade)held.order().action();
             var marker = p.getPersistentData().getString(MARK);
-            var slots = snapshot(p,copy(p));
+            // S05 的未决交易把所有额外组件都按整栈记录，按原订单格式核对。
+            boolean tagged = trade.before().contains("@") || trade.after().contains("@");
+            var slots = snapshot(p,copy(p),tagged);
             Result result = Result.CONFLICT;
             if (diskMatches(p,marker)) {
                 if (marker.equals("before/"+ref) && slots.equals(trade.before())) result = Result.CANCEL;
@@ -144,7 +181,7 @@ final class Checkout {
             String before = snapshot(p,slots);
             var plan = quote(state,book.shop,intent,before);
             plan.take().forEach((key,n)->change(slots,sample(key),n,false));
-            plan.give().forEach((key,n)->change(slots,sample(key),n,true));
+            plan.give().forEach((key,n)->change(slots,product(p,key),n,true));
             String after = snapshot(p,slots);
             save(p,"before/"+ref);
             if (!Trips.trading(p) || !before.equals(snapshot(p,copy(p)))) {
@@ -175,6 +212,7 @@ final class Checkout {
         } catch (TradeRules.Denied ex) {
             tell(p,switch (ex.reason) {
                 case STALE_PRICE -> "报价已过期";
+                case LOCKED -> "尚未解锁该枪械档位";
                 case WRONG_TIER -> "仅可升级本线下一档";
                 case NO_PERMIT -> "缺少绑定许可";
                 case NO_CREDITS -> "G 不足";

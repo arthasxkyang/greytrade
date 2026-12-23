@@ -249,10 +249,51 @@ public final class Trips {
             for (var f : catalog.loot().items()) if (found.contains(f.id())) tell(p,label(f));
             return 1;
         }));
+        String groups = "北方兵器 /cargo north pistol、shotgun、smg、sniper、rifle、mg、rpg、ammo 或 extra";
+        var north = Commands.literal("north").executes(c -> {
+            tell(c.getSource().getPlayerOrException(),groups);
+            return 1;
+        });
+        for (String group : List.of("pistol","shotgun","smg","sniper","rifle","mg","rpg","ammo","extra")) {
+            north.then(Commands.literal(group).executes(c -> {
+                var p = c.getSource().getPlayerOrException();
+                var a = book.state(p.getUUID()).account();
+                tell(p,"/cargo trade "+a.revision()+" "+Market.PRICE+" 商品ID 批数 · "+a.credits()+" G");
+                if (!group.equals("ammo") && !group.equals("extra"))
+                    tell(p,"每单限一把，裸枪不含弹药，起装含一批独立弹药。");
+                new TreeMap<>(catalog.quotes()).forEach((id,q)->{
+                    if (q.kind()==BundledCatalog.Kind.EXTRA && group.equals("extra")) {
+                        tell(p,id+" · 使用条件待核，暂停供应");
+                        return;
+                    }
+                    if (!Market.NORTH.containsKey(id) ||
+                            !(q.level()==null ? group.equals("ammo") : q.level().type().name().equalsIgnoreCase(group))) return;
+                    String status;
+                    try { Checkout.product(p,id); status = ""; }
+                    catch (IllegalArgumentException ex) { status = " · 暂停供应"; }
+                    if (q.level()==null) {
+                        var tiers = new EnumMap<TradeRules.Weapon,Integer>(TradeRules.Weapon.class);
+                        for (var gun : Market.NORTH.values()) if (gun.ammo().equals(id))
+                            tiers.merge(gun.level().type(),gun.level().tier(),Math::max);
+                        tell(p,id+" ×"+q.count()+" · "+q.price()+" G · 任一 "+tiers+status);
+                    } else {
+                        if (Set.of("tacz:ai_awp","tacz:m107","tacz:m95","tacz:m700","tacz:lonetrail",
+                                "tacz:hk416d","tacz:m4a1","tacz:rpk","tacz:sks_tactical").contains(id))
+                            status += " · 不含原配方附赠的镜或枪托";
+                        var ammo = Market.NORTH.get(q.ammo());
+                        tell(p,id+" T"+q.level().tier()+" · 裸枪 "+q.price()+" G · 起装 kit:"+id.replace(':','/')
+                                +" 含 "+q.ammo()+" ×"+ammo.count()+" · "+(q.price()+ammo.price())+" G"+status);
+                    }
+                });
+                return 1;
+            }));
+        }
+        cmd.then(north);
         cmd.then(Commands.literal("shop").executes(c -> {
             var p = c.getSource().getPlayerOrException();
             var a = book.state(p.getUUID()).account();
             tell(p,"/cargo trade "+a.revision()+" "+Market.PRICE+" 商品ID 批数 或 枪种 档位 · "+a.credits()+" G · 许可 "+a.permits()+" · "+a.tiers());
+            tell(p,groups);
             new TreeMap<>(catalog.quotes()).forEach((key,q)->{
                 if (q.kind()==BundledCatalog.Kind.GOODS) tell(p,key+" ×"+q.count()+" · "+q.price()+" G"
                         +(Checkout.available(key) ? "" : " · 未注册，暂停供应"));

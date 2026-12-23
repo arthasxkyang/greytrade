@@ -8,7 +8,7 @@ from zipfile import ZipFile
 from build import ROOT, DEV, WIN_ARGS, archive_data, require
 
 
-def compare(stage, java, cp, jar, server):
+def compare(stage, java, cp, jar, server, *, equipment=False, north_only=False):
     require("eula=true" in (stage / "eula.txt").read_text("utf8").splitlines(), "未配置许可")
     mods = stage / "mods"
     mods.mkdir()
@@ -56,8 +56,13 @@ def compare(stage, java, cp, jar, server):
                             "-Dstdout.encoding=UTF-8", "-Dstderr.encoding=UTF-8", "@" + WIN_ARGS, "nogui"],
                            cwd=stage, input=b"stop\n", stdout=out, stderr=subprocess.STDOUT, check=True, timeout=150)
         text = log.read_text("utf8", errors="replace")
+        errors = [line for line in text.splitlines() if "/ERROR]" in line]
+        if equipment and len(errors)==1 and "legendary_monsters.mixins.json:CameraInvoker" in text and errors[0].strip().endswith(
+                "[common.asm.RuntimeDistCleaner/DISTXFORM]: Attempted to load class net/minecraft/client/Camera for invalid dist DEDICATED_SERVER"):
+            print("扩展诊断仅核对注册和禁售，传奇怪物客户端 Camera 混入报错，不能判定专服兼容")
+            errors.clear()
         require(("PROBE_RESTART" if restart else "PROBE_DONE") in text and "All dimensions are saved" in text
-                and "/ERROR]" not in text and "127.0.0.1:" in text, str(log))
+                and not errors and "127.0.0.1:" in text, str(log))
         if extra:
             require(label.upper()+"_OK" in text, str(log))
         return [line for line in text.splitlines() if line.startswith("PROBE ")]
@@ -65,11 +70,69 @@ def compare(stage, java, cp, jar, server):
     def orders(world):
         return (stage / world / "greytrade/orders.tsv").read_text("utf8").splitlines()[1:]
 
-    control = launch("control", "control")
+    def omit_confirmation(folder):
+        # 仅用于本次测试刚生成的世界，模拟已保存玩家数据但还未提交回执。
+        path = folder / "greytrade/orders.tsv"
+        lines = path.read_bytes().splitlines(keepends=True)
+        require(lines[-1].split(b"\t")[3]==b"resolve" and lines[-1].split(b"\t")[5]==b"COMMIT", "末行不是已确认订单")
+        data = b"".join(lines[:-1])
+        path.write_bytes(data)
+        (folder / "greytrade/backup.tsv").write_bytes(data)
+        (folder / "greytrade.head").write_text(hashlib.sha256(data).hexdigest())
+
+    if not equipment and not north_only:
+        control = launch("control", "control")
     shutil.copyfile(jar, mods / jar.name)
     with ZipFile(jar) as package:
         for name in ("quotes","membership"):
             (stage / (name+".tsv")).write_bytes(package.read("greytrade/catalog/"+name+".tsv"))
+    with ZipFile(server) as original:
+        for name in original.namelist():
+            if equipment and name.endswith(".jar") and "/mods/" in name and any(
+                    key in name for key in ("legendary_monsters-", "mianbaos_modernwarfare-", "geckolib-neoforge-")):
+                (mods / name.rsplit("/",1)[1]).write_bytes(archive_data(original,name))
+            if name.endswith("create-1.21.1-6.0.10.jar"):
+                (mods / "create.jar").write_bytes(archive_data(original,name))
+            if name.partition("/")[2].startswith("tacz/") and not name.endswith("/"):
+                target = stage / name.partition("/")[2]
+                require(target.resolve().is_relative_to(stage / "tacz"), name)
+                target.parent.mkdir(exist_ok=True, parents=True)
+                target.write_bytes(archive_data(original,name))
+    shutil.copyfile(stage / "tacz.jar", mods / "tacz.jar")
+    shutil.copytree(stage / "market", stage / "north")
+    launch("north","north",extra=("-Dnorthern=north",))
+    from checks.north_audit import audit
+    audit(prefix.with_name(prefix.name+"north.log"))
+    if equipment:
+        log = prefix.with_name(prefix.name+"north.log").read_text("utf8",errors="replace")
+        found = [line for line in log.splitlines() if line.startswith("EXTRA ")]
+        require(len(found)==9 and all('id:"'+line.split()[1]+'"' in line for line in found), "扩展注册")
+        print("九件扩展装备注册与禁售检查通过")
+        return
+    rows = orders("north")
+    trades = [r.split("\t") for r in rows if r.split("\t")[3]=="trade"]
+    require([r[5] for r in trades]==["kit:tacz/taurus943","tacz:22wmr","tacz:taurus943"], "北方订单")
+    for r, price in zip(trades,(48,12,36),strict=True):
+        require(int(r[-2].split(",")[0])-int(r[-1].split(",")[0])==price, "北方扣款")
+    pack, = (stage / "tacz").glob("Create Armorer*.zip")
+    pack.rename(stage / pack.name)
+    if north_only:
+        omit_confirmation(stage / "north")
+    launch("north","rejoin",extra=("-Dnorthern=rejoin",))
+    after = orders("north")
+    if north_only:
+        # 补回执只有新请求号不同。原订单、扣款、余额及槽位不可变化。
+        last, repaired = rows[-1].split("\t"), after[-1].split("\t")
+        require(rows[:-1]==after[:-1] and last[0]==repaired[0] and last[2:]==repaired[2:]
+                and last[1]!=repaired[1], "北方补回执异常")
+        print("北方补确认通过，未重复交付或扣款")
+    else:
+        require(after==rows, "缺包或重登重复结算")
+    print("北方起装、整批、裸枪、空间不足、缺包、重登与装填检查通过")
+    if north_only:
+        return
+    (mods / "create.jar").unlink()
+    (mods / "tacz.jar").unlink()
     launch("market","market",extra=("-Dmarket=market",))
     original = orders("market")
     players = {i: [row.split("\t") for row in original if row.split("\t")[0].endswith(i)] for i in ("3","4")}
@@ -79,11 +142,7 @@ def compare(stage, java, cp, jar, server):
         folder = stage / label
         shutil.copytree(stage / "market",folder)
         if label!="receipt":
-            path = folder / "greytrade/orders.tsv"
-            data = b"".join(path.read_bytes().splitlines(keepends=True)[:-1])
-            path.write_bytes(data)
-            (folder / "greytrade/backup.tsv").write_bytes(data)
-            (folder / "greytrade.head").write_text(hashlib.sha256(data).hexdigest())
+            omit_confirmation(folder)
         if label=="cancel":
             old, = (folder / "playerdata").glob("*3.dat_old")
             shutil.copyfile(old, old.with_suffix(".dat"))

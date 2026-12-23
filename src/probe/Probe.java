@@ -183,6 +183,7 @@ public class Probe {
         var slots = p.getInventory().items;
         String mode = System.getProperty("market");
         if (mode.equals("market")) {
+            cmd(p," trade 4 4 kit:tacz/taurus943 1",0);
             catalog(server);
             cmd(p," shop",1);
             cmd(p," trade 4 3 greytrade:northern_permit 1",0);
@@ -229,8 +230,103 @@ public class Probe {
         System.out.println(mode.toUpperCase(Locale.ROOT)+"_OK");
     }
 
+    static void north(MinecraftServer server) throws Exception {
+        var p = player(server,3);
+        var slots = p.getInventory().items;
+        if ("rejoin".equals(System.getProperty("northern"))) {
+            server.getPlayerList().load(p);
+            NeoForge.EVENT_BUS.post(new PlayerEvent.PlayerLoggedInEvent(p));
+            cmd(p," trade 4 4 kit:tacz/taurus943 1",1);
+            cmd(p," trade 8 4 tacz:taurus943 1",1);
+            if (slots.stream().filter(s->!s.isEmpty() && s.save(p.registryAccess()).toString().contains("tacz:taurus943")).count()!=2)
+                throw new AssertionError("duplicate gun");
+            slots.set(3,ItemStack.EMPTY);
+            cmd(p," trade 10 4 create_armorer:pistol_revolver_torque 1",0);
+            if (!slots.get(0).save(p.registryAccess()).toString().contains("tacz:taurus943")
+                    || !slots.get(1).save(p.registryAccess()).toString().contains("tacz:22wmr")
+                    || slots.get(0).getCount()!=1 || slots.get(1).getCount()!=64) throw new AssertionError("replay");
+            var gun = slots.get(0);
+            var item = gun.getItem();
+            var type = Class.forName("com.tacz.guns.entity.shooter.ShooterDataHolder");
+            var holder = type.getConstructor().newInstance();
+            var state = type.getField("reloadStateType");
+            state.set(holder,state.getType().getField("EMPTY_RELOAD_FEEDING").get(null));
+            type.getField("reloadTimestamp").setLong(holder,System.currentTimeMillis()-12000L);
+            var signature = new Class<?>[]{type,ItemStack.class,net.minecraft.world.entity.LivingEntity.class};
+            if (!(boolean)item.getClass().getMethod("startReload",signature).invoke(item,holder,gun,p))
+                throw new AssertionError("startReload");
+            item.getClass().getMethod("tickReload",signature).invoke(item,holder,gun,p);
+            if (slots.get(1).getCount()!=56 ||
+                    (int)item.getClass().getMethod("getCurrentAmmoCount",ItemStack.class).invoke(item,gun)!=8)
+                throw new AssertionError("tickReload "+gun.save(p.registryAccess())+" "+slots.get(1).getCount());
+            System.out.println("REJOIN_OK 943 tickReload 64 -> 56 + 8");
+            return;
+        }
+        var field = Class.forName("greytrade.Market").getDeclaredField("NORTH");
+        field.setAccessible(true);
+        var quotes = (Map<?,?>)field.get(null);
+        var factory = Class.forName("greytrade.Checkout").getDeclaredMethod("product",ServerPlayer.class,String.class);
+        factory.setAccessible(true);
+        int count = 0;
+        for (String row : java.nio.file.Files.readAllLines(java.nio.file.Path.of("quotes.tsv"))) {
+            var f = row.split("\t");
+            if (f[0].equals("EXTRA")) {
+                var item = BuiltInRegistries.ITEM.getOptional(ResourceLocation.parse(f[1]));
+                if (item.isPresent()) {
+                    var original = new ItemStack(item.get());
+                    var saved = original.save(p.registryAccess());
+                    var restored = ItemStack.parse(p.registryAccess(),saved).orElseThrow();
+                    if (!ItemStack.matches(original,restored)) throw new AssertionError(row);
+                    System.out.println("EXTRA "+f[1]+" "+saved);
+                } else System.out.println("EXTRA "+f[1]+" missing");
+                cmd(p," trade 4 4 "+f[1]+" 1",0);
+            }
+            if (!quotes.containsKey(f[1])) continue;
+            try {
+                var stack = ((ItemStack)factory.invoke(null,p,f[1])).copyWithCount(Integer.parseInt(f[3]));
+                var saved = stack.save(p.registryAccess());
+                var read = ItemStack.parse(p.registryAccess(),saved).orElseThrow();
+                if (!ItemStack.matches(stack,read)) throw new AssertionError(row);
+                System.out.println("NORTH "+row+" limit="+stack.getMaxStackSize()+" "+saved);
+                count++;
+            } catch (Exception ex) {
+                System.out.println("FAILED "+row);
+                ex.printStackTrace();
+            }
+        }
+        if (count!=102) throw new IllegalStateException("count "+count);
+        cmd(p," north",1);
+        cmd(p," north pistol",1);
+        cmd(p," trade 4 4 kit:tacz/taurus943 2",0);
+        cmd(p," trade 4 4 tacz:taurus943 2",0);
+        cmd(p," north ammo",1);
+        cmd(p," north extra",1);
+        for (int i=1;i<36;i++) slots.set(i,new ItemStack(Items.STONE,64));
+        cmd(p," trade 4 4 kit:tacz/taurus943 1",0);
+        if (!slots.get(0).isEmpty()) throw new AssertionError("partial kit");
+        slots.set(1,ItemStack.EMPTY);
+        cmd(p," trade 4 4 kit:tacz/taurus943 1",1);
+        int index = slots.get(0).save(p.registryAccess()).toString().contains("tacz:22wmr") ? 0 : 1;
+        var ammo = slots.get(index);
+        var named = ammo.copy();
+        named.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,net.minecraft.network.chat.Component.literal("备用"));
+        slots.set(index,named);
+        cmd(p," trade 6 4 tacz:22wmr 1",0);
+        if (!ItemStack.matches(slots.get(index),named) || named.getCount()!=32) throw new AssertionError("components");
+        slots.set(index,ammo);
+        cmd(p," trade 6 4 tacz:22wmr 1",1);
+        if (slots.get(1).save(p.registryAccess()).toString().contains("tacz:taurus943")) Collections.swap(slots,0,1);
+        slots.set(2,ItemStack.EMPTY);
+        cmd(p," trade 8 4 tacz:taurus943 1",1);
+    }
+
     static void run(MinecraftServer server) throws Exception {
         var level = server.overworld();
+        if (System.getProperty("northern")!=null) {
+            north(server);
+            System.out.println("NORTH_OK PROBE_DONE");
+            return;
+        }
         if (System.getProperty("market")!=null) {
             market(server);
             System.out.println("PROBE_DONE");

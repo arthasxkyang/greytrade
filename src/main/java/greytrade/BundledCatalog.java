@@ -17,7 +17,9 @@ import greytrade.TradeRules.Weapon;
 
 /** 从本模组的只读资源加载基准目录。报价本身不代表已获准发货。 */
 record BundledCatalog(FindRules.Catalog loot, Map<Level, Cost> membership,
-                      Map<String, Attachment> attachments, Map<String, Quote> quotes) {
+                      Map<String, Attachment> attachments, Map<String, Quote> quotes,
+                      Map<String, Sample> samples) {
+    record Sample(int limit, String digest) {}
     enum Kind { GOODS, GUN, AMMO, EXTRA }
     record Quote(Kind kind, long price, int count, Level level, String ammo) {}
 
@@ -72,7 +74,21 @@ record BundledCatalog(FindRules.Catalog loot, Map<Level, Cost> membership,
         require(ammo.size() == 24 && ammo.equals(references), "弹药引用");
         var permit = quotes.get("greytrade:northern_permit");
         require(new Quote(Kind.GOODS, TradeRules.PERMIT_PRICE, 1, null, "").equals(permit), "许可报价");
-        var result = new BundledCatalog(loot, costs, parts, Map.copyOf(quotes));
+        // 单件样本与上限取自同一版枪包。未加载 TaCZ 时仍可重放历史账本。
+        var stock = files.rows("north.tsv");
+        require(stock.size()==103 && stock.getFirst().equals("id\tlimit\tsha256"), "枪弹样本");
+        var samples = new HashMap<String, Sample>();
+        var hashes = new HashSet<String>();
+        for (var line : stock.subList(1, stock.size())) {
+            var f = line.split("\t",-1);
+            require(f.length==3 && f[2].matches("[a-f0-9]{64}") && hashes.add(f[2]), "枪弹组件摘要");
+            var q = quotes.get(f[0]);
+            int limit = Integer.parseInt(f[1]);
+            require(q!=null && (q.kind==Kind.GUN && limit==1 ||
+                    q.kind==Kind.AMMO && q.count<=limit && limit<=99), "枪弹堆叠");
+            require(samples.put(f[0],new Sample(limit,f[2]))==null, "重复枪弹样本");
+        }
+        var result = new BundledCatalog(loot, costs, parts, Map.copyOf(quotes), Map.copyOf(samples));
         require(result.count(Kind.GOODS) == 48 && result.count(Kind.GUN) == 78 && result.count(Kind.EXTRA) == 9,
                 "目录分类数量");
         return result;

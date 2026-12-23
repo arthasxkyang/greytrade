@@ -77,7 +77,7 @@ public final class GreyTrade {
         Trips.register(event, catalog);
         var root = Commands.literal("greytrade").requires(source -> source.hasPermission(2));
         root.then(Commands.literal("status").executes(ctx -> {
-            String result = "归航贸易 %s · 掉落 %s | 搜获物 %d，房间 %d，供货 %d，会员 %d，枪械 %d，弹药 %d，扩展 %d，配件 %d。实物交易尚未开放。"
+            String result = "归航贸易 %s · 掉落 %s | 搜获物 %d，房间 %d，供货 %d，会员 %d，枪械 %d，弹药 %d，扩展 %d，配件 %d。使用 /cargo shop 查询供货和北方会员，/cargo north 查询枪弹分类。"
                     .formatted(TradeRules.VERSION, FindRules.LOOT_VERSION, catalog.loot().items().size(),
                             catalog.loot().rules().size(), catalog.count(GOODS), catalog.membership().size(),
                             catalog.count(GUN), catalog.count(AMMO), catalog.count(EXTRA), catalog.attachments().size());

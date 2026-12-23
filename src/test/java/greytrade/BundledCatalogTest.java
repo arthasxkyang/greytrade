@@ -26,6 +26,11 @@ public final class BundledCatalogTest {
         assert data.loot().rules().size() == 125 && data.loot().items().size() == 36;
         assert data.membership().size() == 21 && data.quotes().size() == 159;
         assert data.attachments().size() == 126;
+        assert data.samples().size()==102;
+        reject("north.tsv","tacz:22wmr\t64","tacz:22wmr\t31");
+        reject("north.tsv","tacz:m4a1\t1","tacz:m4a1\t2");
+        reject("north.tsv","tacz:m4a1","tacz:taurus943");
+        reject("north.tsv",data.samples().get("tacz:9mm").digest(),"invalid");
         assert data.quotes().get("tacz:m4a1").ammo().equals("tacz:556x45");
         assert data.attachments().get("tacz:stock_militech_b5").credits() == 240;
         reject("quotes.tsv", "greytrade:northern_permit\t300", "greytrade:northern_permit\t1");

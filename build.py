@@ -82,6 +82,9 @@ def prepare(server, runtime, stage, smoke):
         (stage / "lootr.jar").write_bytes(archive_data(z, names[lootr]))
         cp.append("lootr.jar")
         selected = set(cp[:-1])
+        tacz = "mods/tacz-neoforge-1.21.1-1.1.8-hotfix-r7.jar"
+        (stage / "tacz.jar").write_bytes(archive_data(z, names[tacz]))
+        cp.append("tacz.jar")
         if smoke:
             selected.update(n for n in names if n.startswith("libraries/") and n.endswith(".jar"))
             selected.update((WIN_ARGS, "eula.txt"))
@@ -123,6 +126,7 @@ def resources():
         "greytrade.mixins.json": (ROOT / "src/main/resources/greytrade.mixins.json").read_text("utf8").encode("utf8"),
         "META-INF/MANIFEST.MF": b"Manifest-Version: 1.0\r\nFMLModType: MOD\r\n\r\n",
         "META-INF/neoforge.mods.toml": MODS.read_text("utf8").encode("utf8"),
+        "greytrade/catalog/north.tsv": (ROOT / "src/main/resources/north.tsv").read_text("utf8").encode("utf8"),
         "greytrade/catalog/quotes.tsv": quotes.getvalue().encode("utf8"),
     }
     tables = {name: (DATA / f"{name}.tsv").read_bytes()
@@ -163,14 +167,26 @@ def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--server", type=Path, default=Path.home() / "Downloads/你好新蒸程1.8-Server.exe")
     parser.add_argument("--runtime", type=Path, default=default_runtime())
+    parser.add_argument("--north", action="store_true", help="只运行北方交易与重启检查")
+    parser.add_argument("--equipment", action="store_true", help="隔离核验九件扩展装备")
     parser.add_argument("--probe", action="store_true", help="隔离对照 Lootr 原物和首开记录")
     parser.add_argument("--smoke", action="store_true", help="使用临时空世界验证加载与只读命令")
     opts = parser.parse_args()
     DEV.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=DEV, prefix="build-") as folder:
         stage = Path(folder)
-        java, cp = prepare(opts.server, opts.runtime, stage, opts.smoke or opts.probe)
+        java, cp = prepare(opts.server, opts.runtime, stage, opts.smoke or opts.probe or opts.equipment or opts.north)
         jar = compile_jar(stage, java, cp)
+        if opts.north:
+            from probe import compare
+            require(not (opts.probe or opts.smoke or opts.equipment), "北方单测使用独立实例")
+            compare(stage, java, cp, jar, opts.server, north_only=True)
+            return
+        if opts.equipment:
+            from probe import compare
+            require(not (opts.probe or opts.smoke), "扩展装备使用独立实例")
+            compare(stage, java, cp, jar, opts.server, equipment=True)
+            return
         if opts.probe:
             from probe import compare
             compare(stage, java, cp, jar, opts.server)

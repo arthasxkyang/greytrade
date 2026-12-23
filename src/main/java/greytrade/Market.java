@@ -4,8 +4,29 @@ import java.util.*;
 import static greytrade.TradeRules.*;
 import static greytrade.WorldLedger.check;
 
-/** 只记录普通商品的数量。其他组件栈以摘要占位，不可用作材料或合并目标。 */
+/** 北方组件栈按完整 ID 和单件组件摘要识别，其他特殊物品只保留摘要。 */
 final class Market {
+    private static BundledCatalog bundled() {
+        try { return BundledCatalog.load(); }
+        catch (java.io.IOException ex) { throw new java.io.UncheckedIOException(ex); }
+    }
+
+    static final Map<String,BundledCatalog.Quote> NORTH;
+    static final Map<String,BundledCatalog.Sample> SAMPLES;
+    static final Map<String,String> SAMPLE_IDS;
+    static {
+        var data = bundled();
+        SAMPLES = data.samples();
+        var ids = new HashMap<String,String>();
+        var quotes = new TreeMap<String,BundledCatalog.Quote>();
+        SAMPLES.forEach((id,sample)->{
+            ids.put(sample.digest(),id);
+            quotes.put(id,data.quotes().get(id));
+        });
+        SAMPLE_IDS = Map.copyOf(ids);
+        NORTH = Map.copyOf(quotes);
+    }
+
     static final String PERMIT = "greytrade:northern_permit";
     static final long PRICE = 4;
     static Catalog catalog(BundledCatalog data) {
@@ -38,6 +59,14 @@ final class Market {
         check(slots.length==36);
         for (String slot : slots) {
             if (slot.equals("-") || slot.matches("#[a-f0-9]{64}")) continue;
+            if (slot.startsWith("@")) {
+                check(slot.matches("@[a-z0-9_.-]+:[a-z0-9_./-]+~[a-f0-9]{64}=[1-9][0-9]?"));
+                String key = slot.substring(1,slot.indexOf('~'));
+                var sample = SAMPLES.get(key);
+                check(sample!=null && slot.startsWith("@"+key+"~"+sample.digest()+"="));
+                check(Integer.parseInt(slot.substring(slot.indexOf('=')+1))<=sample.limit());
+                slot = key + slot.substring(slot.indexOf('='));
+            }
             String[] pair = slot.split("=", -1);
             check(pair.length==2 && pair[0].matches("[a-z0-9_.-]+:[a-z0-9_./-]+"));
             long count = Long.parseLong(pair[1]);
@@ -51,6 +80,23 @@ final class Market {
         var a = state.account();
         // 容量由服务端在同一个逐槽副本中统一验证。
         var inv = new Inventory(snapshot.equals("-") ? Map.of() : counts(snapshot),Map.of(intent.key,Long.MAX_VALUE));
+        boolean kit = intent.key.startsWith("kit:");
+        String id = kit ? intent.key.substring(4).replaceFirst("/",":") : intent.key;
+        var q = NORTH.get(id);
+        if (q!=null) {
+            if (q.level()!=null && intent.quantity!=1) throw new IllegalArgumentException("裸枪和起装每单限一把");
+            if (kit) check(q.level()!=null && intent.key.equals("kit:"+id.replace(':','/')));
+            if (q.level()==null && NORTH.values().stream().noneMatch(g->g.ammo().equals(id) && a.unlocked(g.level())))
+                throw new IllegalArgumentException("尚未解锁适配枪种");
+            var ammo = kit ? NORTH.get(q.ammo()) : null;
+            long price = kit ? Math.addExact(q.price(),ammo.price()) : q.price();
+            var offer = new Offer(price,q.count(),q.level());
+            var single = new Catalog(shop.version(),shop.costs(),Map.of(intent.key,offer),Map.of());
+            var purchase = plan(a.owner(),a,state.pouch(),inv,single,new Request(a.revision(),intent.price,intent.operation()));
+            if (!kit) return purchase;
+            return new Plan(purchase.next(),purchase.nextPouch(),Map.of(),
+                    Map.of(id,(long)intent.quantity,q.ammo(),Math.multiplyExact((long)intent.quantity,ammo.count())));
+        }
         return plan(a.owner(),a,state.pouch(),inv,shop,new Request(a.revision(),intent.price,intent.operation()));
     }
 
@@ -71,12 +117,15 @@ final class Market {
         var a = t.after.split(",");
         for (int i=0;i<36;i++) {
             if (b[i].equals(a[i])) continue;
-            String id = (b[i].equals("-") ? a[i] : b[i]).split("=")[0];
+            String token = (b[i].equals("-") ? a[i] : b[i]).split("=")[0];
+            String id = token.startsWith("@") ? token.substring(1,token.indexOf('~')) : token;
+            check(token.startsWith("@")==NORTH.containsKey(id));
+            if (NORTH.containsKey(id) && NORTH.get(id).level()!=null) check(a[i].endsWith("=1") && b[i].equals("-"));
             check(plan.take().containsKey(id) || plan.give().containsKey(id));
             int from = b[i].equals("-") ? 0 : Integer.parseInt(b[i].split("=")[1]);
             int to = a[i].equals("-") ? 0 : Integer.parseInt(a[i].split("=")[1]);
             check(plan.take().containsKey(id) ? from>to : from<to);
-            check((a[i].equals("-") || a[i].startsWith(id+"=")) && (b[i].equals("-") || b[i].startsWith(id+"=")));
+            check((a[i].equals("-") || a[i].startsWith(token+"=")) && (b[i].equals("-") || b[i].startsWith(token+"=")));
         }
         return new Account(next.owner(),next.revision(),next.credits(),next.permits(),state.account().tiers(),next.memory());
     }
