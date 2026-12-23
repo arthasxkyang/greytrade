@@ -21,7 +21,7 @@ import java.util.UUID;
 import static greytrade.BundledCatalog.Kind.*;
 import static greytrade.FindRules.Outcome;
 
-/** 只读入口。目录损坏时禁用本模组功能，仍允许原世界启动。 */
+/** 服务端生命周期和只读诊断。目录损坏时禁用本模组功能，仍允许原世界启动。 */
 @Mod("greytrade")
 public final class GreyTrade {
     private WorldLedger ledger;
@@ -31,6 +31,7 @@ public final class GreyTrade {
         try {
             ledger.verify();
         } catch (IOException | RuntimeException error) {
+            Openings.stop();
             ledger = null;
             LogUtils.getLogger().error("归航贸易账本异常，已停用", error);
         }
@@ -40,9 +41,13 @@ public final class GreyTrade {
         try {
             var catalog = BundledCatalog.load();
             NeoForge.EVENT_BUS.addListener((ServerStartingEvent event) -> {
+                Openings.stop();
                 ledger = null;
                 try {
-                    ledger = new WorldLedger(event.getServer().getWorldPath(LevelResource.ROOT), catalog.loot());
+                    var loaded = new WorldLedger(event.getServer().getWorldPath(LevelResource.ROOT), catalog.loot());
+                    loaded.recoverOpenings();
+                    ledger = loaded;
+                    Openings.start(event.getServer(), loaded, catalog.loot());
                 } catch (IOException | RuntimeException error) {
                     LogUtils.getLogger().error("归航贸易账本无法加载，已停用", error);
                 }
@@ -53,6 +58,7 @@ public final class GreyTrade {
             });
             NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> {
                 verifyLedger();
+                Openings.stop();
                 ledger = null;
             });
             NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent event) -> register(event, catalog));
@@ -65,7 +71,7 @@ public final class GreyTrade {
     private void register(RegisterCommandsEvent event, BundledCatalog catalog) {
         var root = Commands.literal("greytrade").requires(source -> source.hasPermission(2));
         root.then(Commands.literal("status").executes(ctx -> {
-            String result = "归航贸易 %s · 掉落 %s | 搜获物 %d，房间 %d，供货 %d，会员 %d，枪械 %d，弹药 %d，扩展 %d，配件 %d。当前仅供试算。"
+            String result = "归航贸易 %s · 掉落 %s | 搜获物 %d，房间 %d，供货 %d，会员 %d，枪械 %d，弹药 %d，扩展 %d，配件 %d。交易尚未开放。"
                     .formatted(TradeRules.VERSION, FindRules.LOOT_VERSION, catalog.loot().items().size(),
                             catalog.loot().rules().size(), catalog.count(GOODS), catalog.membership().size(),
                             catalog.count(GUN), catalog.count(AMMO), catalog.count(EXTRA), catalog.attachments().size());

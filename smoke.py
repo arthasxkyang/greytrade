@@ -8,7 +8,8 @@ def verify(stage, java, jar, args, evidence):
     if "eula=true" not in (stage / "eula.txt").read_text("utf8").splitlines():
         raise RuntimeError("本地服务端未配置许可，无法进行启动检查")
     mods = stage / "mods"
-    mods.mkdir()
+    mods.mkdir(exist_ok=True)
+    shutil.copyfile(stage / "lootr.jar", mods / "lootr.jar")
     shutil.copyfile(jar, mods / jar.name)
     (stage / "server.properties").write_text(
         "server-ip=127.0.0.1\nserver-port=0\nonline-mode=true\nwhite-list=true\nenforce-whitelist=true\n"

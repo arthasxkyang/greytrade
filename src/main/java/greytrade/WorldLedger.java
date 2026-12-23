@@ -19,7 +19,9 @@ final class WorldLedger {
         }
     }
     sealed interface Action permits Reserve, Confirm, Finish, Sell {}
-    record Reserve(Box box) implements Action {}
+    record Reserve(Box box, boolean witnessed) implements Action {
+        Reserve(Box box) { this(box, false); }
+    }
     record Confirm(UUID reservation) implements Action {}
     record Finish(Outcome outcome) implements Action {}
     record Sell(Optional<Find> one) implements Action {}
@@ -63,6 +65,16 @@ final class WorldLedger {
     }
 
     synchronized Map<Ticket, Receipt> pending() { return Map.copyOf(unresolved); }
+    synchronized void recoverOpenings() throws IOException {
+        for (var entry : pending().entrySet()) {
+            if (entry.getValue().order.action instanceof Reserve r && r.witnessed) {
+                Ticket key = entry.getKey();
+                submit(new Order(key.player, UUID.randomUUID(), state(key.player).account.revision(),
+                        new Confirm(key.request)));
+            }
+        }
+    }
+
     synchronized Receipt receipt(Ticket ticket) { return receipts.get(ticket); }
     synchronized String status() {
         return failed ? "账本已停用，需核查" : "账本 " + journal.id + "，账户 " + players.size()
@@ -111,7 +123,7 @@ final class WorldLedger {
         Memory memory = a.memory();
         Find award = null;
         switch (order.action) {
-            case Reserve(Box box) -> {
+            case Reserve(Box box, boolean witnessed) -> {
                 check(available(player, box));
                 award = Objects.requireNonNull(catalog.rules().get(box.source)).draw(box.roll);
             }
@@ -153,7 +165,7 @@ final class WorldLedger {
             failed = true;
             throw e;
         }
-        if (order.action instanceof Reserve(Box box)) {
+        if (order.action instanceof Reserve(Box box, boolean witnessed)) {
             keys(player, box).forEach(key -> aliases.put(key, ticket));
             unresolved.put(ticket, receipt);
         } else if (order.action instanceof Confirm(UUID ref)) {

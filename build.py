@@ -78,7 +78,10 @@ def prepare(server, runtime, stage, smoke):
                for side in ("server", "universal")]
         # NeoForge 服务端补丁只含已改写的类，其余类取自同一版本的重映射游戏库。
         cp.append("libraries/net/minecraft/server/1.21.1-20240808.144430/server-1.21.1-20240808.144430-srg.jar")
-        selected = set(cp)
+        lootr = "mods/lootr-neoforge-1.21.1-1.11.38.127.jar"
+        (stage / "lootr.jar").write_bytes(archive_data(z, names[lootr]))
+        cp.append("lootr.jar")
+        selected = set(cp[:-1])
         if smoke:
             selected.update(n for n in names if n.startswith("libraries/") and n.endswith(".jar"))
             selected.update((WIN_ARGS, "eula.txt"))
@@ -117,8 +120,9 @@ def resources():
             writer.writerow([kind, q["id"], q["price"], q.get("count", 1),
                              q.get("type", ""), q.get("tier", ""), q.get("ammo", "")])
     files = {
+        "greytrade.mixins.json": (ROOT / "src/main/resources/greytrade.mixins.json").read_text("utf8").encode("utf8"),
         "META-INF/MANIFEST.MF": b"Manifest-Version: 1.0\r\nFMLModType: MOD\r\n\r\n",
-        "META-INF/neoforge.mods.toml": MODS.read_bytes(),
+        "META-INF/neoforge.mods.toml": MODS.read_text("utf8").encode("utf8"),
         "greytrade/catalog/quotes.tsv": quotes.getvalue().encode("utf8"),
     }
     tables = {name: (DATA / f"{name}.tsv").read_bytes()
@@ -130,7 +134,7 @@ def resources():
 
 
 def compile_jar(stage, java, cp):
-    javac = ["javac", "--release", "21", "-encoding", "UTF-8", "-proc:none", "-Xlint:all", "-Werror"]
+    javac = ["javac", "--release", "21", "-encoding", "UTF-8", "-proc:none", "-Xlint:all,-classfile", "-Werror"]
     sources = sorted((ROOT / "src/main/java").rglob("*.java"))
     subprocess.run([*javac, "-cp", cp, "-d", "classes", *sources], check=True, cwd=stage)
     jar = stage / f"greytrade-{VERSION}.jar"
@@ -159,13 +163,17 @@ def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--server", type=Path, default=Path.home() / "Downloads/你好新蒸程1.8-Server.exe")
     parser.add_argument("--runtime", type=Path, default=default_runtime())
+    parser.add_argument("--probe", action="store_true", help="隔离对照 Lootr 原物和首开记录")
     parser.add_argument("--smoke", action="store_true", help="使用临时空世界验证加载与只读命令")
     opts = parser.parse_args()
     DEV.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=DEV, prefix="build-") as folder:
         stage = Path(folder)
-        java, cp = prepare(opts.server, opts.runtime, stage, opts.smoke)
+        java, cp = prepare(opts.server, opts.runtime, stage, opts.smoke or opts.probe)
         jar = compile_jar(stage, java, cp)
+        if opts.probe:
+            from probe import compare
+            compare(stage, java, cp, jar, opts.server)
         if opts.smoke:
             from smoke import verify
             verify(stage, java, jar, WIN_ARGS, DEV)

@@ -112,7 +112,7 @@ final class Journal {
     static String encode(Receipt r) {
         var o = r.order();
         String action = switch (o.action()) {
-            case Reserve(Box b) -> String.join("\t", "reserve", b.dimension(), join(b.ids()), join(b.positions()),
+            case Reserve(Box b, boolean witnessed) -> String.join("\t", witnessed ? "opened" : "reserve", b.dimension(), join(b.ids()), join(b.positions()),
                     b.source().table(), b.source().structure(), "" + b.roll());
             case Confirm(UUID ref) -> "confirm\t" + ref;
             case Finish(Outcome outcome) -> "finish\t" + outcome.name();
@@ -125,10 +125,10 @@ final class Journal {
     static Order parse(String row) {
         String[] f = row.split("\t", -1);
         Action action = switch (f[3]) {
-            case "reserve" -> new Reserve(new Box(f[4],
+            case "opened", "reserve" -> new Reserve(new Box(f[4],
                     Arrays.stream(f[5].split(",")).map(UUID::fromString).collect(Collectors.toSet()),
                     Arrays.stream(f[6].split(",")).map(Long::valueOf).collect(Collectors.toSet()),
-                    new Source(f[7], f[8]), Integer.parseInt(f[9])));
+                    new Source(f[7], f[8]), Integer.parseInt(f[9])), f[3].equals("opened"));
             case "confirm" -> new Confirm(UUID.fromString(f[4]));
             case "finish" -> new Finish(Outcome.valueOf(f[4]));
             case "sell" -> {

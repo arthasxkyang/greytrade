@@ -4,7 +4,7 @@ license = "All Rights Reserved"
 
 [[mods]]
 modId = "greytrade"
-version = "0.4.0-dev.2"
+version = "0.4.0-dev.3"
 displayName = "归航贸易"
 description = '''新蒸程的个人搜获物与三店交易。开发版提供目录检查和回收试算，未开放实物交易。'''
 
@@ -21,3 +21,13 @@ type = "required"
 versionRange = "[1.21.1]"
 ordering = "NONE"
 side = "BOTH"
+
+[[dependencies.greytrade]]
+modId = "lootr"
+type = "required"
+versionRange = "[0,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[mixins]]
+config = "greytrade.mixins.json"

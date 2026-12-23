@@ -41,6 +41,19 @@ public final class LedgerAudit {
         assert ledger.state(player).pouch().pending().isEmpty();
         assert ledger.state(player).pouch().settled().get(item) == 1;
         assert ledger.state(player).account().credits() == 0;
+        var second = new Box(DIMENSION, Set.of(UUID.randomUUID()), Set.of(6L), box.source(), 0);
+        var third = new Box(DIMENSION, Set.of(UUID.randomUUID()), Set.of(7L), box.source(), 42);
+        var witnessed = UUID.randomUUID();
+        ledger.submit(new Order(player, witnessed, 3, new Reserve(second, true)));
+        ledger.submit(new Order(player, UUID.randomUUID(), 4, new Reserve(third)));
+        for (int i = 0; i < 2; i++) {
+            ledger = new WorldLedger(clean, catalog);
+            ledger.recoverOpenings();
+            assert ledger.pending().size() == 1 && !ledger.pending().containsKey(new Ticket(player, witnessed));
+            assert ledger.state(player).account().revision() == 6;
+            assert ledger.state(player).pouch().pending().values().stream().mapToLong(Long::longValue).sum() == 1;
+            assert !ledger.available(player, second) && !ledger.available(player, third);
+        }
         System.out.println("独立磁盘复核通过，拒绝六种摘要匹配的异常，阵亡后跨重启补确认保留全价");
     }
 }
