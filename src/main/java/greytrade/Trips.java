@@ -36,7 +36,7 @@ public final class Trips {
     private record Reading(ServerPlayer player, Zone zone, long revision, long end) {}
     private static final Map<UUID,Reading> active = new HashMap<>();
     private static List<Zone> zones = List.of();
-    private static WorldLedger book;
+    static WorldLedger book;
     private static MinecraftServer server;
     private static long ticks;
     private static final String COOLDOWN = "greytradeCombatUntil";
@@ -61,6 +61,7 @@ public final class Trips {
     private static String modeText() { return zones.isEmpty() ? "直接结算（主世界 /cargo deliver）" : "交货区 " + zones.size() + " 处"; }
 
     static void stop() {
+        Channel.clear();
         active.clear();
         server = null;
         book = null;
@@ -113,7 +114,7 @@ public final class Trips {
         return Math.max(0, p.getPersistentData().getLong(COOLDOWN)-server.overworld().getGameTime());
     }
 
-    private static boolean online(ServerPlayer p) {
+    static boolean online(ServerPlayer p) {
         return server != null && p.getServer()==server && server.isSameThread() && !(p instanceof FakePlayer)
                 && server.getPlayerList().getPlayer(p.getUUID())==p;
     }
@@ -163,7 +164,13 @@ public final class Trips {
                 && p.gameMode.getGameModeForPlayer()==GameType.SURVIVAL && cooldown(p)==0;
     }
 
-    private static int deliver(ServerPlayer p) {
+    static String route(ServerPlayer p) {
+        var z = nearest(p);
+        return (z==null ? modeText() : "主世界 "+z.name+" ("+z.x+", "+z.y+", "+z.z+") 距 "+Math.round(z.distance(p))+" 格 · 停留 5 秒")
+                +" · 冷却 "+(cooldown(p)+19)/20+" 秒";
+    }
+
+    static int deliver(ServerPlayer p) {
         if (!ready(p) || book.state(p.getUUID()).pouch().pending().isEmpty()) {
             tell(p,"需在主世界生存模式携带待撤货物并脱战 15 秒");
             return 0;
@@ -193,7 +200,7 @@ public final class Trips {
         } else if (active.remove(p.getUUID(),r)) finish(p,r.revision,Outcome.EXTRACTED);
     }
 
-    private static String wallet(TradeRules.Account a) {
+    static String wallet(TradeRules.Account a) {
         var m = a.memory();
         return a.credits()+" G · 紫 "+m.purple()+" 金 "+m.gold()+" 红 "+m.red();
     }
@@ -211,7 +218,7 @@ public final class Trips {
         return 1;
     }
 
-    private static int sell(ServerPlayer p, long rev, String key, BundledCatalog catalog) {
+    static int sell(ServerPlayer p, long rev, String key, BundledCatalog catalog) {
         if (!online(p) || !p.connection.isAcceptingMessages() || !p.isAlive() || p.gameMode.getGameModeForPlayer()!=GameType.SURVIVAL) return 0;
         var one = catalog.loot().items().stream().filter(f->f.id().equals("greytrade:find/"+key)).findFirst();
         if (one.isEmpty() && !key.equals("all")) { tell(p,"未知货物"); return 0; }

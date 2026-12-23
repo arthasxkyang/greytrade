@@ -135,11 +135,15 @@ def resources():
     verify_tables(model, tables)
     for name, content in tables.items():
         files[f"greytrade/catalog/{name}.tsv"] = content
+    from interface import resources as ui_resources
+    files.update(ui_resources(model))
     return files
 
 
 def compile_jar(stage, java, cp):
     javac = ["javac", "--release", "21", "-encoding", "UTF-8", "-proc:none", "-Xlint:all,-classfile", "-Werror"]
+    from interface import client_path
+    cp = client_path(ROOT) + os.pathsep + cp
     sources = sorted((ROOT / "src/main/java").rglob("*.java"))
     subprocess.run([*javac, "-cp", cp, "-d", "classes", *sources], check=True, cwd=stage)
     jar = stage / f"greytrade-{VERSION}.jar"
@@ -158,7 +162,7 @@ def compile_jar(stage, java, cp):
     tests = sorted((ROOT / "src/test/java").rglob("*.java"))
     subprocess.run([*javac, "-cp", jar.name, "-d", "tests", *tests], cwd=stage, check=True)
     for test, params in [("BundledCatalogTest", []), ("TradeRulesTest", [DATA / "membership.tsv"]),
-                         ("FindRulesTest", [DATA]), ("LedgerTest", []), ("LedgerAudit", []), ("MarketTest", [])]:
+                         ("FindRulesTest", [DATA]), ("LedgerTest", []), ("LedgerAudit", []), ("MarketTest", []), ("InterfaceTest", [])]:
         subprocess.run([java, "-Dstdout.encoding=UTF-8", "-ea", "-cp", jar.name + os.pathsep + "tests",
                         "greytrade." + test, *params], cwd=stage, check=True)
     return jar

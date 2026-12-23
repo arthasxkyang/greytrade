@@ -38,10 +38,11 @@ public final class GreyTrade {
         }
     }
 
-    public GreyTrade() {
+    public GreyTrade(net.neoforged.bus.api.IEventBus bus) {
         try {
             var catalog = BundledCatalog.load();
             Trips.listen();
+            Channel.register(bus, catalog);
             NeoForge.EVENT_BUS.addListener((ServerStartingEvent event) -> {
                 Openings.stop();
                 Trips.stop();

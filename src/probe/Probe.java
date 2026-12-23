@@ -81,6 +81,47 @@ public class Probe {
         for (int i=0;i<count;i++) NeoForge.EVENT_BUS.post(new ServerTickEvent.Post(()->true,server));
     }
 
+    static void interfaceOrder(ServerPlayer p, String query) throws Exception {
+        var type=Class.forName("greytrade.Counter");
+        var ctor=type.getDeclaredConstructor();
+        ctor.setAccessible(true);
+        var session=ctor.newInstance();
+        var method=Class.forName("greytrade.Channel").getDeclaredMethod("handle",type,ServerPlayer.class,String.class,long.class);
+        method.setAccessible(true);
+        var page=Class.forName("greytrade.Counter$Page");
+        var token=page.getDeclaredMethod("token");
+        token.setAccessible(true);
+        var text=page.getDeclaredMethod("text");
+        text.setAccessible(true);
+        var kind=page.getDeclaredMethod("type");
+        kind.setAccessible(true);
+        class Wire {
+            Object send(String body,String expected) throws Exception {
+                var reply=method.invoke(null,session,p,body,100L);
+                if (!expected.equals(kind.invoke(reply))) throw new AssertionError(reply);
+                return reply;
+            }
+        }
+        var w=new Wire();
+        w.send(query,"error");
+        w.send("confirm|fake","error");
+        w.send("hello|8|3","error");
+        w.send("hello|8|4","hello");
+        w.send(query,"page");
+        var view=w.send("view|0","view");
+        String submit="confirm|"+token.invoke(view);
+        w.send(submit+"|64|0","error");
+        w.send("confirm|fake","error");
+        var paid=w.send(submit,"result");
+        String actual=(String)text.invoke(paid);
+        var expected=((String)text.invoke(view)).split("\\n");
+        if (!actual.contains(expected[0]) || !actual.contains(expected[1]) ||
+                !actual.endsWith(expected[1].substring(3,expected[1].lastIndexOf(" 证 "))) ||
+                !paid.equals(w.send(submit,"result"))) throw new AssertionError(actual);
+        w.send("view|0","error");
+        System.out.println("INTERFACE_OK "+actual);
+    }
+
     static void travel(MinecraftServer server, ServerPlayer a, ServerPlayer b) throws Exception {
         var level = server.overworld();
         a.setPos(209.5,69,76.5);
@@ -118,6 +159,7 @@ public class Probe {
         cmd(a," sell 17 "+item,1);
         cmd(a," sell 17 "+item,1);
         cmd(a," sell 17 all",0);
+        interfaceOrder(a,"page|回收|0|5|0|");
         cmd(a," sell 18 all",1);
         cmd(a," album",1);
         b.setPos(209.5,69,76.5);
@@ -188,6 +230,7 @@ public class Probe {
             cmd(p," shop",1);
             cmd(p," trade 4 3 greytrade:northern_permit 1",0);
             cmd(p," trade 4 4 create:shaft 1",0);
+            interfaceOrder(p,"page|供货|0|5|0|northern_permit");
             cmd(p," trade 4 4 greytrade:northern_permit 1",1);
             cmd(p," trade 4 4 greytrade:northern_permit 1",1);
             slots.set(0,new ItemStack(Items.IRON_INGOT,64));
