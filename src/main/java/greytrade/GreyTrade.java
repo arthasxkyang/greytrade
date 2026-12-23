@@ -1,5 +1,11 @@
 package greytrade;
 
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.storage.LevelResource;
+import net.neoforged.neoforge.event.level.LevelEvent;
+import net.neoforged.neoforge.event.server.ServerStartingEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+
 import com.mojang.logging.LogUtils;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
@@ -18,9 +24,37 @@ import static greytrade.FindRules.Outcome;
 /** 只读入口。目录损坏时禁用本模组功能，仍允许原世界启动。 */
 @Mod("greytrade")
 public final class GreyTrade {
+    private WorldLedger ledger;
+
+    private void verifyLedger() {
+        if (ledger == null) return;
+        try {
+            ledger.verify();
+        } catch (IOException | RuntimeException error) {
+            ledger = null;
+            LogUtils.getLogger().error("归航贸易账本异常，已停用", error);
+        }
+    }
+
     public GreyTrade() {
         try {
             var catalog = BundledCatalog.load();
+            NeoForge.EVENT_BUS.addListener((ServerStartingEvent event) -> {
+                ledger = null;
+                try {
+                    ledger = new WorldLedger(event.getServer().getWorldPath(LevelResource.ROOT), catalog.loot());
+                } catch (IOException | RuntimeException error) {
+                    LogUtils.getLogger().error("归航贸易账本无法加载，已停用", error);
+                }
+            });
+            NeoForge.EVENT_BUS.addListener((LevelEvent.Save event) -> {
+                if (event.getLevel() instanceof ServerLevel level && level == level.getServer().overworld())
+                    verifyLedger();
+            });
+            NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> {
+                verifyLedger();
+                ledger = null;
+            });
             NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent event) -> register(event, catalog));
             LogUtils.getLogger().info("归航贸易已加载目录 {}", TradeRules.VERSION);
         } catch (IOException | RuntimeException error) {
@@ -28,7 +62,7 @@ public final class GreyTrade {
         }
     }
 
-    private static void register(RegisterCommandsEvent event, BundledCatalog catalog) {
+    private void register(RegisterCommandsEvent event, BundledCatalog catalog) {
         var root = Commands.literal("greytrade").requires(source -> source.hasPermission(2));
         root.then(Commands.literal("status").executes(ctx -> {
             String result = "归航贸易 %s · 掉落 %s | 搜获物 %d，房间 %d，供货 %d，会员 %d，枪械 %d，弹药 %d，扩展 %d，配件 %d。当前仅供试算。"
@@ -37,6 +71,11 @@ public final class GreyTrade {
                             catalog.count(GUN), catalog.count(AMMO), catalog.count(EXTRA), catalog.attachments().size());
             ctx.getSource().sendSuccess(() -> Component.literal(result), false);
             return 1;
+        }));
+        root.then(Commands.literal("ledger").executes(ctx -> {
+            String result = ledger == null ? "账本已停用，需核查" : ledger.status();
+            ctx.getSource().sendSuccess(() -> Component.literal(result), false);
+            return ledger == null ? 0 : 1;
         }));
         var preview = Commands.literal("preview");
         for (Outcome outcome : Outcome.values()) {

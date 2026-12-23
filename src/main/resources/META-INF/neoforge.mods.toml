@@ -4,7 +4,7 @@ license = "All Rights Reserved"
 
 [[mods]]
 modId = "greytrade"
-version = "0.4.0-dev.1"
+version = "0.4.0-dev.2"
 displayName = "归航贸易"
 description = '''新蒸程的个人搜获物与三店交易。开发版提供目录检查和回收试算，未开放实物交易。'''
 

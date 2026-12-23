@@ -149,7 +149,7 @@ def compile_jar(stage, java, cp):
     tests = sorted((ROOT / "src/test/java").rglob("*.java"))
     subprocess.run([*javac, "-cp", jar.name, "-d", "tests", *tests], cwd=stage, check=True)
     for test, params in [("BundledCatalogTest", []), ("TradeRulesTest", [DATA / "membership.tsv"]),
-                         ("FindRulesTest", [DATA])]:
+                         ("FindRulesTest", [DATA]), ("LedgerTest", []), ("LedgerAudit", [])]:
         subprocess.run([java, "-Dstdout.encoding=UTF-8", "-ea", "-cp", jar.name + os.pathsep + "tests",
                         "greytrade." + test, *params], cwd=stage, check=True)
     return jar
