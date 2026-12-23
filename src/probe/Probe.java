@@ -35,7 +35,7 @@ public class Probe {
 
     @SuppressWarnings("unchecked")
     static ServerPlayer player(MinecraftServer server, int id) throws Exception {
-        var profile = new GameProfile(new UUID(9876, id), "Probe" + id);
+        var profile = new GameProfile(new UUID(id==7 ? 0 : 9876, id==7 ? 1 : id), "Probe" + id);
         var p = new ServerPlayer(server, server.overworld(), profile, ClientInformation.createDefault());
         var protection = ServerPlayer.class.getDeclaredField("spawnInvulnerableTime");
         protection.setAccessible(true);
@@ -295,6 +295,7 @@ public class Probe {
             }
         }
         if (count!=102) throw new IllegalStateException("count "+count);
+        TechProbe.run(p,factory);
         cmd(p," north",1);
         cmd(p," north pistol",1);
         cmd(p," trade 4 4 kit:tacz/taurus943 2",0);
@@ -322,6 +323,40 @@ public class Probe {
 
     static void run(MinecraftServer server) throws Exception {
         var level = server.overworld();
+        if (System.getProperty("tech")!=null) {
+            var p = player(server,7);
+            var slots = p.getInventory().items;
+            boolean restore = "restore".equals(System.getProperty("tech"));
+            boolean refund = "refund".equals(System.getProperty("tech"));
+            if (restore || refund) {
+                server.getPlayerList().load(p);
+                NeoForge.EVENT_BUS.post(new PlayerEvent.PlayerLoggedInEvent(p));
+            } else {
+                var factory = Class.forName("greytrade.Checkout").getDeclaredMethod("product",ServerPlayer.class,String.class);
+                factory.setAccessible(true);
+                TechProbe.run(p,factory);
+                cmd(p," tech",1);
+                cmd(p," tech extended_mag",1);
+                for (var row : java.nio.file.Files.readAllLines(java.nio.file.Path.of("tech.tsv"))) {
+                    if (!row.endsWith("OPEN")) cmd(p," trade 8 4 "+row.split("\t")[0]+" 1",0);
+                }
+                cmd(p," trade 8 4 tacz:stock_militech_b5 2",0);
+            }
+            int i=0;
+            for (var id : List.of("tacz:sight_coyote","tacz:laser_compact","tacz:extended_mag_3","tacz:stock_militech_b5")) {
+                if (refund && i==3) {
+                    cmd(p," trade 14 4 "+id+" 1",0);
+                    if (slots.stream().filter(s->!s.isEmpty()).count()!=3) throw new AssertionError("撤销后发货");
+                    System.out.println("REFUND_OK PROBE_DONE");
+                    return;
+                }
+                cmd(p," trade "+(8+2*i)+" 4 "+id+" 1",1);
+                if (!slots.get(i++).save(p.registryAccess()).toString().contains(id)) throw new AssertionError(id);
+            }
+            if (slots.stream().filter(s->!s.isEmpty()).count()!=4) throw new AssertionError("重复发货");
+            System.out.println((restore?"RESTORE":"TECH")+"_OK PROBE_DONE");
+            return;
+        }
         if (System.getProperty("northern")!=null) {
             north(server);
             System.out.println("NORTH_OK PROBE_DONE");

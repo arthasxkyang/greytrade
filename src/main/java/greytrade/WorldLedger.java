@@ -114,6 +114,10 @@ final class WorldLedger {
             check(previous.order.equals(order));
             return previous;
         }
+        if (order.action instanceof Market.Trade t) {
+            var part = Market.TECH.get(t.intent().key());
+            check(part==null || part.status()==Market.Status.OPEN);
+        }
         return apply(order, null);
     }
 

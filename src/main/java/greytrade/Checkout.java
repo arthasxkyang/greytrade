@@ -32,10 +32,10 @@ final class Checkout {
 
     static ItemStack product(ServerPlayer p, String key) {
         var quote = NORTH.get(key);
-        if (quote==null) return sample(key);
+        if (quote==null && !TECH.containsKey(key)) return sample(key);
         if (loaded()) {
             try {
-                var stack = North.make(p,key,quote);
+                var stack = quote==null ? North.attachment(key) : North.make(p,key,quote);
                 check(SAMPLES.get(key).digest().equals(digest(p,stack)));
                 return stack;
             }
@@ -133,6 +133,18 @@ final class Checkout {
             // S05 的未决交易把所有额外组件都按整栈记录，按原订单格式核对。
             boolean tagged = trade.before().contains("@") || trade.after().contains("@");
             var slots = snapshot(p,copy(p),tagged);
+            // 旧版订单可能同时包含带标签的枪和仅以摘要记录的配件。
+            if (tagged) {
+                var tokens = slots.split(",");
+                var expected = (marker.equals("before/"+ref) ? trade.before() : trade.after()).split(",");
+                for (int i=0;i<tokens.length;i++) {
+                    if (tokens[i].startsWith("@") && expected[i].startsWith("#")) {
+                        String key = tokens[i].substring(1,tokens[i].indexOf('~'));
+                        if (TECH.containsKey(key)) tokens[i] = "#"+SAMPLES.get(key).digest();
+                    }
+                }
+                slots = String.join(",",tokens);
+            }
             Result result = Result.CONFLICT;
             if (diskMatches(p,marker)) {
                 if (marker.equals("before/"+ref) && slots.equals(trade.before())) result = Result.CANCEL;
@@ -153,7 +165,7 @@ final class Checkout {
             case CONFLICT -> "证据冲突，冻结待核";
             case COMMIT -> "已成交";
         };
-        tell(p,status+" · 当时修订 "+a.revision()+" · "+a.credits()+" G · 许可 "+a.permits()+" · "+a.tiers());
+        tell(p,status+" · 当时修订 "+a.revision()+" · "+a.credits()+" G · 紫 "+a.memory().purple()+" 金 "+a.memory().gold()+" 红 "+a.memory().red()+" · 许可 "+a.permits()+" · "+a.tiers());
         return result==Result.COMMIT ? 1 : 0;
     }
 
@@ -177,6 +189,8 @@ final class Checkout {
             if (state.account().revision()!=rev) { tell(p,"账户已变化，请查看 /cargo"); return 0; }
             if (intent.key().equals(PERMIT))
                 return report(p,book.submit(new Order(id,ref,rev,new Trade(intent,"-","-"))));
+            var part = TECH.get(intent.key());
+            if (part!=null && part.status()!=Status.OPEN) throw new IllegalArgumentException("该配件暂停供应");
             var slots = copy(p);
             String before = snapshot(p,slots);
             var plan = quote(state,book.shop,intent,before);
@@ -215,6 +229,7 @@ final class Checkout {
                 case LOCKED -> "尚未解锁该枪械档位";
                 case WRONG_TIER -> "仅可升级本线下一档";
                 case NO_PERMIT -> "缺少绑定许可";
+                case NO_MEMORY -> "指定颜色的外部记忆不足";
                 case NO_CREDITS -> "G 不足";
                 case MISSING_ITEMS -> "主背包普通铁锭或钻石不足";
                 default -> "交易条件不符 "+ex.reason;

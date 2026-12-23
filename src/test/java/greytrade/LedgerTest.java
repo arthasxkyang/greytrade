@@ -45,6 +45,19 @@ public final class LedgerTest {
         var restored = new WorldLedger(path,catalog);
         assert restored.submit(sell).equals(receipt) && restored.state(id(1)).pouch().discovered().size()==3;
         assert restored.state(id(1)).account().revision()==8;
+        if (outcome==Outcome.EXTRACTED) {
+            int version = 8;
+            for (String key : List.of("tacz:laser_compact","tacz:extended_mag_3","tacz:stock_militech_b5")) {
+                var trade = new Market.Trade(new Market.Intent(4,key,1),MarketTest.slots(),MarketTest.slots(MarketTest.stack(key,1)));
+                var pending = restored.submit(order(version++,trade));
+                restored = new WorldLedger(path,catalog);
+                var cancel = order(version++,new Market.Resolve(pending.order().request(),Market.Result.CANCEL));
+                restored.submit(cancel);
+                restored = new WorldLedger(path,catalog);
+                var refunded = restored.submit(cancel).after();
+                assert refunded.credits()==1136 && refunded.memory().equals(new Memory(1,1,1));
+            }
+        }
     }
 
     public static void main(String[] args) throws Exception {

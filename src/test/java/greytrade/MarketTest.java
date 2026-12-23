@@ -53,6 +53,28 @@ public final class MarketTest {
             var next = Market.reserve(state,ledger.shop,new Trade(new Intent(4,id,1),slots(),slots(id+"="+offer.units())));
             assert next.credits()==Long.MAX_VALUE-offer.credits();
         }
+        int open = 0;
+        for (var entry : data.attachments().entrySet()) {
+            String id = entry.getKey();
+            var part = entry.getValue();
+            var cost = part.cost(2);
+            var buyer = new TradeRules.Account(PLAYER,0,2*part.credits(),0,a.tiers(),cost);
+            var funded = new State(buyer,state.pouch(),1);
+            var intent = new Intent(4,id,2);
+            var order = new Trade(intent,slots(),slots(stack(id,1),stack(id,1)));
+            var paid = Market.reserve(funded,ledger.shop,order);
+            assert paid.memory().equals(Memory.ZERO) && paid.credits()==0;
+            var held = new Receipt(request(0,order),buyer,paid,1,null);
+            assert Market.resolve(paid,held,Result.CANCEL).memory().equals(cost);
+            assert Market.resolve(paid,held,Result.CANCEL).credits()==buyer.credits();
+            assert Market.resolve(paid,held,Result.COMMIT).memory().equals(Memory.ZERO);
+            assert Market.resolve(paid,held,Result.CONFLICT).memory().equals(Memory.ZERO);
+            LedgerTest.reject(()->Market.reserve(funded,ledger.shop,new Trade(intent,slots(),slots(stack(id,2)))));
+            LedgerTest.reject(()->Market.reserve(funded,ledger.shop,new Trade(intent,slots(),slots(id+"=1",id+"=1"))));
+            if (TECH.get(id).status()==Status.OPEN) open++;
+        }
+        assert open==112;
+        System.out.println("泰克 126 项双件扣款、三色撤销、冲突保留与组件校验通过，112 项开放");
         var all = new EnumMap<>(rich.tiers());
         for (var type : TradeRules.Weapon.values()) all.put(type,1);
         var veteran = new State(new TradeRules.Account(PLAYER,0,Long.MAX_VALUE,20,all,a.memory()),state.pouch(),1);

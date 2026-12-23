@@ -126,6 +126,7 @@ def resources():
         "greytrade.mixins.json": (ROOT / "src/main/resources/greytrade.mixins.json").read_text("utf8").encode("utf8"),
         "META-INF/MANIFEST.MF": b"Manifest-Version: 1.0\r\nFMLModType: MOD\r\n\r\n",
         "META-INF/neoforge.mods.toml": MODS.read_text("utf8").encode("utf8"),
+        "greytrade/catalog/tech.tsv": (ROOT / "src/main/resources/tech.tsv").read_text("utf8").encode("utf8"),
         "greytrade/catalog/north.tsv": (ROOT / "src/main/resources/north.tsv").read_text("utf8").encode("utf8"),
         "greytrade/catalog/quotes.tsv": quotes.getvalue().encode("utf8"),
     }
@@ -167,6 +168,7 @@ def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--server", type=Path, default=Path.home() / "Downloads/你好新蒸程1.8-Server.exe")
     parser.add_argument("--runtime", type=Path, default=default_runtime())
+    parser.add_argument("--tech", action="store_true", help="单独诊断 TaCZ Tweaks 配件和交易恢复")
     parser.add_argument("--north", action="store_true", help="只运行北方交易与重启检查")
     parser.add_argument("--equipment", action="store_true", help="隔离核验九件扩展装备")
     parser.add_argument("--probe", action="store_true", help="隔离对照 Lootr 原物和首开记录")
@@ -175,8 +177,13 @@ def main():
     DEV.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=DEV, prefix="build-") as folder:
         stage = Path(folder)
-        java, cp = prepare(opts.server, opts.runtime, stage, opts.smoke or opts.probe or opts.equipment or opts.north)
+        java, cp = prepare(opts.server, opts.runtime, stage, opts.smoke or opts.probe or opts.equipment or opts.north or opts.tech)
         jar = compile_jar(stage, java, cp)
+        if opts.tech:
+            from probe import compare
+            require(not (opts.probe or opts.smoke or opts.equipment or opts.north), "泰克诊断使用独立实例")
+            compare(stage, java, cp, jar, opts.server, tech=True)
+            return
         if opts.north:
             from probe import compare
             require(not (opts.probe or opts.smoke or opts.equipment), "北方单测使用独立实例")

@@ -4,25 +4,45 @@ import java.util.*;
 import static greytrade.TradeRules.*;
 import static greytrade.WorldLedger.check;
 
-/** 北方组件栈按完整 ID 和单件组件摘要识别，其他特殊物品只保留摘要。 */
+/** 北方枪弹和泰克配件按完整 ID 和单件组件摘要识别，其他特殊物品只保留摘要。 */
 final class Market {
     private static BundledCatalog bundled() {
         try { return BundledCatalog.load(); }
         catch (java.io.IOException ex) { throw new java.io.UncheckedIOException(ex); }
     }
 
+    enum Status { OPEN, HIDDEN, SPECIAL, EXPLOSIVE }
+    enum Slot {
+        SCOPE("瞄具"), MUZZLE("枪口"), GRIP("握把"), STOCK("枪托"), LASER("激光"), EXTENDED_MAG("弹匣");
+        final String label;
+        Slot(String label) { this.label = label; }
+    }
+    record Part(Slot slot, Status status) {}
+    static final Map<String,Part> TECH;
     static final Map<String,BundledCatalog.Quote> NORTH;
     static final Map<String,BundledCatalog.Sample> SAMPLES;
     static final Map<String,String> SAMPLE_IDS;
     static {
         var data = bundled();
-        SAMPLES = data.samples();
+        var samples = new HashMap<>(data.samples());
         var ids = new HashMap<String,String>();
         var quotes = new TreeMap<String,BundledCatalog.Quote>();
-        SAMPLES.forEach((id,sample)->{
+        samples.forEach((id,sample)->{
             ids.put(sample.digest(),id);
             quotes.put(id,data.quotes().get(id));
         });
+        var parts = new TreeMap<String,Part>();
+        try {
+            for (String row : BundledCatalog.rows("tech.tsv")) {
+                var f = row.split("\t",-1);
+                check(f.length==5 && f[2].equals("1") && f[3].matches("[0-9a-f]{64}"));
+                check(parts.put(f[0],new Part(Slot.valueOf(f[1]),Status.valueOf(f[4])))==null);
+                check(samples.put(f[0],new BundledCatalog.Sample(1,f[3]))==null && ids.put(f[3],f[0])==null);
+            }
+        } catch (java.io.IOException ex) { throw new java.io.UncheckedIOException(ex); }
+        check(parts.keySet().equals(data.attachments().keySet()));
+        TECH = Collections.unmodifiableMap(parts);
+        SAMPLES = Map.copyOf(samples);
         SAMPLE_IDS = Map.copyOf(ids);
         NORTH = Map.copyOf(quotes);
     }
@@ -35,7 +55,7 @@ final class Market {
             if (q.kind()==BundledCatalog.Kind.GOODS && !id.equals(PERMIT))
                 offers.put(id,new Offer(q.price(),q.count(),null));
         });
-        return new Catalog(PRICE,data.membership(),offers,Map.of());
+        return new Catalog(PRICE,data.membership(),offers,data.attachments());
     }
 
     record Intent(long price, String key, int quantity) {
@@ -119,7 +139,7 @@ final class Market {
             if (b[i].equals(a[i])) continue;
             String token = (b[i].equals("-") ? a[i] : b[i]).split("=")[0];
             String id = token.startsWith("@") ? token.substring(1,token.indexOf('~')) : token;
-            check(token.startsWith("@")==NORTH.containsKey(id));
+            check(token.startsWith("@")==SAMPLES.containsKey(id));
             if (NORTH.containsKey(id) && NORTH.get(id).level()!=null) check(a[i].endsWith("=1") && b[i].equals("-"));
             check(plan.take().containsKey(id) || plan.give().containsKey(id));
             int from = b[i].equals("-") ? 0 : Integer.parseInt(b[i].split("=")[1]);
@@ -134,12 +154,14 @@ final class Market {
         long g = a.credits(), permits = a.permits();
         var tiers = new EnumMap<>(a.tiers());
         var t = (Trade)held.order().action();
+        var memory = a.memory();
         if (result==Result.CANCEL) {
+            memory = memory.plus(held.before().memory().minus(held.after().memory()));
             g = Math.addExact(g,held.before().credits()-held.after().credits());
             permits = Math.addExact(permits,held.before().permits()-held.after().permits());
         } else if (result==Result.COMMIT && t.intent.operation() instanceof Upgrade(Level level)) {
             tiers.put(level.type(),level.tier());
         }
-        return new Account(a.owner(),Math.incrementExact(a.revision()),g,permits,tiers,a.memory());
+        return new Account(a.owner(),Math.incrementExact(a.revision()),g,permits,tiers,memory);
     }
 }

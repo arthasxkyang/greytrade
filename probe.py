@@ -8,14 +8,14 @@ from zipfile import ZipFile
 from build import ROOT, DEV, WIN_ARGS, archive_data, require
 
 
-def compare(stage, java, cp, jar, server, *, equipment=False, north_only=False):
+def compare(stage, java, cp, jar, server, *, equipment=False, north_only=False, tech=False):
     require("eula=true" in (stage / "eula.txt").read_text("utf8").splitlines(), "未配置许可")
     mods = stage / "mods"
     mods.mkdir()
     shutil.copyfile(stage / "lootr.jar", mods / "lootr.jar")
     subprocess.run(["javac", "--release", "21", "-encoding", "UTF-8", "-proc:none",
                     "-Xlint:all,-classfile", "-Werror", "-cp", cp, "-d", "probe",
-                    ROOT / "src/probe/Probe.java"], cwd=stage, check=True)
+                    ROOT / "src/probe/Probe.java", ROOT / "src/probe/TechProbe.java"], cwd=stage, check=True)
     fixtures = {"data/nova_structures/item_modifier/loot_modifier.json",
                 "data/nova_structures/loot_table/chests/dungeon_2.json",
                 "data/philipsruins/loot_table/chest/ancient_ruins_loot.json",
@@ -57,6 +57,10 @@ def compare(stage, java, cp, jar, server, *, equipment=False, north_only=False):
                            cwd=stage, input=b"stop\n", stdout=out, stderr=subprocess.STDOUT, check=True, timeout=150)
         text = log.read_text("utf8", errors="replace")
         errors = [line for line in text.splitlines() if "/ERROR]" in line]
+        if tech and len(errors)==1 and "ProtectionEnchantmentMixin from mod tacztweaks" in text and errors[0].strip().endswith(
+                "[common.asm.RuntimeDistCleaner/DISTXFORM]: Attempted to load class net/minecraft/client/Minecraft for invalid dist DEDICATED_SERVER"):
+            print("Tweaks 客户端 Minecraft 混入报错，仅诊断配件行为，专服兼容性未通过")
+            errors.clear()
         if equipment and len(errors)==1 and "legendary_monsters.mixins.json:CameraInvoker" in text and errors[0].strip().endswith(
                 "[common.asm.RuntimeDistCleaner/DISTXFORM]: Attempted to load class net/minecraft/client/Camera for invalid dist DEDICATED_SERVER"):
             print("扩展诊断仅核对注册和禁售，传奇怪物客户端 Camera 混入报错，不能判定专服兼容")
@@ -80,17 +84,22 @@ def compare(stage, java, cp, jar, server, *, equipment=False, north_only=False):
         (folder / "greytrade/backup.tsv").write_bytes(data)
         (folder / "greytrade.head").write_text(hashlib.sha256(data).hexdigest())
 
-    if not equipment and not north_only:
+    if not equipment and not north_only and not tech:
         control = launch("control", "control")
     shutil.copyfile(jar, mods / jar.name)
     with ZipFile(jar) as package:
-        for name in ("quotes","membership"):
+        for name in ("quotes","membership","attachments","tech"):
             (stage / (name+".tsv")).write_bytes(package.read("greytrade/catalog/"+name+".tsv"))
     with ZipFile(server) as original:
         for name in original.namelist():
             if equipment and name.endswith(".jar") and "/mods/" in name and any(
                     key in name for key in ("legendary_monsters-", "mianbaos_modernwarfare-", "geckolib-neoforge-")):
                 (mods / name.rsplit("/",1)[1]).write_bytes(archive_data(original,name))
+            if (tech and "/mods/" in name and name.endswith(".jar") and any(
+                    key in name for key in ("tacz-tweaks-", "kotlinforforge-", "yet_another_config_lib_v3-"))):
+                (mods / name.rsplit("/",1)[1]).write_bytes(archive_data(original,name))
+            if name.partition("/")[2] in ("config/tacz-server.toml","config/tacztweaks.json","config/tacz-common.toml"):
+                (stage / name.partition("/")[2]).write_bytes(archive_data(original,name))
             if name.endswith("create-1.21.1-6.0.10.jar"):
                 (mods / "create.jar").write_bytes(archive_data(original,name))
             if name.partition("/")[2].startswith("tacz/") and not name.endswith("/"):
@@ -99,9 +108,34 @@ def compare(stage, java, cp, jar, server, *, equipment=False, north_only=False):
                 target.parent.mkdir(exist_ok=True, parents=True)
                 target.write_bytes(archive_data(original,name))
     shutil.copyfile(stage / "tacz.jar", mods / "tacz.jar")
+    if tech:
+        config_text = (stage / "config/tacztweaks.json").read_text("utf8")
+        require('"attachmentCompatibilityCheckFix": true' in config_text and
+                '"dynamicAttachmentSlots": false' in config_text and
+                "ExplosiveAmmoDestroysBlock = true" in (stage / "config/tacz-common.toml").read_text("utf8"), "原包配置变化")
+        shutil.copytree(stage / "colors-DIED",stage / "tech")
+        launch("tech","tech",extra=("-Dtech=buy",))
+        audit_tech(prefix.with_name(prefix.name+"tech.log"))
+        rows = orders("tech")
+        require(len(rows)==16 and rows[-1].split("\t")[-1]=="716,0,0,0", "泰克结余")
+        omit_confirmation(stage / "tech")
+        shutil.copytree(stage / "tech",stage / "refund")
+        old, = (stage / "refund/playerdata").glob("*1.dat_old")
+        shutil.copyfile(old,old.with_suffix(".dat"))
+        launch("refund","refund",extra=("-Dtech=refund",))
+        canceled = orders("refund")
+        require(canceled[:-1]==rows[:-1] and canceled[-1].split("\t")[5]=="CANCEL" and
+                canceled[-1].split("\t")[-1]==rows[-2].split("\t")[-2], "泰克撤销未原样退回 G 和记忆")
+        print("泰克交付前存档恢复，原单 G 和红色记忆退还通过")
+        launch("tech","restore",extra=("-Dtech=restore",))
+        repaired = orders("tech")
+        require(rows[:-1]==repaired[:-1] and rows[-1].split("\t")[2:]==repaired[-1].split("\t")[2:], "泰克补回执")
+        print("泰克三色交易、四件交付和补确认通过")
+        return
     shutil.copytree(stage / "market", stage / "north")
     launch("north","north",extra=("-Dnorthern=north",))
     from checks.north_audit import audit
+    audit_tech(prefix.with_name(prefix.name+"north.log"))
     audit(prefix.with_name(prefix.name+"north.log"))
     if equipment:
         log = prefix.with_name(prefix.name+"north.log").read_text("utf8",errors="replace")
@@ -188,3 +222,19 @@ def compare(stage, java, cp, jar, server, *, equipment=False, north_only=False):
     (mods / "probe.jar").unlink()
     config.write_text("[conversion]\nrandomise_seed = true\n")
     print("首开对照通过，17 次菜单逐格一致，9 件货物，旧库存和异常配置无发放")
+
+
+def audit_tech(log):
+    source = json.loads((ROOT / "outputs/steam-181/grey-trade/data/attachment_source.json").read_text("utf8"))
+    samples = {f[0]: f[1:] for f in (line.split("\t") for line in (ROOT / "src/main/resources/tech.tsv").read_text().splitlines())}
+    lines = log.read_text("utf8",errors="replace").splitlines()
+    rows = [line.split(" ") for line in lines if line.startswith("TECH ")]
+    observed = {key:(slot,n,h,set(guns.split(","))-{""}) for _,key,slot,n,h,guns in rows}
+    require(len(rows)==len(observed)==len(samples)==126 and sum(len(v[-1]) for v in observed.values())==2723, "配件关系数量")
+    for a in source["attachments"]:
+        key = a["id"]
+        status = ("SPECIAL" if not a["guns"] else "HIDDEN" if a["hidden"] else
+                  "EXPLOSIVE" if "explosion" in a["stats"] else "OPEN")
+        slot,n,h,state = samples[key]
+        require(state==status and slot==a["type"].upper() and observed[key]==(slot,n,h,set(a["guns"])),key)
+    print("126 件组件、槽位与 2723 对装卸核对通过", [l for l in lines if l.startswith("BLAST ")])

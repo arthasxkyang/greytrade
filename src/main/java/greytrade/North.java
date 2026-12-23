@@ -10,6 +10,16 @@ import static greytrade.WorldLedger.check;
 
 /** 只在 TaCZ 已加载时调用。每次交易重新读取当前枪包。 */
 final class North {
+    static ItemStack attachment(String key) {
+        var id = ResourceLocation.parse(key);
+        TimelessAPI.getCommonAttachmentIndex(id).orElseThrow();
+        var stack = AttachmentItemBuilder.create().setId(id).setCount(1).build();
+        var part = IAttachment.getIAttachmentOrNull(stack);
+        check(stack.getCount()==1 && stack.getMaxStackSize()==1 && id.equals(part.getAttachmentId(stack))
+                && part.getType(stack).name().equals(Market.TECH.get(key).slot().name()));
+        return stack;
+    }
+
     static ItemStack make(ServerPlayer p, String key, BundledCatalog.Quote q) {
         var id = ResourceLocation.parse(key);
         if (q.kind()==BundledCatalog.Kind.AMMO) {

@@ -289,6 +289,36 @@ public final class Trips {
             }));
         }
         cmd.then(north);
+        var tech = Commands.literal("tech").executes(c -> {
+            tell(c.getSource().getPlayerOrException(),"泰克 · /cargo tech scope 瞄具、muzzle 枪口、grip 握把、stock 枪托、laser 激光、extended_mag 弹匣");
+            return 1;
+        });
+        for (var slot : Market.Slot.values()) {
+            tech.then(Commands.literal(slot.name().toLowerCase(Locale.ROOT)).executes(c -> {
+                var p = c.getSource().getPlayerOrException();
+                var a = book.state(p.getUUID()).account();
+                tell(p,"/cargo trade "+a.revision()+" "+Market.PRICE+" 配件ID 件数 · "+a.credits()
+                        +" G · 紫 "+a.memory().purple()+" 金 "+a.memory().gold()+" 红 "+a.memory().red());
+                Market.TECH.forEach((id,part)->{
+                    if (part.slot()!=slot) return;
+                    var q = catalog.attachments().get(id);
+                    String status = switch (part.status()) {
+                        case OPEN -> "";
+                        case SPECIAL -> " · 无适配枪械，暂停供应";
+                        case HIDDEN -> " · 隐藏件，暂停供应";
+                        case EXPLOSIVE -> " · 爆炸影响待核，暂停供应";
+                    };
+                    if (status.isEmpty()) {
+                        try { Checkout.product(p,id); }
+                        catch (IllegalArgumentException ex) { status = " · 枪包异常，暂停供应"; }
+                    }
+                    tell(p,slot.label+" "+id+" T"+q.tier()+" · "+q.credits()+" G"
+                            +List.of(" + 红 1"," + 金 1"," + 紫 1","").get(q.tier())+status);
+                });
+                return 1;
+            }));
+        }
+        cmd.then(tech);
         cmd.then(Commands.literal("shop").executes(c -> {
             var p = c.getSource().getPlayerOrException();
             var a = book.state(p.getUUID()).account();
