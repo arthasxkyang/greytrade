@@ -2,6 +2,9 @@ package probe;
 
 import com.mojang.authlib.GameProfile;
 import java.util.*;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.minecraft.world.level.Level;
 import net.minecraft.core.*;
 import net.minecraft.core.registries.*;
 import net.minecraft.network.Connection;
@@ -33,8 +36,12 @@ public class Probe {
     static ServerPlayer player(MinecraftServer server, int id) throws Exception {
         var profile = new GameProfile(new UUID(9876, id), "Probe" + id);
         var p = new ServerPlayer(server, server.overworld(), profile, ClientInformation.createDefault());
+        var protection = ServerPlayer.class.getDeclaredField("spawnInvulnerableTime");
+        protection.setAccessible(true);
+        protection.setInt(p,0);
         var network = new Connection(PacketFlow.SERVERBOUND);
         p.connection = new ServerGamePacketListenerImpl(server, network, p, CommonListenerCookie.createInitial(profile, false)) {
+            @Override public boolean isAcceptingMessages() { return true; }
             @Override public void send(net.minecraft.network.protocol.Packet<?> packet) {}
         };
         var field = PlayerList.class.getDeclaredField("playersByUUID");
@@ -64,6 +71,59 @@ public class Probe {
         p.closeContainer();
     }
 
+    static void cmd(ServerPlayer p, String suffix, int expected) throws Exception {
+        int n = p.getServer().getCommands().getDispatcher().execute("cargo"+suffix,p.createCommandSourceStack());
+        if (n!=expected) throw new IllegalStateException(suffix+" returned "+n);
+    }
+
+    static void ticks(MinecraftServer server, int count) {
+        for (int i=0;i<count;i++) NeoForge.EVENT_BUS.post(new ServerTickEvent.Post(()->true,server));
+    }
+
+    static void travel(MinecraftServer server, ServerPlayer a, ServerPlayer b) throws Exception {
+        var level = server.overworld();
+        a.setPos(209.5,69,76.5);
+        cmd(a,"",1);
+        cmd(a," deliver",1);
+        ticks(server,99);
+        a.setPos(222,69,76.5);
+        ticks(server,1);
+        a.setPos(209.5,69,76.5);
+        cmd(a," deliver",1);
+        NeoForge.EVENT_BUS.post(new PlayerEvent.PlayerLoggedOutEvent(a));
+        ticks(server,101);
+        cmd(a," deliver",1);
+        NeoForge.EVENT_BUS.post(new PlayerEvent.PlayerChangedDimensionEvent(a,Level.OVERWORLD,Level.NETHER));
+        ticks(server,101);
+        cmd(a," deliver",1);
+        var mob = new net.minecraft.world.entity.monster.Zombie(level);
+        if (!a.hurt(a.damageSources().mobAttack(mob),2)) throw new IllegalStateException("no damage");
+        var clone = player(server,1);
+        NeoForge.EVENT_BUS.post(new PlayerEvent.Clone(clone,a,true));
+        a = clone;
+        a.setPos(209.5,69,76.5);
+        server.getWorldData().overworldData().setGameTime(level.getGameTime()+299);
+        cmd(a," deliver",0);
+        server.getWorldData().overworldData().setGameTime(level.getGameTime()+1);
+        cmd(a," deliver",1);
+        if (!mob.hurt(a.damageSources().playerAttack(a),2)) throw new IllegalStateException("no attack");
+        cmd(a," deliver",0);
+        server.getWorldData().overworldData().setGameTime(level.getGameTime()+300);
+        cmd(a," deliver",1);
+        ticks(server,99);
+        cmd(a," sell 17 all",0);
+        ticks(server,1);
+        String item = System.getProperty("firstItem");
+        cmd(a," sell 17 "+item,1);
+        cmd(a," sell 17 "+item,1);
+        cmd(a," sell 17 all",0);
+        cmd(a," sell 18 all",1);
+        cmd(a," album",1);
+        b.setPos(209.5,69,76.5);
+        cmd(b," deliver",1);
+        System.out.println("TRAVEL_OK");
+    }
+
     static void run(MinecraftServer server) throws Exception {
         var level = server.overworld();
         var a = player(server, 1);
@@ -73,6 +133,25 @@ public class Probe {
         if (level.getBlockEntity(pos) != null) {
             click(a, pos);
             click(a, pos.east(3));
+            if (Boolean.getBoolean("direct")) {
+                cmd(a," deliver",1);
+                cmd(a," sell 17 all",1);
+                System.out.println("DIRECT_OK");
+            }
+            if (Boolean.getBoolean("travel")) travel(server,a,b);
+            if (Boolean.getBoolean("death")) {
+                ticks(server,105);
+                cmd(a," sell 18 all",1);
+                cmd(b," sell 3 all",0);
+                b.hurt(b.damageSources().genericKill(),Float.MAX_VALUE);
+                if (b.isAlive()) throw new IllegalStateException("survived");
+                b = player(server,2);
+                b.hurt(b.damageSources().genericKill(),Float.MAX_VALUE);
+                b = player(server,2);
+                cmd(b," sell 3 all",1);
+                cmd(b," sell 3 all",1);
+                System.out.println("DEATH_OK");
+            }
             System.out.println("PROBE_RESTART");
             return;
         }

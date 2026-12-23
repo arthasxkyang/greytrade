@@ -16,8 +16,41 @@ public final class LedgerTest {
     static UUID id(int n) { return new UUID(0, n); }
     static Order order(int n, Action action) { return new Order(id(1), id(n + 10), n, action); }
 
+    private static void colors(Catalog catalog, Outcome outcome) throws Exception {
+        Path path = Files.createDirectory(Path.of("colors-"+outcome));
+        var ledger = new WorldLedger(path,catalog);
+        int rev = 0;
+        for (String key : List.of("spindle","recorder","dossier")) {
+            var item = catalog.items().stream().filter(f -> f.id().endsWith("/"+key)).findFirst().orElseThrow();
+            int index = catalog.items().indexOf(item);
+            var rule = catalog.rules().entrySet().stream().filter(e -> e.getValue().weight(index)>0)
+                    .findFirst().orElseThrow();
+            int roll = 0;
+            for (int i=0;i<index;i++) roll += rule.getValue().weight(i);
+            var box = new Box(DIMENSION,Set.of(id(100+rev)),Set.of((long)rev),rule.getKey(),roll);
+            var held = ledger.submit(order(rev++,new Reserve(box,true)));
+            assert item.equals(held.award());
+            if (rev<5) ledger.submit(order(rev++,new Confirm(held.order().request())));
+        }
+        var finish = order(rev++,new Finish(outcome));
+        var ended = ledger.submit(finish);
+        assert ended.after().credits()==0 && ended.after().memory().equals(Memory.ZERO);
+        ledger = new WorldLedger(path,catalog);
+        ledger.recoverOpenings();
+        assert ledger.submit(finish).equals(ended);
+        assert ledger.state(id(1)).pouch().pending().isEmpty();
+        var sell = order(7,new Sell(Optional.empty()));
+        var receipt = ledger.submit(sell);
+        assert receipt.after().credits()==1136 && receipt.after().memory().equals(new Memory(1,1,1));
+        var restored = new WorldLedger(path,catalog);
+        assert restored.submit(sell).equals(receipt) && restored.state(id(1)).pouch().discovered().size()==3;
+        assert restored.state(id(1)).account().revision()==8;
+    }
+
     public static void main(String[] args) throws Exception {
         var catalog = BundledCatalog.load().loot();
+        for (var outcome : Outcome.values()) colors(catalog,outcome);
+        System.out.println("三色货单跨重启迟到确认、两种结算与回执复查通过，1136 G，紫金红各 1");
         var source = catalog.rules().keySet().iterator().next();
         var box = new Box(DIMENSION, Set.of(id(3), id(4)), Set.of(1L, 2L), source, 999999);
         var world = Files.createDirectory(Path.of("smoke"));

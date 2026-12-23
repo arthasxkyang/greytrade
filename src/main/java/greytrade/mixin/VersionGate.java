@@ -16,7 +16,7 @@ public final class VersionGate implements IMixinConfigPlugin {
         if (!enabled) System.getLogger("greytrade").log(System.Logger.Level.WARNING,
                 "Lootr 版本未验证，停用首开发放");
     }
-    public boolean shouldApplyMixin(String target, String mixin) { return enabled; }
+    public boolean shouldApplyMixin(String target, String mixin) { return enabled || mixin.endsWith(".DeathMixin"); }
     public String getRefMapperConfig() { return null; }
     public List<String> getMixins() { return null; }
     public void acceptTargets(Set<String> targets, Set<String> others) {}

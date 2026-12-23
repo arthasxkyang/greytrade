@@ -40,7 +40,7 @@ def compare(stage, java, cp, jar, server):
     config.parent.mkdir(exist_ok=True)
     prefix = DEV / (stage.name + "-probe-")
 
-    def launch(world, label, *, team=False, refresh=False, restart=False):
+    def launch(world, label, *, team=False, refresh=False, restart=False, extra=()):
         config.write_text("[conversion]\nrandomise_seed = false\n[team]\nteam_loot = "
                           + str(team).lower() + "\n[refresh]\nrefresh_all = " + str(refresh).lower() + "\n")
         (stage / "server.properties").write_text(
@@ -51,12 +51,14 @@ def compare(stage, java, cp, jar, server):
         log = prefix.with_name(prefix.name + label + ".log")
         print("首开对照", log, flush=True)
         with log.open("xb") as out:
-            subprocess.run([java, "-Xmx2g", "-XX:ActiveProcessorCount=4", "-Dfile.encoding=UTF-8",
+            subprocess.run([java, *extra, "-Xmx2g", "-XX:ActiveProcessorCount=4", "-Dfile.encoding=UTF-8",
                             "-Dstdout.encoding=UTF-8", "-Dstderr.encoding=UTF-8", "@" + WIN_ARGS, "nogui"],
                            cwd=stage, input=b"stop\n", stdout=out, stderr=subprocess.STDOUT, check=True, timeout=150)
         text = log.read_text("utf8", errors="replace")
         require(("PROBE_RESTART" if restart else "PROBE_DONE") in text and "All dimensions are saved" in text
                 and "/ERROR]" not in text and "127.0.0.1:" in text, str(log))
+        if extra:
+            require(label.upper()+"_OK" in text, str(log))
         return [line for line in text.splitlines() if line.startswith("PROBE ")]
 
     def orders(world):
@@ -78,6 +80,21 @@ def compare(stage, java, cp, jar, server):
                 "身份、别名或确认错误")
     require(launch("active", "restart", restart=True) == control[3:5], "重启后原物变化")
     require(orders("active") == rows, "重启后账本变化")
+    shutil.copytree(stage / "active",stage / "direct")
+    (stage / "active/greytrade-mode.txt").write_text("r2000")
+    first = rows[0].split("\t")[-3].split(",")[0].split("/")[-1]
+    launch("active", "travel", restart=True, extra=("-Dtravel=true", "-DfirstItem="+first))
+    launch("active", "death", restart=True, extra=("-Ddeath=true",))
+    history = [row.split("\t") for row in orders("active")]
+    require([r[3] for r in history[18:]] == ["finish","sell","sell","finish","sell"]
+            and history[18][4] == "EXTRACTED" and history[21][4] == "DIED", "结算重复或遗漏")
+    for player, sale in (("1",20),("2",22)):
+        goods = [r[-3].split(",") for r in history if r[0].endswith(player) and r[3]=="opened"]
+        expected = [sum(int(f[2]) for f in goods), *(sum(f[3]==color for f in goods) for color in "紫金红")]
+        require(history[sale][-1] == ",".join(map(str,expected)), "原价或记忆不符")
+    print("读条、冷却、重启、连续阵亡、回执重放和逐件全价对照通过")
+    launch("direct", "direct", restart=True, extra=("-Ddirect=true",))
+    require(orders("direct")[-1].split("\t")[-1] == history[20][-1], "直接结算差异")
     require(launch("control", "old", restart=True) == control[3:5], "旧库存原物变化")
     require(not orders("control"), "旧库存追赠")
     for mode in ("team", "refresh"):
