@@ -18,7 +18,7 @@ final class WorldLedger {
             check(roll >= 0 && roll < PPM);
         }
     }
-    sealed interface Action permits Reserve, Confirm, Finish, Sell {}
+    sealed interface Action permits Reserve, Confirm, Finish, Sell, Market.Trade, Market.Resolve {}
     record Reserve(Box box, boolean witnessed) implements Action {
         Reserve(Box box) { this(box, false); }
     }
@@ -45,9 +45,15 @@ final class WorldLedger {
     private final Map<Alias, Ticket> aliases = new HashMap<>();
     private final Map<Ticket, Receipt> unresolved = new HashMap<>();
     private boolean failed;
+    final TradeRules.Catalog shop;
+    private final Map<UUID,Receipt> orders = new HashMap<>();
+    private final Map<Ticket,Receipt> results = new HashMap<>();
+    synchronized Receipt outstanding(UUID id) { return orders.get(id); }
+    synchronized Receipt result(Ticket key) { return results.get(key); }
 
     WorldLedger(Path world, Catalog catalog) throws IOException {
         this.catalog = catalog;
+        shop = Market.catalog(BundledCatalog.load());
         journal = new Journal(world);
         for (String line : journal.rows()) {
             var order = Journal.parse(line);
@@ -78,7 +84,7 @@ final class WorldLedger {
     synchronized Receipt receipt(Ticket ticket) { return receipts.get(ticket); }
     synchronized String status() {
         return failed ? "账本已停用，需核查" : "账本 " + journal.id + "，账户 " + players.size()
-                + "，订单 " + receipts.size() + "，待核 " + unresolved.size();
+                + "，订单 " + receipts.size() + "，待核 " + (unresolved.size()+orders.size());
     }
 
     synchronized void verify() throws IOException {
@@ -117,11 +123,14 @@ final class WorldLedger {
         State old = state(player);
         Account a = old.account;
         check(a.revision() == order.revision);
+        if (orders.containsKey(player) && !(order.action instanceof Market.Resolve))
+            check(a.revision()<Long.MAX_VALUE-1);
         Pouch pouch = old.pouch;
         long trip = old.trip;
         long credits = a.credits();
         Memory memory = a.memory();
         Find award = null;
+        Account market = null;
         switch (order.action) {
             case Reserve(Box box, boolean witnessed) -> {
                 check(available(player, box));
@@ -146,6 +155,15 @@ final class WorldLedger {
                 check(pouch != old.pouch || hasReservation);
                 trip = Math.incrementExact(trip);
             }
+            case Market.Trade t -> {
+                check(!orders.containsKey(player));
+                market = Market.reserve(old,shop,t);
+            }
+            case Market.Resolve(UUID ref, Market.Result result) -> {
+                var held = orders.get(player);
+                check(held!=null && held.order.request.equals(ref) && !results.containsKey(new Ticket(player,ref)));
+                market = Market.resolve(a,held,result);
+            }
             case Sell(Optional<Find> one) -> {
                 var sale = one.isPresent() ? redeemOne(pouch, player, pouch.revision(), one.get())
                         : redeem(pouch, player, pouch.revision());
@@ -155,21 +173,36 @@ final class WorldLedger {
                 pouch = sale.next();
             }
         }
-        Account next = new Account(player, Math.incrementExact(a.revision()), credits, a.permits(), a.tiers(), memory);
+        Account next = market!=null ? market : new Account(player, Math.incrementExact(a.revision()), credits, a.permits(), a.tiers(), memory);
         var receipt = new Receipt(order, a, next, old.trip, award);
         String row = Journal.encode(receipt);
         if (replay != null) check(row.equals(replay));
-        else try {
-            journal.append(row);
-        } catch (IOException | RuntimeException e) {
-            failed = true;
-            throw e;
+        else {
+            int outstanding = 0;
+            for (var held : orders.values()) {
+                var open = held.order();
+                if (!results.containsKey(new Ticket(open.player(),open.request()))) outstanding++;
+            }
+            if (order.action instanceof Market.Trade t && !t.before().equals("-")) outstanding++;
+            if (order.action instanceof Market.Resolve) outstanding--;
+            journal.requireSpace(row,outstanding);
+            try {
+                journal.append(row,outstanding);
+            } catch (IOException | RuntimeException e) {
+                failed = true;
+                throw e;
+            }
         }
         if (order.action instanceof Reserve(Box box, boolean witnessed)) {
             keys(player, box).forEach(key -> aliases.put(key, ticket));
             unresolved.put(ticket, receipt);
         } else if (order.action instanceof Confirm(UUID ref)) {
             unresolved.remove(new Ticket(player, ref));
+        }
+        if (order.action instanceof Market.Trade t && !t.before().equals("-")) orders.put(player,receipt);
+        if (order.action instanceof Market.Resolve(UUID ref, Market.Result result)) {
+            results.put(new Ticket(player,ref),receipt);
+            if (result!=Market.Result.CONFLICT) orders.remove(player);
         }
         players.put(player, new State(next, pouch, trip));
         receipts.put(ticket, receipt);

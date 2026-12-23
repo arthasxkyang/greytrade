@@ -1,1 +1,1 @@
-{"required":false,"plugin":"greytrade.mixin.VersionGate","minVersion":"0.8","package":"greytrade.mixin","compatibilityLevel":"JAVA_21","mixins":["DeathMixin","FillMixin","StoreMixin","UseMixin","OpenMixin"]}
+{"required":false,"plugin":"greytrade.mixin.VersionGate","minVersion":"0.8","package":"greytrade.mixin","compatibilityLevel":"JAVA_21","mixins":["PlayerSave","DeathMixin","FillMixin","StoreMixin","UseMixin","OpenMixin"]}

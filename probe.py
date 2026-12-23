@@ -1,5 +1,6 @@
 """同一原包分别运行无归航贸易、启用、重启和异常配置的专服。"""
 import io
+import hashlib
 import json
 import shutil
 import subprocess
@@ -66,6 +67,32 @@ def compare(stage, java, cp, jar, server):
 
     control = launch("control", "control")
     shutil.copyfile(jar, mods / jar.name)
+    with ZipFile(jar) as package:
+        for name in ("quotes","membership"):
+            (stage / (name+".tsv")).write_bytes(package.read("greytrade/catalog/"+name+".tsv"))
+    launch("market","market",extra=("-Dmarket=market",))
+    original = orders("market")
+    players = {i: [row.split("\t") for row in original if row.split("\t")[0].endswith(i)] for i in ("3","4")}
+    require(players["4"][-1][5]=="CONFLICT" and len(players["4"])==34+56+60+2,"存档异常未隔离")
+    require([r[3] for r in players["3"][4:]]==["trade","trade","resolve","trade","resolve"],"交易流水")
+    for label in ("commit","cancel","conflict","receipt"):
+        folder = stage / label
+        shutil.copytree(stage / "market",folder)
+        if label!="receipt":
+            path = folder / "greytrade/orders.tsv"
+            data = b"".join(path.read_bytes().splitlines(keepends=True)[:-1])
+            path.write_bytes(data)
+            (folder / "greytrade/backup.tsv").write_bytes(data)
+            (folder / "greytrade.head").write_text(hashlib.sha256(data).hexdigest())
+        if label=="cancel":
+            old, = (folder / "playerdata").glob("*3.dat_old")
+            shutil.copyfile(old, old.with_suffix(".dat"))
+        launch(label,label,extra=("-Dmarket="+label,))
+        result = orders(label)
+        require(len(result)==len(original) and result[-1].split("\t")[5]==
+                ("COMMIT" if label=="receipt" else label.upper()),label)
+        require(result[-1].split("\t")[-1]==original[-2 if label!="cancel" else -3].split("\t")[-1],label)
+    print("实物堆叠、主背包、冷却、重登补确认、撤销、冲突与回执重放通过")
     active = launch("active", "active")
     require(len(control) == 17 and control == active and active[0] == active[1]
             and active[8].count("minecraft:stone") == 27, "逐格对照失败")

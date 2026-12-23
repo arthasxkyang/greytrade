@@ -88,7 +88,7 @@ public final class Trips {
             if (e.getEntity() instanceof ServerPlayer p) cancel(p);
         });
         bus.addListener((PlayerEvent.PlayerLoggedInEvent e) -> {
-            if (e.getEntity() instanceof ServerPlayer p && online(p)) tell(p, modeText());
+            if (e.getEntity() instanceof ServerPlayer p && online(p)) { Checkout.recover(book,p); tell(p, modeText()); }
         });
         bus.addListener((PlayerEvent.PlayerRespawnEvent e) -> {
             if (e.getEntity() instanceof ServerPlayer p && online(p)) show(p);
@@ -150,6 +150,12 @@ public final class Trips {
 
     private static Zone nearest(ServerPlayer p) {
         return zones.stream().min(Comparator.comparingDouble(z -> z.distance(p))).orElse(null);
+    }
+
+    static boolean trading(ServerPlayer p) {
+        return online(p) && p.isAlive() && p.connection.isAcceptingMessages() && cooldown(p)==0
+                && p.gameMode.getGameModeForPlayer()==GameType.SURVIVAL && p.containerMenu==p.inventoryMenu
+                && p.inventoryMenu.getCarried().isEmpty();
     }
 
     private static boolean ready(ServerPlayer p) {
@@ -215,6 +221,7 @@ public final class Trips {
         var old = book.receipt(new Ticket(id,request));
         var state = book.state(id);
         var goods = state.pouch().settled();
+        if (old==null && cooldown(p)>0) { tell(p,"战斗中不能回收"); return 0; }
         if (old==null && (rev!=state.account().revision() || goods.isEmpty() || one.isPresent() && !goods.containsKey(one.get()))) {
             tell(p,"货单已变更或无可回收货物，请查看 /cargo");
             return 0;
@@ -242,6 +249,33 @@ public final class Trips {
             for (var f : catalog.loot().items()) if (found.contains(f.id())) tell(p,label(f));
             return 1;
         }));
+        cmd.then(Commands.literal("shop").executes(c -> {
+            var p = c.getSource().getPlayerOrException();
+            var a = book.state(p.getUUID()).account();
+            tell(p,"/cargo trade "+a.revision()+" "+Market.PRICE+" 商品ID 批数 或 枪种 档位 · "+a.credits()+" G · 许可 "+a.permits()+" · "+a.tiers());
+            new TreeMap<>(catalog.quotes()).forEach((key,q)->{
+                if (q.kind()==BundledCatalog.Kind.GOODS) tell(p,key+" ×"+q.count()+" · "+q.price()+" G"
+                        +(Checkout.available(key) ? "" : " · 未注册，暂停供应"));
+            });
+            for (var w : TradeRules.Weapon.values()) {
+                int next = a.tier(w)==0 ? 3 : a.tier(w)-1;
+                if (next==0) continue;
+                var cost = book.shop.costs().get(new TradeRules.Level(w,next));
+                tell(p,"member:"+w.name().toLowerCase(Locale.ROOT)+" "+next+" · 铁 "+cost.iron()+" 钻 "+cost.diamond()+" 许可 1");
+            }
+            return 1;
+        }));
+        cmd.then(Commands.literal("trade").then(Commands.argument("revision",LongArgumentType.longArg(0))
+                .then(Commands.argument("price",LongArgumentType.longArg(0))
+                .then(Commands.argument("key",net.minecraft.commands.arguments.ResourceLocationArgument.id())
+                .then(Commands.argument("quantity",com.mojang.brigadier.arguments.IntegerArgumentType.integer(1,64))
+                .executes(c -> {
+                    var key = net.minecraft.commands.arguments.ResourceLocationArgument.getId(c,"key");
+                    String item = key.getNamespace().equals("member") ? key.getPath().toUpperCase(Locale.ROOT) : key.toString();
+                    return Checkout.submit(book,c.getSource().getPlayerOrException(),LongArgumentType.getLong(c,"revision"),
+                            new Market.Intent(LongArgumentType.getLong(c,"price"),item,
+                                    com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c,"quantity")));
+                }))))));
         cmd.then(Commands.literal("sell").then(Commands.argument("revision",LongArgumentType.longArg(0))
                 .then(Commands.argument("item",StringArgumentType.word()).executes(c ->
                         sell(c.getSource().getPlayerOrException(),LongArgumentType.getLong(c,"revision"),

@@ -47,7 +47,7 @@ final class Journal {
         return () -> new String(data, UTF_8).lines().skip(1).iterator();
     }
 
-    private static String digest(byte[] bytes) {
+    static String digest(byte[] bytes) {
         try {
             return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
         } catch (NoSuchAlgorithmException impossible) {
@@ -61,16 +61,26 @@ final class Journal {
             check(Files.size(path) == data.length && Arrays.equals(data, Files.readAllBytes(path)));
     }
 
-    void append(String row) throws IOException {
+    void requireSpace(String row, int outstanding) {
+        if (!fits(data.length,row.getBytes(UTF_8).length+1,outstanding))
+            throw new IllegalArgumentException("账本容量不足，请联系管理员");
+    }
+
+    void append(String row, int outstanding) throws IOException {
         synchronized (Journal.class) {
-            appendLocked(row);
+            appendLocked(row,outstanding);
         }
     }
 
-    private void appendLocked(String row) throws IOException {
+    // resolve 含五个最长十进制字段及两组四项余额，按 UTF-8 最多 512 字节预留。
+    static boolean fits(int used, int extra, int outstanding) {
+        return outstanding>=0 && used+(long)extra+512L*outstanding<=LIMIT;
+    }
+
+    private void appendLocked(String row, int outstanding) throws IOException {
         verify();
         byte[] extra = (row + "\n").getBytes(UTF_8);
-        check(extra.length <= LIMIT - data.length);
+        check(fits(data.length,extra.length,outstanding));
         byte[] next = Arrays.copyOf(data, data.length + extra.length);
         System.arraycopy(extra, 0, next, data.length, extra.length);
         write(next);
@@ -116,6 +126,9 @@ final class Journal {
                     b.source().table(), b.source().structure(), "" + b.roll());
             case Confirm(UUID ref) -> "confirm\t" + ref;
             case Finish(Outcome outcome) -> "finish\t" + outcome.name();
+            case Market.Trade t -> String.join("\t","trade",""+t.intent().price(),t.intent().key(),
+                    ""+t.intent().quantity(),t.before(),t.after());
+            case Market.Resolve(UUID ref, Market.Result result) -> "resolve\t"+ref+"\t"+result;
             case Sell(Optional<Find> one) -> "sell\t" + item(one.orElse(null));
         };
         return String.join("\t", o.player().toString(), o.request().toString(), "" + o.revision(), action,
@@ -131,6 +144,8 @@ final class Journal {
                     new Source(f[7], f[8]), Integer.parseInt(f[9])), f[3].equals("opened"));
             case "confirm" -> new Confirm(UUID.fromString(f[4]));
             case "finish" -> new Finish(Outcome.valueOf(f[4]));
+            case "trade" -> new Market.Trade(new Market.Intent(Long.parseLong(f[4]),f[5],Integer.parseInt(f[6])),f[7],f[8]);
+            case "resolve" -> new Market.Resolve(UUID.fromString(f[4]),Market.Result.valueOf(f[5]));
             case "sell" -> {
                 String[] v = f[4].split(",");
                 yield new Sell(f[4].equals("-") ? Optional.empty()

@@ -2,6 +2,7 @@ package probe;
 
 import com.mojang.authlib.GameProfile;
 import java.util.*;
+import net.minecraft.world.item.*;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.minecraft.world.level.Level;
@@ -124,8 +125,117 @@ public class Probe {
         System.out.println("TRAVEL_OK");
     }
 
+    static void catalog(MinecraftServer server) throws Exception {
+        var p = player(server,4);
+        int rev = 34;
+        var slots = p.getInventory().items;
+        int goods = 0, upgrades = 0;
+        for (String row : java.nio.file.Files.readAllLines(java.nio.file.Path.of("quotes.tsv"))) {
+            var f = row.split("\t");
+            if (!f[0].equals("GOODS") || f[1].startsWith("greytrade:")) continue;
+            boolean vanilla = f[1].startsWith("minecraft:");
+            cmd(p," trade "+rev+" 4 "+f[1]+" 1",vanilla ? 1 : 0);
+            if (vanilla) {
+                var stack = slots.get(0);
+                if (!BuiltInRegistries.ITEM.getKey(stack.getItem()).toString().equals(f[1])
+                        || stack.getCount()!=Integer.parseInt(f[3])) throw new AssertionError(row);
+                slots.set(0,ItemStack.EMPTY);
+                rev+=2;
+                goods++;
+            }
+        }
+        for (String row : java.nio.file.Files.readAllLines(java.nio.file.Path.of("membership.tsv"))) {
+            var f = row.split("\t");
+            if (f[0].equals("type")) continue;
+            String key = " member:"+f[0]+" "+f[1];
+            if (f[4].equals("0")) { cmd(p," trade "+rev+" 4"+key,0); continue; }
+            cmd(p," trade "+rev+" 4 greytrade:northern_permit 1",1);
+            rev++;
+            int slot = 0;
+            for (int n=Integer.parseInt(f[2]);n>0;n-=64)
+                slots.set(slot++,new ItemStack(Items.IRON_INGOT,Math.min(n,64)));
+            slots.set(slot,new ItemStack(Items.DIAMOND,Integer.parseInt(f[3])));
+            cmd(p," trade "+rev+" 4"+key,1);
+            if (slots.stream().anyMatch(x->!x.isEmpty())) throw new AssertionError(row);
+            rev+=2;
+            upgrades++;
+        }
+        if (goods!=28 || upgrades!=20) throw new AssertionError("coverage");
+        // 在玩家存档事件中改变预写阶段的槽位，随后破坏发货阶段的回读证据。
+        var stage = new int[]{0};
+        NeoForge.EVENT_BUS.addListener((PlayerEvent.SaveToFile event)->{
+            if (event.getEntity()!=p) return;
+            if (stage[0]==0) slots.set(0,new ItemStack(Items.STONE));
+            if (stage[0]==2) p.getPersistentData().putString("greytradeDelivery","fault");
+            stage[0]++;
+        });
+        cmd(p," trade "+rev+" 4 minecraft:iron_ingot 1",0);
+        if (stage[0]!=1 || !slots.get(0).is(Items.STONE)) throw new AssertionError("preflight");
+        slots.set(0,ItemStack.EMPTY);
+        cmd(p," trade "+rev+" 4 minecraft:iron_ingot 1",0);
+        if (stage[0]!=3 || !slots.get(0).isEmpty()) throw new AssertionError("rollback");
+        cmd(p," trade "+(rev+2)+" 4 greytrade:northern_permit 1",0);
+        System.out.println("CATALOG_OK 28 goods, 19 unavailable, 20 upgrades");
+    }
+
+    static void market(MinecraftServer server) throws Exception {
+        var p = player(server,3);
+        var slots = p.getInventory().items;
+        String mode = System.getProperty("market");
+        if (mode.equals("market")) {
+            catalog(server);
+            cmd(p," shop",1);
+            cmd(p," trade 4 3 greytrade:northern_permit 1",0);
+            cmd(p," trade 4 4 create:shaft 1",0);
+            cmd(p," trade 4 4 greytrade:northern_permit 1",1);
+            cmd(p," trade 4 4 greytrade:northern_permit 1",1);
+            slots.set(0,new ItemStack(Items.IRON_INGOT,64));
+            slots.set(1,new ItemStack(Items.IRON_INGOT,32));
+            p.getInventory().offhand.set(0,new ItemStack(Items.DIAMOND,3));
+            cmd(p," trade 5 4 member:pistol 2",0);
+            slots.set(2,new ItemStack(Items.DIAMOND,3));
+            cmd(p," trade 5 4 member:pistol 1",0);
+            cmd(p," trade 5 4 member:pistol 2",1);
+            if (slots.stream().anyMatch(x->!x.isEmpty())) throw new AssertionError("materials");
+            for (int i=0;i<36;i++) slots.set(i,new ItemStack(Items.STONE,64));
+            cmd(p," trade 7 4 minecraft:iron_ingot 1",0);
+            slots.set(0,ItemStack.EMPTY);
+            var change = Class.forName("greytrade.Checkout").getDeclaredMethod("change",List.class,ItemStack.class,long.class,boolean.class);
+            change.setAccessible(true);
+            var plan = new ArrayList<>(slots);
+            change.invoke(null,plan,new ItemStack(Items.DIAMOND),1L,true);
+            try {
+                change.invoke(null,plan,new ItemStack(Items.IRON_INGOT),1L,true);
+                throw new AssertionError("double space");
+            } catch (java.lang.reflect.InvocationTargetException ex) {
+                if (!(ex.getCause() instanceof IllegalArgumentException)) throw ex;
+            }
+            slots.set(0,new ItemStack(Items.IRON_INGOT,57));
+            cmd(p," trade 7 4 minecraft:iron_ingot 1",0);
+            slots.set(0,new ItemStack(Items.IRON_INGOT,56));
+            p.getPersistentData().putLong("greytradeCombatUntil",server.overworld().getGameTime()+300);
+            cmd(p," trade 7 4 minecraft:iron_ingot 1",0);
+            p.getPersistentData().remove("greytradeCombatUntil");
+            cmd(p," trade 7 4 minecraft:iron_ingot 1",1);
+        } else {
+            server.getPlayerList().load(p);
+            if (mode.equals("conflict")) slots.set(0,ItemStack.EMPTY);
+            NeoForge.EVENT_BUS.post(new PlayerEvent.PlayerLoggedInEvent(p));
+            NeoForge.EVENT_BUS.post(new PlayerEvent.PlayerLoggedInEvent(p));
+        }
+        cmd(p," trade 7 4 minecraft:iron_ingot 1",mode.equals("cancel")||mode.equals("conflict")?0:1);
+        int expected = mode.equals("conflict") ? 0 : mode.equals("cancel") ? 56 : 64;
+        if (slots.get(0).getCount()!=expected) throw new AssertionError("wrong delivery");
+        System.out.println(mode.toUpperCase(Locale.ROOT)+"_OK");
+    }
+
     static void run(MinecraftServer server) throws Exception {
         var level = server.overworld();
+        if (System.getProperty("market")!=null) {
+            market(server);
+            System.out.println("PROBE_DONE");
+            return;
+        }
         var a = player(server, 1);
         var b = player(server, 2);
         var pos = new BlockPos(101, 80, 100);
