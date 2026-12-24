@@ -29,6 +29,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 @EventBusSubscriber(modid="greytrade", value=Dist.CLIENT)
 public final class Lab {
     private static final int PORT = Integer.getInteger("greytrade.testPort", -1);
+    private static final boolean AUTO_PAY = Lab.class.getResource("/greytrade/WorldLedger$Deliver.class") != null;
     private static final BlockPos CHEST = new BlockPos(209, 69, 78);
     private static final List<String> messages = new ArrayList<>();
     private static int stage, ticks, step;
@@ -104,32 +105,85 @@ public final class Lab {
         return true;
     }
 
-    private static boolean hasNativeView() {
+    private static boolean hasShopField(String name) {
         try {
-            ShopScreen.class.getDeclaredField("view");
+            ShopScreen.class.getDeclaredField(name);
             return true;
         } catch (NoSuchFieldException oldCandidate) {
             return false;
         }
     }
 
+    private static final boolean SIDEBAR = hasShopField("gridX");
+
     // 只读取渲染完成后的命中区域，真正点击走 Screen 的坐标缩放、遮挡和事件分派。
+    private static void press(ShopScreen screen, Object a, String name) throws ReflectiveOperationException {
+        double scale = (float)field(screen, "scale");
+        double x = ((int)field(a, "x") + (int)field(a, "w") / 2.0) * scale;
+        double y = ((int)field(a, "y") + (int)field(a, "h") / 2.0) * scale;
+        check(x >= 0 && x < screen.width && y >= 0 && y < screen.height, "按钮超出屏幕 " + name);
+        check(screen.mouseClicked(x, y, 0) && ((List<?>)field(screen, "actions")).isEmpty(), "未命中 " + name);
+        screen.mouseReleased(x, y, 0);
+    }
+
     private static void press(ShopScreen screen, int width, int height, int index, String name)
             throws ReflectiveOperationException {
         var actions = (List<?>)field(screen, "actions");
-        double scale = (float)field(screen, "scale");
         int n = Math.max(0, index);
         for (var a : index < 0 ? actions.reversed() : actions) {
             int w = (int)field(a, "w"), h = (int)field(a, "h");
+            if (SIDEBAR && width == 0 && (height == 25 || height == 29)
+                    && (int)field(a, "x") < (int)field(screen, "l") + (int)field(screen, "gridWidth")) continue;
             if (h != height || (width != 0 && w != width) || n-- > 0) continue;
-            double x = ((int)field(a, "x") + w / 2.0) * scale;
-            double y = ((int)field(a, "y") + h / 2.0) * scale;
-            check(x >= 0 && x < screen.width && y >= 0 && y < screen.height, "按钮超出屏幕 " + name);
-            check(screen.mouseClicked(x, y, 0) && actions.isEmpty(), "未命中 " + name);
-            screen.mouseReleased(x, y, 0);
+            press(screen, a, name);
             return;
         }
         throw new AssertionError("未找到按钮 " + name);
+    }
+
+    private static Object side(ShopScreen screen, String name) throws ReflectiveOperationException {
+        for (var a : (List<?>)field(screen, "actions")) {
+            if (name.equals(field(a, "hint")) &&
+                    (int)field(a, "x") + (int)field(a, "w") <= (int)field(screen, "gridX")) return a;
+        }
+        throw new AssertionError("左侧栏缺少 " + name);
+    }
+
+    private static void sidebar(ShopScreen screen, String... labels) throws ReflectiveOperationException {
+        int end = 0;
+        for (String label : labels) {
+            var a = side(screen, label);
+            check((int)field(a, "y") >= end, "侧栏顺序或间距错误 " + label);
+            end = (int)field(a, "y") + (int)field(a, "h");
+            check(end <= (int)field(screen, "bottom"), "侧栏越界 " + label);
+        }
+    }
+
+    // 首屏下方露出第四行，滚到底后上方露出上一行。按实际商品点击区域检查裁剪。
+    private static void rack(ShopScreen screen, boolean atEnd) throws ReflectiveOperationException {
+        int x = (int)field(screen, "gridX"), y = (int)field(screen, "gridY");
+        int bottom = (int)field(screen, "bottom"), card = (int)field(screen, "cardH");
+        check((int)field(screen, "columns") == 3, "货架列数错误");
+        int right = (int)field(screen, "l") + (int)field(screen, "gridWidth");
+        int cards = 0, last = y, rowTop = y, lastX = x;
+        for (var a : (List<?>)field(screen, "actions")) {
+            int left = (int)field(a, "x"), top = (int)field(a, "y");
+            int w = (int)field(a, "w"), h = (int)field(a, "h");
+            if (left < x || left >= right || top < y || top >= bottom || w < (right - x) / 4) continue;
+            if (cards % 3 == 0) {
+                boolean peek = cards / 3 == (atEnd ? 0 : 3);
+                check(left == x && top >= last && top + h <= bottom && (peek ? h > 0 && h < card : h == card),
+                        "货架行高或裁剪错误 " + cards / 3 + " " + top + "+" + h);
+                if (cards == 0) check(top == y, "货架首行未对齐");
+                rowTop = top;
+                last = top + h;
+                lastX = x;
+            }
+            check(top == rowTop && top + h == last && left >= lastX && left + w <= right, "货架列错位 " + cards);
+            lastX = left + w;
+            cards++;
+        }
+        check(cards == 12 && last == bottom, "货架应显示三整行及一行局部 " + cards);
     }
 
     private static boolean nativeShop(ShopScreen screen) throws ReflectiveOperationException {
@@ -146,12 +200,26 @@ public final class Lab {
         var items = (List<?>)field(view, "items");
         String key = selected == null ? "" : (String)field(selected, "id");
         if (stage == 3) {
-            check(shop == step % 3 && tab == 0, "顶部切店失败 " + step);
+            check(shop == (step < 3 ? step : 0) && tab == (step == 4 ? 1 : 0), "顶部切店或格雷分类失败 " + step);
             if (step < 3) {
                 press(screen, 82, 40, ++step % 3, "切换商店");
                 return false;
             }
+            if (SIDEBAR && step == 4) {
+                check(items.size() == 48, "格雷物资与许可数量错误");
+                sidebar(screen, "回收", "物资", "矿石", "许可", "图鉴");
+                rack(screen, false);
+                press(screen, side(screen, "回收"), "回收");
+                step++;
+                return false;
+            }
             check(items.isEmpty() && selected == null, "新玩家回收货单不为空");
+            if (SIDEBAR && step == 3) {
+                sidebar(screen, "回收", "物资", "图鉴");
+                press(screen, side(screen, "物资"), "物资");
+                step++;
+                return false;
+            }
         } else if (stage == 5) {
             switch (step++) {
                 case 0 -> {
@@ -160,19 +228,34 @@ public final class Lab {
                 }
                 case 1 -> {
                     check(shop == 2 && field(state, "fit").equals("tacz:ak47") && items.size() == 55, "适配筛选失败");
-                    press(screen, 86, 23, 0, "从泰克返回北方");
+                    press(screen, 86, 23, -1, "从泰克返回北方");
                 }
                 case 2 -> {
                     check(shop == 1 && key.equals("tacz:ak47"), "跨店丢失枪型");
-                    press(screen, 0, 20, 1, "手枪");
+                    if (SIDEBAR) {
+                        sidebar(screen, "枪械", "手枪", "步枪", "重型武器", "弹药", "会员", "扩展");
+                        press(screen, side(screen, "手枪"), "手枪");
+                    } else press(screen, 0, 20, 1, "手枪");
                 }
                 case 3 -> {
                     check(field(state, "category").equals("手枪") && items.size() == 18, "手枪分类错误");
+                    if (SIDEBAR) {
+                        rack(screen, false);
+                        check((int)field(state, "scroll") == 0 && (int)field(screen, "maxScroll") == 3, "手枪可滚动行数错误");
+                        check(screen.mouseScrolled(screen.width * .3, screen.height * .75, 0, -1)
+                                && (int)field(state, "scroll") == 1, "单次滚轮未滚动一行");
+                        check(screen.mouseScrolled(screen.width * .3, screen.height * .75, 0, -10)
+                                && (int)field(state, "scroll") == 2, "快速滚动跳过一行");
+                    }
                     check(screen.mouseScrolled(screen.width * .3, screen.height * .75, 0, -10), "滚轮未响应");
                 }
                 case 4 -> {
                     northScroll = (int)field(state, "scroll");
                     check(northScroll > 0, "未滚动至后排商品");
+                    if (SIDEBAR) {
+                        check(northScroll == 3, "未停在最后三行手枪");
+                        rack(screen, true);
+                    }
                     press(screen, 0, (int)field(screen, "cardH"), -1, "最后一把手枪");
                 }
                 case 5 -> {
@@ -184,7 +267,7 @@ public final class Lab {
                     press(screen, 0, 25, 0, "购买军火贸易许可");
                 }
                 case 7 -> {
-                    check(shop == 0 && tab == 2 && items.size() == 1 && key.equals("greytrade:northern_permit"),
+                    check(shop == 0 && tab == (AUTO_PAY ? 1 : 2) && items.size() == 1 && key.equals("greytrade:northern_permit"),
                             "格雷许可筛选错误");
                     press(screen, 0, (int)field(screen, "cardH"), 0, "军火贸易许可");
                 }
@@ -194,7 +277,7 @@ public final class Lab {
                 }
                 case 9 -> {
                     check(shop == 0 && tab == 0 && items.isEmpty(), "回收入口错误");
-                    press(screen, 86, 23, 0, "返回许可");
+                    press(screen, 86, 23, -1, "返回许可");
                     check(field(field(view, "selected"), "id").equals("greytrade:northern_permit"), "未返回许可");
                     // 新界面对余额不足者只显示回收入口。另查一次服务端报价，不提交确认。
                     var quote = link.getClass().getDeclaredMethod("quote", String.class, String.class);
@@ -209,29 +292,44 @@ public final class Lab {
                     press(screen, 0, 28, 0, "返回商店");
                 }
                 case 11 -> {
-                    check(shop == 0 && tab == 2 && key.equals("greytrade:northern_permit"), "回执关闭后未还原许可");
+                    check(shop == 0 && tab == (AUTO_PAY ? 1 : 2) && key.equals("greytrade:northern_permit"), "回执关闭后未还原许可");
                     press(screen, 0, 25, 0, "查看会员升级");
                 }
                 case 12 -> {
                     check(shop == 1 && tab == 2 && key.equals("PISTOL:2"), "未返回手枪会员");
-                    press(screen, 86, 23, 0, "返回枪械");
+                    press(screen, 86, 23, -1, "返回枪械");
                 }
                 case 13 -> {
                     check(shop == 1 && tab == 0 && key.equals("tacz:taurus500") &&
                             field(state, "category").equals("手枪") && (int)field(state, "scroll") == northScroll,
                             "手枪选择、滚动位置或分类未还原");
                     System.out.println("CROSS_OK");
-                    press(screen, 86, 23, 0, "返回背包");
+                    press(screen, 86, 23, -1, "返回背包");
                     return true;
                 }
                 default -> throw new AssertionError("北方流程异常");
             }
             return false;
         } else {
-            check(stage == 7 && shop == 2 && tab == 0 && items.size() == 126, "泰克目录错误");
+            check(stage == 7 && shop == 2, "泰克入口错误");
+            if (step == 0) {
+                check(tab == 0 && items.size() == 126, "泰克目录错误");
+                if (SIDEBAR) {
+                    sidebar(screen, "T3", "T0", "瞄具", "枪口", "弹匣");
+                    rack(screen, false);
+                    press(screen, side(screen, "瞄具"), "瞄具");
+                    step++;
+                    return false;
+                }
+            } else {
+                check(tab == 1 && !items.isEmpty() && items.size() < 126, "瞄具分类错误");
+                for (var item : items) check(field(item, "slot").equals("瞄具"), "错误配件进入瞄具列表");
+                System.out.println("SIDEBAR_GRID_OK");
+            }
             System.out.println("NATIVE_UI_OK");
         }
-        press(screen, 52, 24, 0, "背包");
+        if (SIDEBAR || hasShopField("flight")) press(screen, 86, 23, -1, "返回背包");
+        else press(screen, 52, 24, 0, "背包");
         return true;
     }
 
@@ -248,7 +346,7 @@ public final class Lab {
             return;
         }
         if (!(mc.screen instanceof ShopScreen screen)) return;
-        if (!(hasNativeView() ? nativeShop(screen) : legacyShop(screen))) return;
+        if (!(hasShopField("view") ? nativeShop(screen) : legacyShop(screen))) return;
         check(mc.screen == parent && mc.player.getRecipeBook().isOpen(RecipeBookType.CRAFTING), "返回背包失败");
         System.out.println("SHOP_OK " + (stage / 2 - 1) + " " + screen.width + "x" + screen.height);
         stage++;
@@ -337,7 +435,7 @@ public final class Lab {
             case 14 -> mc.player.connection.sendCommand("cargo deliver");
             case 15 -> {
                 if (started == 0 || System.nanoTime() - started < 2_000_000_000L) return;
-                check(!received("行程 1 已结束"), "断线前已交货");
+                check(!received("行程 1 已结束") && !received("交货完成"), "断线前已交货");
                 System.out.println("INTERRUPT_MS " + (System.nanoTime() - started) / 1_000_000);
                 mc.level.disconnect();
                 mc.disconnect();
@@ -351,7 +449,14 @@ public final class Lab {
                 mc.player.connection.sendCommand("cargo deliver");
             }
             case 20 -> {
-                if (!received("交货中，请停留 5 秒") || !received("行程 1 已结束，货物全价可回收")) return;
+                if (!received("交货中，请停留 5 秒")) return;
+                if (AUTO_PAY) {
+                    if (!received("交货完成 · +" + value)) return;
+                    mc.player.connection.sendCommand("cargo");
+                    stage = 22;
+                    return;
+                }
+                if (!received("行程 1 已结束，货物全价可回收")) return;
                 mc.player.connection.sendCommand("cargo sell 3 all");
             }
             case 21 -> {
@@ -359,7 +464,7 @@ public final class Lab {
                 mc.player.connection.sendCommand("cargo");
             }
             case 22 -> {
-                if (!received("行程 2 · 修订 4 · " + value + " ·")) return;
+                if (!received("行程 2 · 修订 " + (AUTO_PAY ? 3 : 4) + " · " + value + " ·")) return;
                 System.out.println("LAB_OK " + award);
                 mc.stop();
                 stage = -1;

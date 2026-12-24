@@ -42,13 +42,16 @@ public final class GreyTrade {
         try {
             var catalog = BundledCatalog.load();
             Trips.listen();
-            Channel.register(bus, catalog);
+            Channel.register(bus);
             NeoForge.EVENT_BUS.addListener((ServerStartingEvent event) -> {
                 Openings.stop();
                 Trips.stop();
                 ledger = null;
                 try {
-                    var loaded = new WorldLedger(event.getServer().getWorldPath(LevelResource.ROOT), catalog.loot());
+                    var world = event.getServer().getWorldPath(LevelResource.ROOT);
+                    var prices = SupplyPrices.open(world,catalog);
+                    LogUtils.getLogger().info("归航贸易供货报价 {}，已加载 78 套材料组合",prices.version());
+                    var loaded = new WorldLedger(world,catalog.loot(),prices);
                     loaded.recoverOpenings();
                     Trips.start(event.getServer(), loaded);
                     ledger = loaded;

@@ -24,7 +24,11 @@ final class Counter {
             return new Page(type,"归航贸易",message,List.of(),"",0);
         }
     }
-    record Offer(Row row, long revision, long pouch, String inventory, String summary) {}
+    record Offer(Row row, long revision, long pouch, String inventory, String summary, String payment) {
+        Offer(Row row,long revision,long pouch,String inventory,String summary) {
+            this(row,revision,pouch,inventory,summary,"g");
+        }
+    }
     private long start;
     private int requests;
     private String token = "", last = "";

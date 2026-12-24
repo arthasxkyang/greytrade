@@ -61,6 +61,7 @@ public final class Trips {
     private static String modeText() { return zones.isEmpty() ? "直接结算（主世界 /cargo deliver）" : "交货区 " + zones.size() + " 处"; }
 
     static void stop() {
+        DropService.clear();
         Channel.clear();
         active.clear();
         server = null;
@@ -74,19 +75,21 @@ public final class Trips {
         bus.addListener((ServerTickEvent.Post e) -> {
             if (e.getServer() != server) return;
             ticks++;
+            DropService.tick(server);
             for (var reading : List.copyOf(active.values())) advance(reading);
         });
         bus.addListener((PlayerEvent.Clone e) -> {
             if (e.getEntity() instanceof ServerPlayer p && e.getOriginal() instanceof ServerPlayer old) {
+                DropService.remove(old);
                 cancel(old);
                 p.getPersistentData().putLong(COOLDOWN, old.getPersistentData().getLong(COOLDOWN));
             }
         });
         bus.addListener((PlayerEvent.PlayerLoggedOutEvent e) -> {
-            if (e.getEntity() instanceof ServerPlayer p) cancel(p);
+            if (e.getEntity() instanceof ServerPlayer p) { DropService.remove(p); cancel(p); }
         });
         bus.addListener((PlayerEvent.PlayerChangedDimensionEvent e) -> {
-            if (e.getEntity() instanceof ServerPlayer p) cancel(p);
+            if (e.getEntity() instanceof ServerPlayer p) { DropService.remove(p); cancel(p); }
         });
         bus.addListener((PlayerEvent.PlayerLoggedInEvent e) -> {
             if (e.getEntity() instanceof ServerPlayer p && online(p)) { Checkout.recover(book,p); tell(p, modeText()); }
@@ -122,9 +125,19 @@ public final class Trips {
     static void tell(ServerPlayer p, String msg) { p.sendSystemMessage(Component.literal(msg)); }
     static String label(Find f) { return f.id().substring(f.id().lastIndexOf('/')+1)+" "+f.color()+" "+f.credits()+" G"; }
 
+    private static void deliveryNotice(ServerPlayer p,String text) {
+        if (!p.connection.isAcceptingMessages()) return;
+        try {
+            tell(p,text);
+            Channel.delivery(p,text);
+        } catch (RuntimeException e) {
+            LogUtils.getLogger().warn("交货通知未送达，请以账本为准",e);
+        }
+    }
+
     private static void cancel(ServerPlayer p) {
         var r = active.get(p.getUUID());
-        if (r != null && r.player==p && active.remove(p.getUUID(),r)) tell(p,"交货中断，货物保留");
+        if (r != null && r.player==p && active.remove(p.getUUID(),r)) deliveryNotice(p,"交货中断，货物保留");
     }
 
     public static void death(ServerPlayer p) {
@@ -138,15 +151,25 @@ public final class Trips {
     }
 
     private static int finish(ServerPlayer p, long rev, Outcome outcome) {
+        boolean deliver = outcome == Outcome.EXTRACTED;
+        Receipt r;
         try {
-            var r = book.submit(new Order(p.getUUID(), UUID.randomUUID(),rev,new Finish(outcome)));
-            tell(p,"行程 "+r.trip()+" 已结束，货物全价可回收 · /cargo");
-            return 1;
+            r = book.submit(new Order(p.getUUID(), UUID.randomUUID(),rev,deliver ? new Deliver() : new Finish(outcome)));
         } catch (IOException | RuntimeException ex) {
             LogUtils.getLogger().error("行程结算失败",ex);
-            tell(p,"结算失败，请核对账本");
+            if (deliver) deliveryNotice(p,"交货未确认，请核对账本与余额");
+            else tell(p,"结算失败，请核对账本");
             return 0;
         }
+        if (deliver) {
+            var gain = r.after().memory().minus(r.before().memory());
+            var text = "交货完成 · +"+(r.after().credits()-r.before().credits())+" G";
+            if (gain.purple()>0) text += " · 紫色记忆 +"+gain.purple();
+            if (gain.gold()>0) text += " · 金色记忆 +"+gain.gold();
+            if (gain.red()>0) text += " · 红色记忆 +"+gain.red();
+            deliveryNotice(p,text);
+        } else tell(p,"行程 "+r.trip()+" 已结束，货物全价可回收 · /cargo");
+        return 1;
     }
 
     private static Zone nearest(ServerPlayer p) {
@@ -171,20 +194,27 @@ public final class Trips {
     }
 
     static int deliver(ServerPlayer p) {
-        if (!ready(p) || book.state(p.getUUID()).pouch().pending().isEmpty()) {
-            tell(p,"需在主世界生存模式携带待撤货物并脱战 15 秒");
-            return 0;
-        }
+        var result = requestDelivery(p);
+        if (result.type().equals("result")) return 1;
+        tell(p,result.text());
+        return 0;
+    }
+
+    static Counter.Page requestDelivery(ServerPlayer p) {
+        if (!ready(p)) return Counter.Page.note("error","请在主世界生存模式下脱战 15 秒后再交货。");
+        var state=book.state(p.getUUID());
+        if (state.pouch().pending().isEmpty()) return Counter.Page.note("error","本趟没有可交的货物。");
         var z = nearest(p);
-        long rev = book.state(p.getUUID()).account().revision();
+        long rev = state.account().revision();
         if (z==null) {
-            tell(p,modeText());
-            return finish(p,rev,Outcome.EXTRACTED);
+            if (finish(p,rev,Outcome.EXTRACTED)!=1) return Counter.Page.note("error","交货未确认，请核对账本与余额。");
+            return Counter.Page.note("result","已受理交货，收益已入账。");
         }
-        if (!z.contains(p)) { show(p); return 0; }
-        if (active.putIfAbsent(p.getUUID(),new Reading(p,z,rev,ticks+100))!=null) return 0;
+        if (!z.contains(p)) return Counter.Page.note("error","请前往交货区。"+route(p));
+        if (active.putIfAbsent(p.getUUID(),new Reading(p,z,rev,ticks+100))!=null)
+            return Counter.Page.note("error","正在交货，请留在交货区。");
         tell(p,"交货中，请停留 5 秒");
-        return 1;
+        return Counter.Page.note("result","已受理交货，请在交货区停留 5 秒，完成后自动入账。");
     }
 
     private static void advance(Reading r) {
@@ -248,6 +278,13 @@ public final class Trips {
     static void register(RegisterCommandsEvent event, BundledCatalog catalog) {
         var cmd = Commands.literal("cargo").requires(src -> src.getEntity() instanceof ServerPlayer p && online(p));
         cmd.executes(c -> show(c.getSource().getPlayerOrException()));
+        cmd.then(Commands.literal("pickup").then(Commands.argument("ticket",StringArgumentType.word()).executes(c -> {
+            var p=c.getSource().getPlayerOrException();
+            if (book==null) return 0;
+            var result=DropService.handle(p,new String[]{"collect",StringArgumentType.getString(c,"ticket")});
+            if (!result.type().equals("crate")) tell(p,result.text());
+            return result.type().equals("error")?0:1;
+        })));
         cmd.then(Commands.literal("deliver").executes(c -> deliver(c.getSource().getPlayerOrException())));
         cmd.then(Commands.literal("album").executes(c -> {
             var p = c.getSource().getPlayerOrException();
@@ -265,10 +302,10 @@ public final class Trips {
             north.then(Commands.literal(group).executes(c -> {
                 var p = c.getSource().getPlayerOrException();
                 var a = book.state(p.getUUID()).account();
-                tell(p,"/cargo trade "+a.revision()+" "+Market.PRICE+" 商品ID 批数 · "+a.credits()+" G");
+                tell(p,"/cargo trade "+a.revision()+" "+book.prices.version()+" 商品ID 批数 · "+a.credits()+" G");
                 if (!group.equals("ammo") && !group.equals("extra"))
-                    tell(p,"每单限一把，裸枪不含弹药，起装含一批独立弹药。");
-                new TreeMap<>(catalog.quotes()).forEach((id,q)->{
+                    tell(p,"命令使用纯 G 购买。枪弹和配件进入空投箱，起装含一批弹药。");
+                new TreeMap<>(book.prices.data().quotes()).forEach((id,q)->{
                     if (q.kind()==BundledCatalog.Kind.EXTRA && group.equals("extra")) {
                         tell(p,id+" · 使用条件待核，暂停供应");
                         return;
@@ -287,7 +324,7 @@ public final class Trips {
                         if (Set.of("tacz:ai_awp","tacz:m107","tacz:m95","tacz:m700","tacz:lonetrail",
                                 "tacz:hk416d","tacz:m4a1","tacz:rpk","tacz:sks_tactical").contains(id))
                             status += " · 不含原配方附赠的镜或枪托";
-                        var ammo = Market.NORTH.get(q.ammo());
+                        var ammo = book.prices.data().quotes().get(q.ammo());
                         tell(p,id+" T"+q.level().tier()+" · 裸枪 "+q.price()+" G · 起装 kit:"+id.replace(':','/')
                                 +" 含 "+q.ammo()+" ×"+ammo.count()+" · "+(q.price()+ammo.price())+" G"+status);
                     }
@@ -304,11 +341,11 @@ public final class Trips {
             tech.then(Commands.literal(slot.name().toLowerCase(Locale.ROOT)).executes(c -> {
                 var p = c.getSource().getPlayerOrException();
                 var a = book.state(p.getUUID()).account();
-                tell(p,"/cargo trade "+a.revision()+" "+Market.PRICE+" 配件ID 件数 · "+a.credits()
+                tell(p,"/cargo trade "+a.revision()+" "+book.prices.version()+" 配件ID 件数 · "+a.credits()
                         +" G · 紫 "+a.memory().purple()+" 金 "+a.memory().gold()+" 红 "+a.memory().red());
                 Market.TECH.forEach((id,part)->{
                     if (part.slot()!=slot) return;
-                    var q = catalog.attachments().get(id);
+                    var q = book.prices.data().attachments().get(id);
                     String status = switch (part.status()) {
                         case OPEN -> "";
                         case SPECIAL -> " · 无适配枪械，暂停供应";
@@ -329,9 +366,9 @@ public final class Trips {
         cmd.then(Commands.literal("shop").executes(c -> {
             var p = c.getSource().getPlayerOrException();
             var a = book.state(p.getUUID()).account();
-            tell(p,"/cargo trade "+a.revision()+" "+Market.PRICE+" 商品ID 批数 或 枪种 档位 · "+a.credits()+" G · 许可 "+a.permits()+" · "+a.tiers());
+            tell(p,"/cargo trade "+a.revision()+" "+book.prices.version()+" 商品ID 批数 或 枪种 档位 · "+a.credits()+" G · 许可 "+a.permits()+" · "+a.tiers());
             tell(p,groups);
-            new TreeMap<>(catalog.quotes()).forEach((key,q)->{
+            new TreeMap<>(book.prices.data().quotes()).forEach((key,q)->{
                 if (q.kind()==BundledCatalog.Kind.GOODS) tell(p,key+" ×"+q.count()+" · "+q.price()+" G"
                         +(Checkout.available(key) ? "" : " · 未注册，暂停供应"));
             });

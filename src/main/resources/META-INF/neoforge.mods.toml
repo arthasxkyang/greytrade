@@ -4,7 +4,7 @@ license = "All Rights Reserved"
 
 [[mods]]
 modId = "greytrade"
-version = "0.4.0-dev.10"
+version = "0.5.0-preview.5"
 displayName = "归航贸易"
 description = '''新蒸程的个人搜获物与三店交易。开发版提供行程结算、格雷回收与供货、北方会员与兵器、泰克配件和背包三店界面。'''
 

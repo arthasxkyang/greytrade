@@ -91,8 +91,14 @@ public final class TradeRules {
     }
 
     /** 商品键使用完整物品或 GunId/AmmoId。普通材料可省略会员门槛。 */
-    public record Offer(long credits, long units, Level required) {
-        public Offer { require(credits > 0 && units > 0); }
+    public record Offer(long credits, long units, Level required, Map<String,Long> materials) {
+        public Offer(long credits, long units, Level required) { this(credits,units,required,Map.of()); }
+        public Offer {
+            materials = Map.copyOf(materials);
+            require(credits >= 0 && units > 0 && (credits > 0 || !materials.isEmpty()));
+            if (!materials.isEmpty()) require(required != null && units == 1);
+            materials.values().forEach(n -> require(n > 0));
+        }
     }
 
     /** 泰克改枪店按件收费。档位由 AttachmentId 确定，与枪种会员无关。 */
@@ -127,9 +133,13 @@ public final class TradeRules {
     }
 
     public record Catalog(long version, Map<Level, Cost> costs, Map<String, Offer> offers,
-                          Map<String, Attachment> attachments) {
+                          Map<String, Attachment> attachments, long permitPrice) {
+        public Catalog(long version, Map<Level, Cost> costs, Map<String, Offer> offers,
+                       Map<String, Attachment> attachments) {
+            this(version,costs,offers,attachments,PERMIT_PRICE);
+        }
         public Catalog {
-            require(version >= 0);
+            require(version >= 0 && permitPrice > 0);
             costs = Map.copyOf(costs);
             checkCosts(costs);
             offers = Map.copyOf(offers);
@@ -215,8 +225,8 @@ public final class TradeRules {
         Map<String, Long> take = Map.of(), give = Map.of();
         switch (order) {
             case Permit ignored -> {
-                if (credits < PERMIT_PRICE) throw new Denied(Reason.NO_CREDITS);
-                credits -= PERMIT_PRICE;
+                if (credits < shop.permitPrice) throw new Denied(Reason.NO_CREDITS);
+                credits -= shop.permitPrice;
                 permits = Math.incrementExact(permits);
             }
             case Upgrade(Level level) -> {
@@ -240,6 +250,10 @@ public final class TradeRules {
                     Offer offer = shop.offers.get(id);
                     if (offer == null) throw new Denied(Reason.UNKNOWN_ITEM);
                     if (offer.required != null && !a.unlocked(offer.required)) throw new Denied(Reason.LOCKED);
+                    if (!offer.materials.isEmpty()) {
+                        require(packs == 1);
+                        take = offer.materials;
+                    }
                     price = Math.multiplyExact(offer.credits, packs);
                     units = Math.multiplyExact(offer.units, packs);
                 }
