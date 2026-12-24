@@ -127,6 +127,7 @@ def resources():
         "META-INF/neoforge.mods.toml": MODS.read_text("utf8").encode("utf8"),
         "greytrade/catalog/tech.tsv": (ROOT / "src/main/resources/tech.tsv").read_text("utf8").encode("utf8"),
         "greytrade/catalog/north.tsv": (ROOT / "src/main/resources/north.tsv").read_text("utf8").encode("utf8"),
+        "greytrade/catalog/supply.tsv": (ROOT / "src/main/resources/supply.tsv").read_text("utf8").encode("utf8"),
         "greytrade/catalog/quotes.tsv": quotes.getvalue().encode("utf8"),
     }
     tables = {name: (DATA / f"{name}.tsv").read_bytes()
@@ -167,7 +168,8 @@ def compile_jar(stage, java, cp):
     subprocess.run([*javac, "-cp", jar.name, "-d", "tests", *tests], cwd=stage, check=True)
     for test, params in [("BundledCatalogTest", []), ("TradeRulesTest", [DATA / "membership.tsv"]),
                          ("FindRulesTest", [DATA]), ("LedgerTest", []), ("LedgerAudit", []), ("MarketTest", []),
-                         ("InterfaceTest", []), ("ShopViewTest", []), ("ShopLinkTest", [])]:
+                         ("InterfaceTest", []), ("ShopViewTest", []), ("ShopLinkTest", []),
+                         ("SupplyPricesTest", []), ("SupplyMarketTest", []), ("SupplyDeliveryTest", [])]:
         subprocess.run([java, "-Dstdout.encoding=UTF-8", "-ea", "-cp", jar.name + os.pathsep + "tests",
                         "greytrade." + test, *params], cwd=stage, check=True)
     return jar

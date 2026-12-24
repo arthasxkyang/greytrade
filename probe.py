@@ -1,4 +1,5 @@
 """同一原包分别运行无归航贸易、启用、重启和异常配置的专服。"""
+import base64
 import io
 import hashlib
 import json
@@ -40,7 +41,29 @@ def compare(stage, java, cp, jar, server, *, equipment=False, north_only=False, 
     config.parent.mkdir(exist_ok=True)
     prefix = DEV / (stage.name + "-probe-")
 
-    def launch(world, label, *, team=False, refresh=False, restart=False, extra=()):
+    with ZipFile(jar) as package:
+        header, *rows = package.read("greytrade/catalog/supply.tsv").decode("utf8").splitlines()
+    ordered = sorted(rows, key=lambda row: row.split("\t")[1])
+    wire = ("\n".join([header, *ordered]) + "\n").encode("utf8")
+    def revision(table):
+        return str(5 + int(hashlib.sha256(table).hexdigest()[:15], 16))
+
+    version = revision(wire)
+    prices = {f[1]: int(f[3]) for f in (r.split("\t") for r in rows) if f[0] == "GOODS"}
+    require(len(prices)==48 and prices["minecraft:iron_ingot"]==8, "格雷供货配置")
+
+    def supplies(history):
+        paid = [r.split("\t") for r in history if r.split("\t")[3]=="supply"]
+        require(paid and all(len(r)==17 and r[4]==version for r in paid), "订单报价版本")
+        require(base64.b64decode(paid[0][10], validate=True)==wire and all(r[10]=="-" for r in paid[1:]),
+                "首单报价快照与后续引用")
+        return paid
+
+    def charge(order):
+        return int(order[-2].split(",")[0]) - int(order[-1].split(",")[0])
+
+    def launch(world, label, *, team=False, refresh=False, restart=False, extra=(), table=wire):
+        (stage / "supply.tsv").write_bytes(table)
         config.write_text("[conversion]\nrandomise_seed = false\n[team]\nteam_loot = "
                           + str(team).lower() + "\n[refresh]\nrefresh_all = " + str(refresh).lower() + "\n")
         (stage / "server.properties").write_text(
@@ -51,7 +74,7 @@ def compare(stage, java, cp, jar, server, *, equipment=False, north_only=False, 
         log = prefix.with_name(prefix.name + label + ".log")
         print("首开对照", log, flush=True)
         with log.open("xb") as out:
-            subprocess.run([java, *extra, "-Xmx2g", "-XX:ActiveProcessorCount=4", "-Dfile.encoding=UTF-8",
+            subprocess.run([java, *extra, "-DsupplyVersion=" + revision(table), "-Xmx2g", "-XX:ActiveProcessorCount=4", "-Dfile.encoding=UTF-8",
                             "-Dstdout.encoding=UTF-8", "-Dstderr.encoding=UTF-8", "@" + WIN_ARGS, "nogui"],
                            cwd=stage, input=b"stop\n", stdout=out, stderr=subprocess.STDOUT, check=True, timeout=150)
         text = log.read_text("utf8", errors="replace")
@@ -73,11 +96,11 @@ def compare(stage, java, cp, jar, server, *, equipment=False, north_only=False, 
     def orders(world):
         return (stage / world / "greytrade/orders.tsv").read_text("utf8").splitlines()[1:]
 
-    def omit_confirmation(folder):
+    def omit_confirmation(folder, expected=b"COMMIT"):
         # 仅用于本次测试刚生成的世界，模拟已保存玩家数据但还未提交回执。
         path = folder / "greytrade/orders.tsv"
         lines = path.read_bytes().splitlines(keepends=True)
-        require(lines[-1].split(b"\t")[3]==b"resolve" and lines[-1].split(b"\t")[5]==b"COMMIT", "末行不是已确认订单")
+        require(lines[-1].split(b"\t")[3]==b"resolve" and lines[-1].split(b"\t")[5]==expected, "末行不是预期的订单回执")
         data = b"".join(lines[:-1])
         path.write_bytes(data)
         (folder / "greytrade/backup.tsv").write_bytes(data)
@@ -116,20 +139,28 @@ def compare(stage, java, cp, jar, server, *, equipment=False, north_only=False, 
         launch("tech","tech",extra=("-Dtech=buy",))
         audit_tech(prefix.with_name(prefix.name+"tech.log"))
         rows = orders("tech")
-        require(len(rows)==16 and rows[-1].split("\t")[-1]=="716,0,0,0", "泰克结余")
-        omit_confirmation(stage / "tech")
-        shutil.copytree(stage / "tech",stage / "refund")
-        old, = (stage / "refund/playerdata").glob("*1.dat_old")
-        shutil.copyfile(old,old.with_suffix(".dat"))
-        launch("refund","refund",extra=("-Dtech=refund",))
-        canceled = orders("refund")
-        require(canceled[:-1]==rows[:-1] and canceled[-1].split("\t")[5]=="CANCEL" and
-                canceled[-1].split("\t")[-1]==rows[-2].split("\t")[-2], "泰克撤销未原样退回 G 和记忆")
-        print("泰克交付前存档恢复，原单 G 和红色记忆退还通过")
+        paid = supplies(rows)
+        require(len(rows)==12 and len(paid)==4 and all(r[7:10]==["-","-","g"] for r in paid), "泰克应单步入箱")
+        require([r[5] for r in paid]==["tacz:sight_coyote","tacz:laser_compact","tacz:extended_mag_3","tacz:stock_militech_b5"]
+                and [r[-1] for r in paid]==["1116,1,1,1","1060,0,1,1","956,0,0,1","716,0,0,0"], "泰克三色扣款")
         launch("tech","restore",extra=("-Dtech=restore",))
-        repaired = orders("tech")
-        require(rows[:-1]==repaired[:-1] and rows[-1].split("\t")[2:]==repaired[-1].split("\t")[2:], "泰克补回执")
-        print("泰克三色交易、四件交付和补确认通过")
+        require(orders("tech")==rows, "泰克重登后重复入箱或扣款")
+        print("泰克三色交易、满背包入箱、重登及重复回执通过")
+
+        # 旧版配件有背包写入阶段。用历史单测生成的 0.4 订单核验新服处理两种存档证据。
+        legacy = orders("colors-EXTRACTED")
+        pending = legacy[-2].split("\t")
+        require(pending[3:7]==["trade","4","tacz:stock_militech_b5","1"], "缺少历史配件订单")
+        for label, outcome in (("refund","CANCEL"), ("commit","COMMIT")):
+            folder = stage / label
+            shutil.copytree(stage / "colors-EXTRACTED", folder)
+            omit_confirmation(folder, b"CANCEL")
+            launch(label,label,extra=("-Dtech="+label, "-DlegacyOrder="+pending[1]))
+            repaired = orders(label)
+            final = repaired[-1].split("\t")
+            require(repaired[:-1]==legacy[:-1] and final[3:6]==["resolve",pending[1],outcome]
+                    and final[-1]==pending[-2 if outcome=="CANCEL" else -1], "历史配件恢复 "+outcome)
+        print("旧版配件订单重登后按交付前、后证据分别退还 G 和红色记忆或补确认，未转入空投箱")
         return
     shutil.copytree(stage / "market", stage / "north")
     launch("north","north",extra=("-Dnorthern=north",))
@@ -143,10 +174,42 @@ def compare(stage, java, cp, jar, server, *, equipment=False, north_only=False, 
         print("九件扩展装备注册与禁售检查通过")
         return
     rows = orders("north")
-    trades = [r.split("\t") for r in rows if r.split("\t")[3]=="trade"]
+    trades = supplies(rows)
     require([r[5] for r in trades]==["kit:tacz/taurus943","tacz:22wmr","tacz:taurus943"], "北方订单")
-    for r, price in zip(trades,(48,12,36),strict=True):
-        require(int(r[-2].split(",")[0])-int(r[-1].split(",")[0])==price, "北方扣款")
+    require([r[9] for r in trades]==["g","g","mixed"] and [charge(r) for r in trades]==[42,6,28],
+            "北方起装、子弹和混合支付扣款")
+    require(all(r[7:9]==["-","-"] for r in trades[:2]) and
+            trades[2][7].split(",")[2]=="minecraft:iron_ingot=8" and
+            trades[2][8].split(",")[2]=="-", "空投箱入账时背包变动")
+    require([r.split("\t")[3] for r in rows[-4:]]==["supply","supply","supply","resolve"]
+            and rows[-1].split("\t")[5]=="COMMIT", "混合支付提交")
+    # 保留原北方世界用于缺包、重登和补回执测试。投放副本使用完整枪包。
+    def flight(world, style, duration):
+        shutil.copytree(stage / "north", stage / world)
+        launch(world,world,extra=("-Dnorthern=flight","-Dstyle="+style))
+        delivered = orders(world)
+        require(delivered[:len(rows)]==rows, "投放覆盖原订单")
+        events = [r.split("\t") for r in delivered[len(rows):]]
+        require([r[3] for r in events]==["dispatch","collect","resolve","collect","resolve"],
+                "投放、部分领取和全部领取流水")
+        drop, first, partial, final, complete = events
+        require(drop[4:8]==["minecraft:overworld","120","80","120"] and drop[9:11]==[str(duration),style],
+                "投放位置、时长或样式不符")
+        require(all(r[0]==trades[0][0] and r[-2]==r[-1]==trades[-1][-1] for r in events), "投放身份或余额异常")
+        for claim, result in ((first, partial), (final, complete)):
+            require(claim[4]==drop[1] and result[4:6]==[claim[1],"COMMIT"], "领取未关联本次投放或回执缺失")
+        require(first[6].split(",")[2].startswith("@tacz:22wmr~") and first[6].split(",")[2].endswith("=64")
+                and all(final[6].split(",")[i].startswith("@tacz:taurus943~") for i in (3,4)),
+                "分次领取枪弹或数量不符")
+        print(f"{style} 空投 {duration} 刻落地，地形、战斗、距离、归属、满包、分取和重发检查通过")
+        return delivered
+
+    delivered = flight("flight","chute",160)
+    launch("flight","landed",extra=("-Dnorthern=landed",))
+    require(orders("flight")==delivered, "领完重启后出现额外流水")
+    if north_only:
+        flight("plane","plane",240)
+        flight("beacon","beacon",120)
     pack, = (stage / "tacz").glob("Create Armorer*.zip")
     pack.rename(stage / pack.name)
     if north_only:
@@ -161,7 +224,7 @@ def compare(stage, java, cp, jar, server, *, equipment=False, north_only=False, 
         print("北方补确认通过，未重复交付或扣款")
     else:
         require(after==rows, "缺包或重登重复结算")
-    print("北方起装、整批、裸枪、空间不足、缺包、重登与装填检查通过")
+    print("北方满背包下单、混合支付、空投箱隔离与重登、缺包拒绝和样本装填通过")
     if north_only:
         return
     (mods / "create.jar").unlink()
@@ -170,7 +233,10 @@ def compare(stage, java, cp, jar, server, *, equipment=False, north_only=False, 
     original = orders("market")
     players = {i: [row.split("\t") for row in original if row.split("\t")[0].endswith(i)] for i in ("3","4")}
     require(players["4"][-1][5]=="CONFLICT" and len(players["4"])==34+56+60+2,"存档异常未隔离")
-    require([r[3] for r in players["3"][4:]]==["trade","trade","resolve","trade","resolve"],"交易流水")
+    require([r[3] for r in players["3"][4:]]==["supply","supply","resolve","supply","resolve"],"交易流水")
+    transactions = supplies(original)
+    require(all(charge(r)==prices.get(r[5], 0) for r in transactions), "格雷批价或会员扣款异常")
+    require([charge(r) for r in players["3"][4:] if r[3]=="supply"]==[300,0,8], "许可、升级、铁锭扣款")
     for label in ("commit","cancel","conflict","receipt"):
         folder = stage / label
         shutil.copytree(stage / "market",folder)
@@ -185,6 +251,20 @@ def compare(stage, java, cp, jar, server, *, equipment=False, north_only=False, 
                 ("COMMIT" if label=="receipt" else label.upper()),label)
         require(result[-1].split("\t")[-1]==original[-2 if label!="cancel" else -3].split("\t")[-1],label)
     print("实物堆叠、主背包、冷却、重登补确认、撤销、冲突与回执重放通过")
+    # 从有成交记录的世界副本冷启动。只改世界内铁锭批价，模组及客户端基准仍用同一份 JAR。
+    changed = wire.replace(b"minecraft:iron_ingot\t8\t8\t", b"minecraft:iron_ingot\t8\t16\t")
+    require(revision(changed)!=version, "调价样本未生效")
+    folder = stage / "reprice"
+    shutil.copytree(stage / "market", folder)
+    (folder / "greytrade-prices.tsv").write_bytes(changed)
+    launch("reprice","reprice",extra=("-Dmarket=reprice","-DoldVersion="+version),table=changed)
+    updated = orders("reprice")
+    require(updated[:-2]==original, "冷启动后旧交易变化或重复执行")
+    new, done = (row.split("\t") for row in updated[-2:])
+    require(new[3:7]==["supply",revision(changed),"minecraft:iron_ingot","1"] and charge(new)==16
+            and base64.b64decode(new[10], validate=True)==changed
+            and done[3:6]==["resolve",new[1],"COMMIT"], "新报价快照、交付或扣款不符")
+    print("冷启动改价通过，8 铁由 8 G 调至 16 G，AKM 联动至 320 G，旧单可查且旧价不能再下单")
     active = launch("active", "active")
     require(len(control) == 17 and control == active and active[0] == active[1]
             and active[8].count("minecraft:stone") == 27, "逐格对照失败")

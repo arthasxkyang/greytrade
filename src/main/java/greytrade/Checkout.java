@@ -83,10 +83,16 @@ final class Checkout {
     }
 
     static void change(List<ItemStack> slots, ItemStack sample, long amount, boolean insert) {
+        if (move(slots,sample,amount,insert)!=0)
+            throw new IllegalArgumentException(insert ? "主背包空间不足" : "普通材料不足");
+    }
+
+    private static long move(List<ItemStack> slots, ItemStack sample, long amount, boolean insert) {
         for (int pass=0;pass<2 && amount>0;pass++) {
             for (int i=0;i<slots.size() && amount>0;i++) {
                 var stack = slots.get(i);
                 boolean empty = stack.isEmpty();
+                if (!insert && !empty && !stack.getComponentsPatch().isEmpty()) continue;
                 if (empty!=(pass==1) || (empty && !insert)
                         || (!empty && !ItemStack.isSameItemSameComponents(stack,sample))) continue;
                 int count = stack.getCount();
@@ -97,7 +103,7 @@ final class Checkout {
                 amount -= n;
             }
         }
-        if (amount!=0) throw new IllegalArgumentException(insert ? "主背包空间不足" : "普通材料不足");
+        return amount;
     }
 
     private static boolean diskMatches(ServerPlayer p, String marker) throws IOException {
@@ -128,13 +134,13 @@ final class Checkout {
                 tell(p,"交易证据冲突，已冻结待核 "+ref);
                 return;
             }
-            var trade = (Trade)held.order().action();
+            var trade = (InventoryChange)held.order().action();
             var marker = p.getPersistentData().getString(MARK);
             // S05 的未决交易把所有额外组件都按整栈记录，按原订单格式核对。
             boolean tagged = trade.before().contains("@") || trade.after().contains("@");
             var slots = snapshot(p,copy(p),tagged);
             // 旧版订单可能同时包含带标签的枪和仅以摘要记录的配件。
-            if (tagged) {
+            if (tagged && trade instanceof Trade old && old.intent().price()==PRICE) {
                 var tokens = slots.split(",");
                 var expected = (marker.equals("before/"+ref) ? trade.before() : trade.after()).split(",");
                 for (int i=0;i<tokens.length;i++) {
@@ -169,16 +175,104 @@ final class Checkout {
         return result==Result.COMMIT ? 1 : 0;
     }
 
+    private static void landed(WorldLedger book,ServerPlayer p,UUID flightId) {
+        var flight=book.flight(p.getUUID());
+        var level=p.serverLevel();
+        if (flight==null || !flight.id().equals(flightId))
+            throw new IllegalArgumentException("空投箱已变更，请刷新清单");
+        if (!level.dimension().location().toString().equals(flight.dimension()) ||
+                level.getGameTime()<flight.start()+flight.duration())
+            throw new IllegalArgumentException("请在空投箱落地后前往投放点领取");
+    }
+
+    static int collect(WorldLedger book,ServerPlayer p,UUID flightId) {
+        UUID id=p.getUUID();
+        if (!busy.add(id)) return 0;
+        try {
+            if (!Trips.trading(p)) { tell(p,"请脱战并关闭容器后再领取"); return 0; }
+            if (book.outstanding(id)!=null) { tell(p,"有未决交易，请重登核对"); return 0; }
+            landed(book,p,flightId);
+            long rev=book.state(id).account().revision();
+            var ref=UUID.nameUUIDFromBytes(("collect/"+id+"/"+flightId+"/"+rev).getBytes(UTF_8));
+            var slots=copy(p);
+            var before=snapshot(p,slots);
+            boolean unavailable=false;
+            long granted=0;
+            for (var entry:new TreeMap<>(book.flight(id).items()).entrySet()) {
+                ItemStack stack;
+                try { stack=product(p,entry.getKey()); }
+                catch (IllegalArgumentException ex) {
+                    // 枪包临时不可用时仍可领取其余通过核验的货物。
+                    unavailable=true;
+                    continue;
+                }
+                long count=entry.getValue();
+                granted=Math.addExact(granted,count-move(slots,stack,count,true));
+            }
+            if (granted==0) {
+                tell(p,unavailable ? "当前物品无法装入，请检查枪包和背包空间。货物仍在箱中。"
+                        : "背包空间不足，货物仍在箱中。");
+                return 0;
+            }
+            var claim=new Collect(flightId,before,snapshot(p,slots));
+            int done=transfer(book,p,new Order(id,ref,rev,claim),slots);
+            if (done==1) tell(p,"已领取 "+granted+" 件，"+(book.flight(id)==null ? "本箱已领完。" : "剩余货物保留在原箱中。"));
+            return done;
+        } catch (IOException | RuntimeException ex) {
+            if (ex instanceof IllegalArgumentException && book.outstanding(id)==null) tell(p,"未领取 · "+ex.getMessage());
+            else {
+                com.mojang.logging.LogUtils.getLogger().warn("空投领取中断",ex);
+                tell(p,"领取中断，请重登核对");
+            }
+        } finally { busy.remove(id); }
+        return 0;
+    }
+
+    /** 领取和交易共用存档核验流程。落盘前不动在线背包，提交成功前不减少箱内物品。 */
+    private static int transfer(WorldLedger book,ServerPlayer p,Order order,List<ItemStack> slots) throws IOException {
+        var id=p.getUUID();
+        var ref=order.request();
+        var action=(InventoryChange)order.action();
+        check(order.player().equals(id) && book.receipt(new Ticket(id,ref))==null);
+        save(p,"before/"+ref);
+        if (!Trips.trading(p) || !action.before().equals(snapshot(p,copy(p)))) {
+            tell(p,"背包或交易状态变化"); return 0;
+        }
+        if (action instanceof Collect claim) landed(book,p,claim.flightId());
+        book.submit(order);
+        var live = p.getInventory().items;
+        var originals = new HashMap<Integer,ItemStack>();
+        try {
+            for (int i=0;i<36;i++) {
+                if (!ItemStack.matches(live.get(i),slots.get(i))) originals.put(i,live.set(i,slots.get(i)));
+            }
+            p.getInventory().setChanged();
+            save(p,"after/"+ref);
+            check(action.after().equals(snapshot(p,copy(p))));
+        } catch (IOException | RuntimeException ex) {
+            // 存档未验证时，不允许未确认的物品留在在线背包中。
+            originals.forEach(live::set);
+            p.getPersistentData().putString(MARK,"conflict/"+ref);
+            p.getInventory().setChanged();
+            finish(book,id,ref,Result.CONFLICT);
+            p.inventoryMenu.broadcastChanges();
+            throw ex;
+        }
+        var receipt=finish(book,id,ref,Result.COMMIT);
+        p.inventoryMenu.broadcastChanges();
+        return report(p,receipt);
+    }
+
     static int submit(WorldLedger book, ServerPlayer p, long rev, Intent intent) {
         UUID id = p.getUUID();
         if (!busy.add(id)) return 0;
         try {
-            UUID ref = UUID.nameUUIDFromBytes(("trade/"+id+"/"+rev+"/"+intent).getBytes(UTF_8));
+            UUID ref = UUID.nameUUIDFromBytes(("trade/"+id+"/"+rev+"/"+intent.fingerprint()).getBytes(UTF_8));
             var ticket = new Ticket(id,ref);
             var prior = book.receipt(ticket);
             if (prior!=null) {
                 check(prior.order().action() instanceof Trade t && t.intent().equals(intent));
-                if (intent.key().equals(PERMIT)) return report(p,prior);
+                if (!((Trade)prior.order().action()).needsSave()) return report(p,prior);
                 var result = book.result(ticket);
                 if (result==null) { tell(p,"原单待核 "+ref); return 0; }
                 return report(p,result);
@@ -193,36 +287,20 @@ final class Checkout {
             if (part!=null && part.status()!=Status.OPEN) throw new IllegalArgumentException("该配件暂停供应");
             var slots = copy(p);
             String before = snapshot(p,slots);
-            var plan = quote(state,book.shop,intent,before);
+            var plan = quote(state,book.shop,intent,before,book.prices);
             plan.take().forEach((key,n)->change(slots,sample(key),n,false));
-            plan.give().forEach((key,n)->change(slots,product(p,key),n,true));
+            boolean ship = airdrop(intent);
+            plan.give().forEach((key,n)->{
+                var stack = product(p,key);
+                if (!ship) change(slots,stack,n,true);
+            });
+            if (ship && plan.take().isEmpty()) {
+                // 不改背包时余额和待投放物品同单落盘。混合支付仍保留缺料快照供重放。
+                String evidence = intent.payment().equals("g") ? "-" : before;
+                return report(p,book.submit(new Order(id,ref,rev,new Trade(intent,evidence,evidence))));
+            }
             String after = snapshot(p,slots);
-            save(p,"before/"+ref);
-            if (!Trips.trading(p) || !before.equals(snapshot(p,copy(p)))) {
-                tell(p,"背包或交易状态变化"); return 0;
-            }
-            book.submit(new Order(id,ref,rev,new Trade(intent,before,after)));
-            var live = p.getInventory().items;
-            var originals = new HashMap<Integer,ItemStack>();
-            try {
-                for (int i=0;i<36;i++) {
-                    if (!ItemStack.matches(live.get(i),slots.get(i))) originals.put(i,live.set(i,slots.get(i)));
-                }
-                p.getInventory().setChanged();
-                save(p,"after/"+ref);
-                check(after.equals(snapshot(p,copy(p))));
-            } catch (IOException | RuntimeException ex) {
-                // 存档未验证时，不允许未确认的物品留在在线背包中。
-                originals.forEach(live::set);
-                p.getPersistentData().putString(MARK,"conflict/"+ref);
-                p.getInventory().setChanged();
-                finish(book,id,ref,Result.CONFLICT);
-                p.inventoryMenu.broadcastChanges();
-                throw ex;
-            }
-            var receipt = finish(book,id,ref,Result.COMMIT);
-            p.inventoryMenu.broadcastChanges();
-            return report(p,receipt);
+            return transfer(book,p,new Order(id,ref,rev,new Trade(intent,before,after)),slots);
         } catch (TradeRules.Denied ex) {
             tell(p,switch (ex.reason) {
                 case STALE_PRICE -> "报价已过期";
@@ -231,7 +309,7 @@ final class Checkout {
                 case NO_PERMIT -> "缺少绑定许可";
                 case NO_MEMORY -> "指定颜色的外部记忆不足";
                 case NO_CREDITS -> "G 不足";
-                case MISSING_ITEMS -> "主背包普通铁锭或钻石不足";
+                case MISSING_ITEMS -> "主背包中的普通材料不足";
                 default -> "交易条件不符 "+ex.reason;
             });
         } catch (IOException | RuntimeException ex) {

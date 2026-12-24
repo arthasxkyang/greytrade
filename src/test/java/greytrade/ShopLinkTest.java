@@ -1,6 +1,7 @@
 package greytrade;
 
 import java.util.*;
+import static greytrade.ShopCatalog.Payment.*;
 import static greytrade.Counter.*;
 
 /** 按 v8 分页和连接内行号模拟延迟回复，不需要游戏或网络。 */
@@ -151,8 +152,151 @@ public final class ShopLinkTest {
         link.accept(id,Page.note("result","成交 #0 · 迟到"));
         assert link.dialog.type().equals("error") && link.log.size()==1;
     }
+    private static Page hello(SupplyPrices prices) {
+        return new Page("hello",Long.toString(prices.version()),prices.wire(),List.of(),"",0);
+    }
+    private void supply() throws Exception {
+        var base=SupplyPrices.defaults(data);
+        var a=ShopCatalog.sync(hello(base));
+        assert a.product(TradeRules.IRON).price()==8 && a.product(TradeRules.IRON).qty()==8;
+        assert a.product("create_armorer:rbapb").qty()==10 && a.product("create_armorer:rbapb").price()==8;
+        var changed=SupplyPrices.parse(base.wire()
+            .replace("minecraft:iron_ingot\t8\t8\t","minecraft:iron_ingot\t8\t16\t")
+            .replace("tacz:762x39\t30\t28\t","tacz:762x39\t10\t11\t")
+            .replace("tacz:sight_coyote\t1\t20\t","tacz:sight_coyote\t1\t50\t")
+            .replace("greytrade:northern_permit\t1\t300\t","greytrade:northern_permit\t1\t15\t"),data);
+        var b=ShopCatalog.sync(hello(changed));
+        assert b.product("tacz:sight_coyote").price()==50 && b.product(Market.PERMIT).price()==15;
+        String gun="tacz:ak47",kit="kit:tacz/ak47";
+        assert b.product(gun).price()==320 && b.product(gun).pack()==331 && b.product(gun).rounds()==10;
+        assert a.product(gun).price()==296 && a.product(gun).pack()==324 && a.product(gun).rounds()==30;
+        assert ShopCatalog.get(gun).pack()==348;
+        try {
+            ShopCatalog.sync(new Page("hello",hello(base).title(),changed.wire(),List.of(),"",0));
+            throw new AssertionError("不同版本的价格表通过校验");
+        } catch (java.io.IOException expected) {}
+        int guns=0;
+        for(var item:b.shelf) {
+            if(!item.tab().equals("枪械")) continue;
+            guns++;
+            var full=new HashMap<String,Long>();
+            changed.recipe(item.id()).forEach((id,n)->full.put(id,(long)n));
+            String pack="kit:"+item.id().replace(':','/');
+            assert b.estimate(item.id(),MATERIAL,full).enough() && b.estimate(item.id(),MATERIAL,full).credits()==0;
+            assert b.estimate(item.id(),MIXED,full).take().equals(full);
+            assert !b.estimate(item.id(),MATERIAL,Map.of()).enough();
+            assert b.estimate(pack,MATERIAL,full).credits()==b.product(item.ammo()).price();
+            assert b.estimate(pack,MIXED,Map.of()).credits()==item.pack();
+            assert b.estimate(pack,G,full).take().isEmpty() && b.estimate(pack,G,full).credits()==item.pack();
+        }
+        assert guns==78;
+        var server=list(changed.data(),descriptions(),new WorldLedger.State(account,FindRules.Pouch.empty(account.owner()),0));
+        var row=server.stream().filter(r->kit.equals(r.key())).findFirst().orElseThrow();
+        var calls=new ArrayList<String>();
+        var client=new ShopLink((tag,message)->{ id=tag; calls.add(message); },new ShopLink.Pacer(()->now),b);
+        client.inventory(Map.of(TradeRules.IRON,30L,"minecraft:gold_ingot",2L));
+        var due=b.estimate(kit,MIXED,client.inventory);
+        assert due.credits()==251 && due.take().equals(Map.of(TradeRules.IRON,24L,"minecraft:gold_ingot",2L));
+        var view=new ShopView(client,1);
+        client.levels.put("RIFLE",2);
+        view.s.kit=true; client.balance=251;
+        assert view.selected.id().equals(gun) && view.price(view.selected)==331 && view.possible(view.selected);
+        view.s.payment=G;
+        assert !view.possible(view.selected);
+        client.quote("枪械",kit,MATERIAL);
+        assert client.dialog.type().equals("error") && calls.isEmpty();
+        client.dismiss();
+        for(int attempt=0;attempt<5;attempt++){
+            now+=125;
+            client.quote("枪械",kit,MIXED);
+            assert calls.getLast().startsWith("page|枪械|");
+            client.accept(id,new Page("page","500 G · 紫 0 金 0 红 0 证 0 待撤 0 G","主世界 · 铁 30 钻 0",List.of(row.label()),"",1));
+            now+=125; client.tick();
+            assert calls.getLast().equals("view|0|mixed");
+            String text="变动 -251 G · 紫 0 金 0 红 0 证 0\n结余 249 G · 紫 0 金 0 红 0 证 0\n交付 {tacz:ak47=1, tacz:762x39=10}"+
+                "\n扣除 {minecraft:iron_ingot=24, minecraft:gold_ingot=2}\n配送 空投箱\n"+kit+"\n"+row.info();
+            text=switch(attempt) {
+                case 0 -> text.replace("=24,","=23,");
+                case 1 -> text.replace("-251","-250");
+                case 2 -> text.replace("=10}","=30}");
+                case 3 -> text.replace("配送 空投箱","配送 背包");
+                default -> text;
+            };
+            client.accept(id,new Page("view",row.label(),text,List.of(),UUID.randomUUID().toString(),0));
+            if(attempt==4){
+                assert client.dialog.type().equals("view");
+                String bill=client.summary(client.dialog);
+                assert bill.contains("铁锭 ×24") && bill.contains("配送 空投箱") && bill.contains("材料补 G") && bill.contains("起装");
+            }else assert client.dialog.type().equals("error");
+            client.dismiss();
+        }
+        now+=125;client.showCrate();
+        assert calls.getLast().equals("crate");
+        client.accept(id,new Page("crate","待投放","tacz:ak47=1\ntacz:762x39=10",List.of("按当前位置投放"),"15",0));
+        assert client.dialog.type().equals("crate") && client.crate.equals(Map.of("tacz:ak47",1L,"tacz:762x39",10L));
+        client.dismiss();now+=125;client.showCrate();
+        client.accept(id,new Page("crate","待投放","",List.of(),"16",0));
+        assert client.crate.isEmpty() && calls.stream().noneMatch(s->s.startsWith("confirm|"));
+    }
+    private void deliveries() {
+        String flight=UUID.randomUUID().toString(),cargo="tacz:ak47=1\ntacz:762x39=10";
+        var waiting=new Page("crate","待投放",cargo,List.of("在当前位置呼叫投放"),"21",0);
+        var flying=new Page("crate","投放中",cargo,List.of("209 73 79 · 剩余 8 秒","下一批 0 种"),flight+".22",0);
+        var arrived=new Page("crate","已落地",cargo,List.of("靠近后领取"),flight+".23",0);
+        var partial=new Page("crate","已落地","tacz:762x39=10",List.of("背包已满"),flight+".24",0);
+        var empty=new Page("crate","待投放","",List.of("已领取"),"25",0);
+        for(var mode:ShopLink.Flight.values()){
+            var calls=new ArrayList<String>();
+            var client=new ShopLink((tag,body)->{id=tag; calls.add(body);},new ShopLink.Pacer(()->now));
+            client.showCrate();
+            assert calls.equals(List.of("crate"));
+            client.accept(id,waiting);
+            now+=125;client.collect();client.dispatch(mode);client.dispatch(mode);client.dismiss();
+            assert calls.equals(List.of("crate","dispatch|21|"+mode.code)) && client.busy;
+            long sent=id;
+            client.accept(id,flying);
+            now+=999;client.tick();client.dispatch(mode);client.collect();
+            assert client.dialog==flying && calls.size()==2;
+            now++;client.tick();client.showCrate();
+            assert calls.size()==3 && calls.getLast().equals("crate") && client.checkingCrate() && !client.busy;
+            client.accept(sent,waiting);
+            assert client.dialog==flying && client.checkingCrate();
+            client.accept(id,arrived);
+            now+=1600;client.tick();client.dispatch(mode);
+            assert calls.size()==3 && client.dialog==arrived && client.canAct("已落地");
+            client.collect();client.collect();
+            assert calls.size()==4 && calls.getLast().equals("collect|"+flight+".23");
+            client.accept(id,partial);
+            now+=200;client.collect();
+            assert calls.size()==4 && client.crate.equals(Map.of("tacz:762x39",10L));
+            now+=600;client.collect();
+            assert calls.size()==5 && calls.getLast().equals("collect|"+flight+".24");
+            client.accept(id,empty);
+            now+=1200;client.tick();client.dispatch(mode);
+            assert calls.size()==5 && client.crate.isEmpty();
+            client.showCrate();client.accept(id,flying);
+            now+=1000;client.tick();
+            long old=id;
+            client.dismiss();
+            now+=1200;client.tick();
+            assert client.dialog==null && calls.size()==7;
+            client.showCrate();client.accept(old,arrived);
+            assert client.dialog==null && client.busy;
+            client.accept(id,waiting);
+            now+=125;client.dispatch(mode);
+            now+=6100;client.tick();client.accept(id,flying);
+            now+=1200;client.tick();client.dispatch(mode);
+            assert calls.size()==9 && client.dialog.type().equals("error");
+            client.dismiss();client.showCrate();
+            client.accept(id,new Page("crate","待投放",cargo,List.of(),"0|plane",0));
+            client.dispatch(mode);
+            assert client.dialog.type().equals("error") && calls.size()==10;
+        }
+    }
     public static void main(String[] args) throws Exception {
         new ShopLinkTest().check();
-        System.out.println("三店 v8 货单、会员、报价、确认、节流和迟到回执检查通过");
+        new ShopLinkTest().supply();
+        new ShopLinkTest().deliveries();
+        System.out.println("三店货单、会员、同步调价、枪械支付、三种空投、分批领取及迟到回执检查通过");
     }
 }

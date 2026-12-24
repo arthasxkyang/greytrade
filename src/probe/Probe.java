@@ -1,16 +1,22 @@
 package probe;
 
 import com.mojang.authlib.GameProfile;
+import java.lang.reflect.Method;
 import java.util.*;
 import net.minecraft.world.item.*;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.core.*;
 import net.minecraft.core.registries.*;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.game.ServerboundUseItemOnPacket;
+import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
+import net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket;
+import net.minecraft.network.protocol.game.ClientboundTeleportEntityPacket;
+import net.minecraft.network.protocol.game.ClientboundRemoveEntitiesPacket;
 import net.minecraft.resources.*;
 import net.minecraft.server.*;
 import net.minecraft.server.level.*;
@@ -33,6 +39,8 @@ public class Probe {
         });
     }
 
+    private static final Map<Class<?>,Integer> flightPackets=new HashMap<>();
+
     @SuppressWarnings("unchecked")
     static ServerPlayer player(MinecraftServer server, int id) throws Exception {
         var profile = new GameProfile(new UUID(id==7 ? 0 : 9876, id==7 ? 1 : id), "Probe" + id);
@@ -43,7 +51,10 @@ public class Probe {
         var network = new Connection(PacketFlow.SERVERBOUND);
         p.connection = new ServerGamePacketListenerImpl(server, network, p, CommonListenerCookie.createInitial(profile, false)) {
             @Override public boolean isAcceptingMessages() { return true; }
-            @Override public void send(net.minecraft.network.protocol.Packet<?> packet) {}
+            @Override public void send(net.minecraft.network.protocol.Packet<?> packet) {
+                if (id==3 && "flight".equals(System.getProperty("northern")))
+                    flightPackets.merge(packet.getClass(),1,Integer::sum);
+            }
         };
         var field = PlayerList.class.getDeclaredField("playersByUUID");
         field.setAccessible(true);
@@ -81,45 +92,91 @@ public class Probe {
         for (int i=0;i<count;i++) NeoForge.EVENT_BUS.post(new ServerTickEvent.Post(()->true,server));
     }
 
-    static void interfaceOrder(ServerPlayer p, String query) throws Exception {
-        var type=Class.forName("greytrade.Counter");
-        var ctor=type.getDeclaredConstructor();
-        ctor.setAccessible(true);
-        var session=ctor.newInstance();
-        var method=Class.forName("greytrade.Channel").getDeclaredMethod("handle",type,ServerPlayer.class,String.class,long.class);
-        method.setAccessible(true);
-        var page=Class.forName("greytrade.Counter$Page");
-        var token=page.getDeclaredMethod("token");
-        token.setAccessible(true);
-        var text=page.getDeclaredMethod("text");
-        text.setAccessible(true);
-        var kind=page.getDeclaredMethod("type");
-        kind.setAccessible(true);
-        class Wire {
-            Object send(String body,String expected) throws Exception {
-                var reply=method.invoke(null,session,p,body,100L);
-                if (!expected.equals(kind.invoke(reply))) throw new AssertionError(reply);
-                return reply;
-            }
+    static String trade(int revision) {
+        return " trade "+revision+" "+System.getProperty("supplyVersion")+" ";
+    }
+
+    private record Reply(String type, String title, String text, List<?> labels, String token, int pages) {}
+
+    /** 每个合成玩家单独握手，调用与服务端消息处理器相同的入口。 */
+    private static final class Wire {
+        private final ServerPlayer player;
+        private final Object session;
+        private final Method handle, kind, title, text, labels, token, pages;
+
+        Wire(ServerPlayer p, String query) throws Exception {
+            player=p;
+            var type=Class.forName("greytrade.Counter");
+            var ctor=type.getDeclaredConstructor();
+            ctor.setAccessible(true);
+            session=ctor.newInstance();
+            handle=Class.forName("greytrade.Channel").getDeclaredMethod("handle",type,ServerPlayer.class,String.class,long.class);
+            var page=Class.forName("greytrade.Counter$Page");
+            kind=page.getDeclaredMethod("type");
+            title=page.getDeclaredMethod("title");
+            text=page.getDeclaredMethod("text");
+            labels=page.getDeclaredMethod("labels");
+            token=page.getDeclaredMethod("token");
+            pages=page.getDeclaredMethod("pages");
+            for (var method:List.of(handle,kind,title,text,labels,token,pages)) method.setAccessible(true);
+            send(query,"error");
+            send("confirm|fake","error");
+            send("hello|8|3","error");
+            send("hello|8|4","error");
+            var hello=send("hello|9","hello");
+            if (!hello.title().equals(System.getProperty("supplyVersion"))
+                    || !hello.text().equals(java.nio.file.Files.readString(java.nio.file.Path.of("supply.tsv"))))
+                throw new AssertionError("价格表同步内容或版本不一致");
+            send("hello|9","error");
         }
-        var w=new Wire();
-        w.send(query,"error");
-        w.send("confirm|fake","error");
-        w.send("hello|8|3","error");
-        w.send("hello|8|4","hello");
+
+        Reply send(String body,String expected) throws Exception {
+            var page=handle.invoke(null,session,player,body,100L+player.level().getGameTime()*50);
+            var reply=new Reply((String)kind.invoke(page),(String)title.invoke(page),(String)text.invoke(page),
+                    (List<?>)labels.invoke(page),(String)token.invoke(page),(int)pages.invoke(page));
+            if (!expected.equals(reply.type())) throw new AssertionError(body+" → "+reply);
+            return reply;
+        }
+
+        String crate(String status,String expected) throws Exception {
+            var page=send("crate","crate");
+            if (!status.equals(page.title()) || !expected.equals(page.text())
+                    || (!expected.isEmpty() && page.token().isBlank())) throw new AssertionError(page);
+            return page.token();
+        }
+    }
+
+    static void interfaceOrder(ServerPlayer p, String query) throws Exception {
+        var w=new Wire(p,query);
+        if (System.getProperty("oldVersion")!=null) {
+            var guns=w.send("page|枪械|0|5|0|tacz:ak47","page").labels();
+            if (guns.size()!=1 || !guns.getFirst().toString().endsWith(" · 320 G"))
+                throw new AssertionError("铁价变化未传递到 AKM "+guns);
+        }
         w.send(query,"page");
-        var view=w.send("view|0","view");
-        String submit="confirm|"+token.invoke(view);
+        boolean mixed=query.startsWith("page|枪械|");
+        if (mixed) {
+            var denied=w.send("view|0|material","info");
+            if (!denied.text().contains("材料不足")) throw new AssertionError(denied);
+        }
+        var view=w.send(mixed?"view|0|mixed":"view|0","view");
+        if (mixed && (!view.text().contains("配送 空投箱") || !view.text().contains("扣除 {minecraft:iron_ingot=8}")
+                || !view.text().startsWith("变动 -28 G"))) throw new AssertionError(view);
+        String submit="confirm|"+view.token();
         w.send(submit+"|64|0","error");
         w.send("confirm|fake","error");
         var paid=w.send(submit,"result");
-        String actual=(String)text.invoke(paid);
-        var expected=((String)text.invoke(view)).split("\\n");
+        String actual=paid.text();
+        var expected=view.text().split("\\n");
         if (!actual.contains(expected[0]) || !actual.contains(expected[1]) ||
                 !actual.endsWith(expected[1].substring(3,expected[1].lastIndexOf(" 证 "))) ||
                 !paid.equals(w.send(submit,"result"))) throw new AssertionError(actual);
         w.send("view|0","error");
         System.out.println("INTERFACE_OK "+actual);
+    }
+
+    static void checkCrate(ServerPlayer p, String contents) throws Exception {
+        new Wire(p,"crate").crate("待投放",contents);
     }
 
     static void travel(MinecraftServer server, ServerPlayer a, ServerPlayer b) throws Exception {
@@ -172,15 +229,15 @@ public class Probe {
         int rev = 34;
         var slots = p.getInventory().items;
         int goods = 0, upgrades = 0;
-        for (String row : java.nio.file.Files.readAllLines(java.nio.file.Path.of("quotes.tsv"))) {
+        for (String row : java.nio.file.Files.readAllLines(java.nio.file.Path.of("supply.tsv"))) {
             var f = row.split("\t");
             if (!f[0].equals("GOODS") || f[1].startsWith("greytrade:")) continue;
             boolean vanilla = f[1].startsWith("minecraft:");
-            cmd(p," trade "+rev+" 4 "+f[1]+" 1",vanilla ? 1 : 0);
+            cmd(p,trade(rev)+f[1]+" 1",vanilla ? 1 : 0);
             if (vanilla) {
                 var stack = slots.get(0);
                 if (!BuiltInRegistries.ITEM.getKey(stack.getItem()).toString().equals(f[1])
-                        || stack.getCount()!=Integer.parseInt(f[3])) throw new AssertionError(row);
+                        || stack.getCount()!=Integer.parseInt(f[2])) throw new AssertionError(row);
                 slots.set(0,ItemStack.EMPTY);
                 rev+=2;
                 goods++;
@@ -189,15 +246,15 @@ public class Probe {
         for (String row : java.nio.file.Files.readAllLines(java.nio.file.Path.of("membership.tsv"))) {
             var f = row.split("\t");
             if (f[0].equals("type")) continue;
-            String key = " member:"+f[0]+" "+f[1];
-            if (f[4].equals("0")) { cmd(p," trade "+rev+" 4"+key,0); continue; }
-            cmd(p," trade "+rev+" 4 greytrade:northern_permit 1",1);
+            String key = "member:"+f[0]+" "+f[1];
+            if (f[4].equals("0")) { cmd(p,trade(rev)+key,0); continue; }
+            cmd(p,trade(rev)+"greytrade:northern_permit 1",1);
             rev++;
             int slot = 0;
             for (int n=Integer.parseInt(f[2]);n>0;n-=64)
                 slots.set(slot++,new ItemStack(Items.IRON_INGOT,Math.min(n,64)));
             slots.set(slot,new ItemStack(Items.DIAMOND,Integer.parseInt(f[3])));
-            cmd(p," trade "+rev+" 4"+key,1);
+            cmd(p,trade(rev)+key,1);
             if (slots.stream().anyMatch(x->!x.isEmpty())) throw new AssertionError(row);
             rev+=2;
             upgrades++;
@@ -211,12 +268,12 @@ public class Probe {
             if (stage[0]==2) p.getPersistentData().putString("greytradeDelivery","fault");
             stage[0]++;
         });
-        cmd(p," trade "+rev+" 4 minecraft:iron_ingot 1",0);
+        cmd(p,trade(rev)+"minecraft:iron_ingot 1",0);
         if (stage[0]!=1 || !slots.get(0).is(Items.STONE)) throw new AssertionError("preflight");
         slots.set(0,ItemStack.EMPTY);
-        cmd(p," trade "+rev+" 4 minecraft:iron_ingot 1",0);
+        cmd(p,trade(rev)+"minecraft:iron_ingot 1",0);
         if (stage[0]!=3 || !slots.get(0).isEmpty()) throw new AssertionError("rollback");
-        cmd(p," trade "+(rev+2)+" 4 greytrade:northern_permit 1",0);
+        cmd(p,trade(rev+2)+"greytrade:northern_permit 1",0);
         System.out.println("CATALOG_OK 28 goods, 19 unavailable, 20 upgrades");
     }
 
@@ -224,25 +281,42 @@ public class Probe {
         var p = player(server,3);
         var slots = p.getInventory().items;
         String mode = System.getProperty("market");
+        if (mode.equals("reprice")) {
+            server.getPlayerList().load(p);
+            NeoForge.EVENT_BUS.post(new PlayerEvent.PlayerLoggedInEvent(p));
+            if (!slots.get(0).is(Items.IRON_INGOT) || slots.get(0).getCount()!=64)
+                throw new AssertionError("调价前订单未保留");
+            slots.set(1,ItemStack.EMPTY);
+            String old=System.getProperty("oldVersion");
+            cmd(p," trade 7 "+old+" minecraft:iron_ingot 1",1);
+            cmd(p," trade 9 "+old+" minecraft:iron_ingot 1",0);
+            if (!slots.get(1).isEmpty()) throw new AssertionError("旧价重发");
+            interfaceOrder(p,"page|供货|0|5|0|minecraft:iron_ingot");
+            if (!slots.get(1).is(Items.IRON_INGOT) || slots.get(1).getCount()!=8)
+                throw new AssertionError("调价后交付错误");
+            System.out.println("REPRICE_OK");
+            return;
+        }
         if (mode.equals("market")) {
-            cmd(p," trade 4 4 kit:tacz/taurus943 1",0);
+            cmd(p,trade(4)+"kit:tacz/taurus943 1",0);
             catalog(server);
             cmd(p," shop",1);
             cmd(p," trade 4 3 greytrade:northern_permit 1",0);
-            cmd(p," trade 4 4 create:shaft 1",0);
+            cmd(p," trade 4 4 greytrade:northern_permit 1",0);
+            cmd(p,trade(4)+"create:shaft 1",0);
             interfaceOrder(p,"page|供货|0|5|0|northern_permit");
-            cmd(p," trade 4 4 greytrade:northern_permit 1",1);
-            cmd(p," trade 4 4 greytrade:northern_permit 1",1);
+            cmd(p,trade(4)+"greytrade:northern_permit 1",1);
+            cmd(p,trade(4)+"greytrade:northern_permit 1",1);
             slots.set(0,new ItemStack(Items.IRON_INGOT,64));
             slots.set(1,new ItemStack(Items.IRON_INGOT,32));
             p.getInventory().offhand.set(0,new ItemStack(Items.DIAMOND,3));
-            cmd(p," trade 5 4 member:pistol 2",0);
+            cmd(p,trade(5)+"member:pistol 2",0);
             slots.set(2,new ItemStack(Items.DIAMOND,3));
-            cmd(p," trade 5 4 member:pistol 1",0);
-            cmd(p," trade 5 4 member:pistol 2",1);
+            cmd(p,trade(5)+"member:pistol 1",0);
+            cmd(p,trade(5)+"member:pistol 2",1);
             if (slots.stream().anyMatch(x->!x.isEmpty())) throw new AssertionError("materials");
             for (int i=0;i<36;i++) slots.set(i,new ItemStack(Items.STONE,64));
-            cmd(p," trade 7 4 minecraft:iron_ingot 1",0);
+            cmd(p,trade(7)+"minecraft:iron_ingot 1",0);
             slots.set(0,ItemStack.EMPTY);
             var change = Class.forName("greytrade.Checkout").getDeclaredMethod("change",List.class,ItemStack.class,long.class,boolean.class);
             change.setAccessible(true);
@@ -255,40 +329,183 @@ public class Probe {
                 if (!(ex.getCause() instanceof IllegalArgumentException)) throw ex;
             }
             slots.set(0,new ItemStack(Items.IRON_INGOT,57));
-            cmd(p," trade 7 4 minecraft:iron_ingot 1",0);
+            cmd(p,trade(7)+"minecraft:iron_ingot 1",0);
             slots.set(0,new ItemStack(Items.IRON_INGOT,56));
             p.getPersistentData().putLong("greytradeCombatUntil",server.overworld().getGameTime()+300);
-            cmd(p," trade 7 4 minecraft:iron_ingot 1",0);
+            cmd(p,trade(7)+"minecraft:iron_ingot 1",0);
             p.getPersistentData().remove("greytradeCombatUntil");
-            cmd(p," trade 7 4 minecraft:iron_ingot 1",1);
+            cmd(p,trade(7)+"minecraft:iron_ingot 1",1);
         } else {
             server.getPlayerList().load(p);
             if (mode.equals("conflict")) slots.set(0,ItemStack.EMPTY);
             NeoForge.EVENT_BUS.post(new PlayerEvent.PlayerLoggedInEvent(p));
             NeoForge.EVENT_BUS.post(new PlayerEvent.PlayerLoggedInEvent(p));
         }
-        cmd(p," trade 7 4 minecraft:iron_ingot 1",mode.equals("cancel")||mode.equals("conflict")?0:1);
+        cmd(p,trade(7)+"minecraft:iron_ingot 1",mode.equals("cancel")||mode.equals("conflict")?0:1);
         int expected = mode.equals("conflict") ? 0 : mode.equals("cancel") ? 56 : 64;
         if (slots.get(0).getCount()!=expected) throw new AssertionError("wrong delivery");
+        checkCrate(p,"");
         System.out.println(mode.toUpperCase(Locale.ROOT)+"_OK");
+    }
+
+    private static final String CARGO = "tacz:22wmr=64\ntacz:taurus943=2";
+
+    private static void flight(MinecraftServer server,ServerPlayer p,ItemStack named,
+                               ItemStack ammo,ItemStack gun,boolean restart) throws Exception {
+        server.getPlayerList().load(p);
+        NeoForge.EVENT_BUS.post(new PlayerEvent.PlayerLoggedInEvent(p));
+        var slots=p.getInventory().items;
+        var w=new Wire(p,"crate");
+        class Check {
+            void bag(boolean rounds,int guns) {
+                for (int i=0;i<36;i++) {
+                    var expected=switch (i) {
+                        case 1 -> named;
+                        case 2 -> rounds ? ammo.copyWithCount(64) : ItemStack.EMPTY;
+                        case 3,4 -> i<3+guns ? gun : ItemStack.EMPTY;
+                        default -> new ItemStack(Items.STONE,64);
+                    };
+                    if (!ItemStack.matches(slots.get(i),expected))
+                        throw new AssertionError("空投领取背包第 "+i+" 格与预期不符");
+                }
+            }
+        }
+        var check=new Check();
+        if (restart) {
+            String empty=w.crate("待投放","");
+            w.send("collect|"+empty,"error");
+            w.send("dispatch|"+empty+"|chute","error");
+            check.bag(true,2);
+            System.out.println("LANDED_OK 2 guns, 64 rounds");
+            return;
+        }
+
+        slots.set(3,ItemStack.EMPTY);
+        slots.set(4,ItemStack.EMPTY);
+        check.bag(false,0);
+        var pos=new BlockPos(120,80,120);
+        var level=server.overworld();
+        p.setPos(120.5,80,120.5);
+        String style=System.getProperty("style","chute");
+        int duration=switch (style) {
+            case "chute" -> 160;
+            case "plane" -> 240;
+            case "beacon" -> 120;
+            default -> throw new AssertionError(style);
+        };
+        String request="dispatch|"+w.crate("待投放",CARGO)+"|"+style;
+        level.setBlockAndUpdate(pos.below(),Blocks.AIR.defaultBlockState());
+        w.send(request,"error");
+        for (int x=-3;x<=8;x++) for (int z=-3;z<=3;z++)
+            level.setBlockAndUpdate(pos.offset(x,-1,z),Blocks.STONE.defaultBlockState());
+        level.setBlockAndUpdate(pos.above(5),Blocks.STONE.defaultBlockState());
+        w.send(request,"error");
+        level.setBlockAndUpdate(pos.above(5),Blocks.AIR.defaultBlockState());
+        level.setBlockAndUpdate(pos,Blocks.WATER.defaultBlockState());
+        w.send(request,"error");
+        level.setBlockAndUpdate(pos,Blocks.AIR.defaultBlockState());
+        long start=level.getGameTime();
+        p.getPersistentData().putLong("greytradeCombatUntil",start+300);
+        w.send(request,"error");
+        p.getPersistentData().remove("greytradeCombatUntil");
+        w.crate("待投放",CARGO);
+        check.bag(false,0);
+
+        var service=Class.forName("greytrade.DropService");
+        var tick=service.getDeclaredMethod("tickPlayer",ServerPlayer.class);
+        tick.setAccessible(true);
+        flightPackets.clear();
+        w.send(request,"crate");
+        if (flightPackets.getOrDefault(ClientboundAddEntityPacket.class,0)<2
+                || !flightPackets.containsKey(ClientboundSetEntityDataPacket.class))
+            throw new AssertionError("空投首帧未生成");
+        w.send(request,"error");
+        String airborne=w.crate("投放中",CARGO);
+        w.send("dispatch|"+airborne+"|chute","error");
+        w.send("collect|"+airborne,"error");
+        for (int elapsed=1;elapsed<=duration;elapsed++) {
+            server.getWorldData().overworldData().setGameTime(start+elapsed);
+            if (elapsed%3==0 || elapsed==duration) {
+                int before=flightPackets.getOrDefault(ClientboundTeleportEntityPacket.class,0);
+                tick.invoke(null,p);
+                if (flightPackets.getOrDefault(ClientboundTeleportEntityPacket.class,0)<=before)
+                    throw new AssertionError("空投展示中断 "+elapsed);
+            }
+            if (elapsed==duration-1) w.send("collect|"+w.crate("投放中",CARGO),"error");
+        }
+        w.crate("已落地",CARGO);
+        int removals=flightPackets.getOrDefault(ClientboundRemoveEntitiesPacket.class,0);
+        if (removals<(style.equals("plane")?2:1)) throw new AssertionError("落地后未清理空中展示");
+        server.getWorldData().overworldData().setGameTime(start+900);
+        tick.invoke(null,p);
+        String first="collect|"+w.crate("已落地",CARGO);
+        var other=player(server,4);
+        other.setPos(120.5,80,120.5);
+        var foreign=new Wire(other,"crate");
+        foreign.send(first,"error");
+        foreign.crate("待投放","");
+        p.setPos(126.5,80,120.5);
+        w.send(first,"error");
+        p.setPos(122.5,80,120.5);
+        level.setBlockAndUpdate(pos.east(),Blocks.STONE.defaultBlockState());
+        level.setBlockAndUpdate(pos.east().above(),Blocks.STONE.defaultBlockState());
+        w.send(first,"error");
+        p.setPos(120.5,80,120.5);
+        w.crate("已落地",CARGO);
+        check.bag(false,0);
+        for (int i=2;i<=4;i++) slots.set(i,new ItemStack(Items.STONE,64));
+        w.send(first,"error");
+        w.crate("已落地",CARGO);
+        for (int i=2;i<=4;i++)
+            if (!ItemStack.matches(slots.get(i),new ItemStack(Items.STONE,64))) throw new AssertionError("满背包收到空投");
+        slots.set(2,ItemStack.EMPTY);
+        w.send(first,"crate");
+        String rest="collect|"+w.crate("已落地","tacz:taurus943=2");
+        slots.set(3,ItemStack.EMPTY);
+        slots.set(4,ItemStack.EMPTY);
+        w.send(first,"error");
+        check.bag(true,0);
+        w.send(rest,"crate");
+        w.send(rest,"error");
+        w.crate("待投放","");
+        check.bag(true,2);
+        if (flightPackets.get(ClientboundRemoveEntitiesPacket.class)<=removals)
+            throw new AssertionError("领完仍保留展示");
+        String label=style.equals("chute")?"FLIGHT":style.toUpperCase(Locale.ROOT);
+        System.out.println(label+"_OK "+duration+" ticks, 2 collections, 2 guns, 64 rounds");
     }
 
     static void north(MinecraftServer server) throws Exception {
         var p = player(server,3);
         var slots = p.getInventory().items;
-        if ("rejoin".equals(System.getProperty("northern"))) {
+        var factory = Class.forName("greytrade.Checkout").getDeclaredMethod("product",ServerPlayer.class,String.class);
+        factory.setAccessible(true);
+        var ammo = ((ItemStack)factory.invoke(null,p,"tacz:22wmr")).copyWithCount(32);
+        var named = ammo.copy();
+        named.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,net.minecraft.network.chat.Component.literal("备用"));
+        String contents = CARGO;
+        String mode = System.getProperty("northern");
+        if (mode.equals("flight") || mode.equals("landed")) {
+            var gun = (ItemStack)factory.invoke(null,p,"tacz:taurus943");
+            flight(server,p,named,ammo,gun,mode.equals("landed"));
+            return;
+        }
+        if ("rejoin".equals(mode)) {
             server.getPlayerList().load(p);
             NeoForge.EVENT_BUS.post(new PlayerEvent.PlayerLoggedInEvent(p));
-            cmd(p," trade 4 4 kit:tacz/taurus943 1",1);
-            cmd(p," trade 8 4 tacz:taurus943 1",1);
-            if (slots.stream().filter(s->!s.isEmpty() && s.save(p.registryAccess()).toString().contains("tacz:taurus943")).count()!=2)
-                throw new AssertionError("duplicate gun");
-            slots.set(3,ItemStack.EMPTY);
-            cmd(p," trade 10 4 create_armorer:pistol_revolver_torque 1",0);
-            if (!slots.get(0).save(p.registryAccess()).toString().contains("tacz:taurus943")
-                    || !slots.get(1).save(p.registryAccess()).toString().contains("tacz:22wmr")
-                    || slots.get(0).getCount()!=1 || slots.get(1).getCount()!=64) throw new AssertionError("replay");
-            var gun = slots.get(0);
+            checkCrate(p,contents);
+            cmd(p,trade(4)+"kit:tacz/taurus943 1",1);
+            cmd(p,trade(5)+"tacz:22wmr 1",1);
+            cmd(p,trade(8)+"create_armorer:pistol_revolver_torque 1",0);
+            checkCrate(p,contents);
+            if (!slots.get(2).isEmpty() || !ItemStack.matches(slots.get(1),named))
+                throw new AssertionError("重登后背包数量或组件异常");
+            for (int i=0;i<36;i++) if (i!=1 && i!=2 && (!slots.get(i).is(Items.STONE) || slots.get(i).getCount()!=64))
+                throw new AssertionError("重登后重复发货");
+            // 独立核验待投放商品的组件和装填。这里只使用样本，不经空投箱领取。
+            var gun = (ItemStack)factory.invoke(null,p,"tacz:taurus943");
+            slots.set(0,gun);
+            slots.set(1,ammo.copyWithCount(64));
             var item = gun.getItem();
             var type = Class.forName("com.tacz.guns.entity.shooter.ShooterDataHolder");
             var holder = type.getConstructor().newInstance();
@@ -308,8 +525,6 @@ public class Probe {
         var field = Class.forName("greytrade.Market").getDeclaredField("NORTH");
         field.setAccessible(true);
         var quotes = (Map<?,?>)field.get(null);
-        var factory = Class.forName("greytrade.Checkout").getDeclaredMethod("product",ServerPlayer.class,String.class);
-        factory.setAccessible(true);
         int count = 0;
         for (String row : java.nio.file.Files.readAllLines(java.nio.file.Path.of("quotes.tsv"))) {
             var f = row.split("\t");
@@ -322,7 +537,7 @@ public class Probe {
                     if (!ItemStack.matches(original,restored)) throw new AssertionError(row);
                     System.out.println("EXTRA "+f[1]+" "+saved);
                 } else System.out.println("EXTRA "+f[1]+" missing");
-                cmd(p," trade 4 4 "+f[1]+" 1",0);
+                cmd(p,trade(4)+f[1]+" 1",0);
             }
             if (!quotes.containsKey(f[1])) continue;
             try {
@@ -341,63 +556,87 @@ public class Probe {
         TechProbe.run(p,factory);
         cmd(p," north",1);
         cmd(p," north pistol",1);
-        cmd(p," trade 4 4 kit:tacz/taurus943 2",0);
-        cmd(p," trade 4 4 tacz:taurus943 2",0);
+        cmd(p,trade(4)+"kit:tacz/taurus943 2",0);
+        cmd(p,trade(4)+"tacz:taurus943 2",0);
         cmd(p," north ammo",1);
         cmd(p," north extra",1);
-        for (int i=1;i<36;i++) slots.set(i,new ItemStack(Items.STONE,64));
-        cmd(p," trade 4 4 kit:tacz/taurus943 1",0);
-        if (!slots.get(0).isEmpty()) throw new AssertionError("partial kit");
-        slots.set(1,ItemStack.EMPTY);
-        cmd(p," trade 4 4 kit:tacz/taurus943 1",1);
-        int index = slots.get(0).save(p.registryAccess()).toString().contains("tacz:22wmr") ? 0 : 1;
-        var ammo = slots.get(index);
-        var named = ammo.copy();
-        named.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,net.minecraft.network.chat.Component.literal("备用"));
-        slots.set(index,named);
-        cmd(p," trade 6 4 tacz:22wmr 1",0);
-        if (!ItemStack.matches(slots.get(index),named) || named.getCount()!=32) throw new AssertionError("components");
-        slots.set(index,ammo);
-        cmd(p," trade 6 4 tacz:22wmr 1",1);
-        if (slots.get(1).save(p.registryAccess()).toString().contains("tacz:taurus943")) Collections.swap(slots,0,1);
-        slots.set(2,ItemStack.EMPTY);
-        cmd(p," trade 8 4 tacz:taurus943 1",1);
+        for (int i=0;i<36;i++) slots.set(i,new ItemStack(Items.STONE,64));
+        slots.set(1,named.copy());
+        checkCrate(p,"");
+        cmd(p,trade(4)+"kit:tacz/taurus943 1",1);
+        checkCrate(p,"tacz:22wmr=32\ntacz:taurus943=1");
+        cmd(p,trade(5)+"tacz:22wmr 1",1);
+        checkCrate(p,"tacz:22wmr=64\ntacz:taurus943=1");
+        for (int i=0;i<36;i++) if (i!=1 && (!slots.get(i).is(Items.STONE) || slots.get(i).getCount()!=64))
+            throw new AssertionError("满背包时改动了物品");
+        if (!ItemStack.matches(slots.get(1),named)) throw new AssertionError("同类自定义弹药被改动");
+        slots.set(2,new ItemStack(Items.IRON_INGOT,8));
+        interfaceOrder(p,"page|枪械|0|5|0|tacz:taurus943");
+        if (!slots.get(2).isEmpty()) throw new AssertionError("混合支付未扣足铁锭");
+        checkCrate(p,contents);
+        checkCrate(player(server,4),"");
+    }
+
+    static void tech(MinecraftServer server,String mode) throws Exception {
+        var p = player(server,7);
+        var slots = p.getInventory().items;
+        var checkout = Class.forName("greytrade.Checkout");
+        var factory = checkout.getDeclaredMethod("product",ServerPlayer.class,String.class);
+        factory.setAccessible(true);
+        if (mode.equals("refund") || mode.equals("commit")) {
+            // 仅 0.4 历史订单会留下待补确认的配件。重建旧版交付前后存档，验证重登恢复。
+            boolean commit = mode.equals("commit");
+            var stock = (ItemStack)factory.invoke(null,p,"tacz:stock_militech_b5");
+            if (commit) slots.set(0,stock.copy());
+            var save = checkout.getDeclaredMethod("save",ServerPlayer.class,String.class);
+            save.setAccessible(true);
+            save.invoke(null,p,(commit?"after/":"before/")+System.getProperty("legacyOrder"));
+            server.getPlayerList().load(p);
+            NeoForge.EVENT_BUS.post(new PlayerEvent.PlayerLoggedInEvent(p));
+            NeoForge.EVENT_BUS.post(new PlayerEvent.PlayerLoggedInEvent(p));
+            if (slots.stream().filter(s->!s.isEmpty()).count()!=(commit?1:0)
+                    || (commit && !ItemStack.matches(slots.get(0),stock)))
+                throw new AssertionError("历史配件恢复异常");
+            checkCrate(p,"");
+            System.out.println(mode.toUpperCase(Locale.ROOT)+"_OK PROBE_DONE");
+            return;
+        }
+        boolean restore = mode.equals("restore");
+        String contents="tacz:extended_mag_3=1\ntacz:laser_compact=1\ntacz:sight_coyote=1\ntacz:stock_militech_b5=1";
+        if (restore) {
+            server.getPlayerList().load(p);
+            NeoForge.EVENT_BUS.post(new PlayerEvent.PlayerLoggedInEvent(p));
+            checkCrate(p,contents);
+        } else {
+            TechProbe.run(p,factory);
+            cmd(p," tech",1);
+            cmd(p," tech extended_mag",1);
+            for (var row : java.nio.file.Files.readAllLines(java.nio.file.Path.of("tech.tsv"))) {
+                if (!row.endsWith("OPEN")) cmd(p,trade(8)+row.split("\t")[0]+" 1",0);
+            }
+            cmd(p,trade(8)+"tacz:stock_militech_b5 2",0);
+            checkCrate(p,"");
+        }
+        if (slots.stream().anyMatch(s->!s.isEmpty())) throw new AssertionError("配件提前交付");
+        for (int i=0;i<36;i++) slots.set(i,new ItemStack(Items.STONE,64));
+        int rev=8;
+        for (var id : List.of("tacz:sight_coyote","tacz:laser_compact","tacz:extended_mag_3","tacz:stock_militech_b5")) {
+            if (!restore && rev==8) interfaceOrder(p,"page|配件|0|5|0|"+id);
+            cmd(p,trade(rev++)+id+" 1",1);
+        }
+        for (var id : List.of("tacz:laser_compact","tacz:extended_mag_3","tacz:stock_militech_b5"))
+            cmd(p,trade(rev)+id+" 1",0);
+        if (slots.stream().anyMatch(s->!s.is(Items.STONE) || s.getCount()!=64))
+            throw new AssertionError("配件购买改动背包");
+        checkCrate(p,contents);
+        checkCrate(player(server,4),"");
+        System.out.println((restore?"RESTORE":"TECH")+"_OK PROBE_DONE");
     }
 
     static void run(MinecraftServer server) throws Exception {
         var level = server.overworld();
         if (System.getProperty("tech")!=null) {
-            var p = player(server,7);
-            var slots = p.getInventory().items;
-            boolean restore = "restore".equals(System.getProperty("tech"));
-            boolean refund = "refund".equals(System.getProperty("tech"));
-            if (restore || refund) {
-                server.getPlayerList().load(p);
-                NeoForge.EVENT_BUS.post(new PlayerEvent.PlayerLoggedInEvent(p));
-            } else {
-                var factory = Class.forName("greytrade.Checkout").getDeclaredMethod("product",ServerPlayer.class,String.class);
-                factory.setAccessible(true);
-                TechProbe.run(p,factory);
-                cmd(p," tech",1);
-                cmd(p," tech extended_mag",1);
-                for (var row : java.nio.file.Files.readAllLines(java.nio.file.Path.of("tech.tsv"))) {
-                    if (!row.endsWith("OPEN")) cmd(p," trade 8 4 "+row.split("\t")[0]+" 1",0);
-                }
-                cmd(p," trade 8 4 tacz:stock_militech_b5 2",0);
-            }
-            int i=0;
-            for (var id : List.of("tacz:sight_coyote","tacz:laser_compact","tacz:extended_mag_3","tacz:stock_militech_b5")) {
-                if (refund && i==3) {
-                    cmd(p," trade 14 4 "+id+" 1",0);
-                    if (slots.stream().filter(s->!s.isEmpty()).count()!=3) throw new AssertionError("撤销后发货");
-                    System.out.println("REFUND_OK PROBE_DONE");
-                    return;
-                }
-                cmd(p," trade "+(8+2*i)+" 4 "+id+" 1",1);
-                if (!slots.get(i++).save(p.registryAccess()).toString().contains(id)) throw new AssertionError(id);
-            }
-            if (slots.stream().filter(s->!s.isEmpty()).count()!=4) throw new AssertionError("重复发货");
-            System.out.println((restore?"RESTORE":"TECH")+"_OK PROBE_DONE");
+            tech(server,System.getProperty("tech"));
             return;
         }
         if (System.getProperty("northern")!=null) {

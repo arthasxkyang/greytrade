@@ -18,13 +18,55 @@ final class WorldLedger {
             check(roll >= 0 && roll < PPM);
         }
     }
-    sealed interface Action permits Reserve, Confirm, Finish, Sell, Market.Trade, Market.Resolve {}
+    sealed interface Action permits Reserve, Confirm, Finish, Sell, Dispatch, InventoryChange, Market.Resolve {}
+    sealed interface InventoryChange extends Action permits Market.Trade, Collect {
+        String before();
+        String after();
+    }
     record Reserve(Box box, boolean witnessed) implements Action {
         Reserve(Box box) { this(box, false); }
     }
     record Confirm(UUID reservation) implements Action {}
     record Finish(Outcome outcome) implements Action {}
     record Sell(Optional<Find> one) implements Action {}
+    record Dispatch(String dimension,int x,int y,int z,long start,int duration,String style) implements Action {
+        Dispatch {
+            check(dimension.matches("[a-z0-9_.-]+:[a-z0-9_./-]+") && dimension.length()<=256);
+            check(start>=0 && duration>0 && start<=Long.MAX_VALUE-duration);
+            check(Set.of("chute","plane","beacon").contains(style));
+        }
+    }
+    record Collect(UUID flightId,String before,String after) implements InventoryChange {}
+
+    /** 创建投放后，后续购买使用另一份清单。交付量只取自两次背包快照的增量。 */
+    record Flight(UUID id,String dimension,int x,int y,int z,long start,int duration,String style,Map<String,Long> items) {
+        Flight {
+            check(!items.isEmpty());
+            items=Map.copyOf(items);
+        }
+        Flight remainder(Collect claim) {
+            check(id.equals(claim.flightId) && !claim.before.equals(claim.after));
+            // 先逐槽验证物品 ID、组件摘要、数量及堆叠上限，包括没有发生变化的槽。
+            Market.counts(claim.before);
+            Market.counts(claim.after);
+            String[] from=claim.before.split(","), to=claim.after.split(",");
+            var left=new HashMap<>(items);
+            for (int i=0;i<36;i++) {
+                if (from[i].equals(to[i])) continue;
+                check(to[i].startsWith("@"));
+                String key=to[i].substring(1,to[i].indexOf('~'));
+                int split=to[i].indexOf('=')+1;
+                check(from[i].equals("-") || from[i].startsWith(to[i].substring(0,split)));
+                int previous=from[i].equals("-") ? 0 : Integer.parseInt(from[i].substring(split));
+                int added=Integer.parseInt(to[i].substring(split))-previous;
+                long available=left.getOrDefault(key,0L);
+                check(added>0 && added<=available);
+                if (added==available) left.remove(key);
+                else left.put(key,available-added);
+            }
+            return left.isEmpty() ? null : new Flight(id,dimension,x,y,z,start,duration,style,left);
+        }
+    }
     record Order(UUID player, UUID request, long revision, Action action) {
         Order {
             Objects.requireNonNull(player);
@@ -46,20 +88,46 @@ final class WorldLedger {
     private final Map<Ticket, Receipt> unresolved = new HashMap<>();
     private boolean failed;
     final TradeRules.Catalog shop;
+    final SupplyPrices prices;
+    private final BundledCatalog base;
+    private record Edition(SupplyPrices prices, TradeRules.Catalog shop) {}
+    private final Map<Long,Edition> history = new HashMap<>();
     private final Map<UUID,Receipt> orders = new HashMap<>();
     private final Map<Ticket,Receipt> results = new HashMap<>();
+    private final Map<UUID,Map<String,Long>> cargoHeld = new HashMap<>();
+    private final Map<UUID,Map<String,Long>> crates = new HashMap<>();
+    private final Map<UUID,Flight> flights = new HashMap<>();
+    synchronized Map<String,Long> crate(UUID id) { return crates.getOrDefault(id,Map.of()); }
+    synchronized Flight flight(UUID player) { return flights.get(player); }
+    synchronized Receipt dispatch(UUID player,UUID request,long revision,String dimension,
+                                  int x,int y,int z,long start,int duration,String style) throws IOException {
+        return submit(new Order(player,request,revision,new Dispatch(dimension,x,y,z,start,duration,style)));
+    }
     synchronized Receipt outstanding(UUID id) { return orders.get(id); }
     synchronized Receipt result(Ticket key) { return results.get(key); }
 
     WorldLedger(Path world, Catalog catalog) throws IOException {
+        this(world,catalog,null);
+    }
+
+    WorldLedger(Path world, Catalog catalog, SupplyPrices prices) throws IOException {
         this.catalog = catalog;
-        shop = Market.catalog(BundledCatalog.load());
+        this.prices = prices;
+        base = BundledCatalog.load();
+        var legacy = Market.catalog(base);
+        history.put(Market.PRICE,new Edition(null,legacy));
+        shop = prices==null ? legacy : Market.catalog(prices);
+        check(prices==null || prices.version()>Market.PRICE);
         journal = new Journal(world);
         for (String line : journal.rows()) {
             var order = Journal.parse(line);
             check(!receipts.containsKey(new Ticket(order.player, order.request)));
             apply(order, line);
         }
+        // 有新版记录后拒绝退回旧写入模式。同一版本也必须对应完全一致的价表。
+        check(prices!=null || history.size()==1);
+        if (prices!=null && history.containsKey(prices.version()))
+            check(history.get(prices.version()).prices.wire().equals(prices.wire()));
     }
 
     static void check(boolean ok) {
@@ -115,6 +183,7 @@ final class WorldLedger {
             return previous;
         }
         if (order.action instanceof Market.Trade t) {
+            if (t.intent().price()!=shop.version()) throw new IllegalArgumentException("报价已过期，请刷新");
             var part = Market.TECH.get(t.intent().key());
             check(part==null || part.status()==Market.Status.OPEN);
         }
@@ -135,6 +204,10 @@ final class WorldLedger {
         Memory memory = a.memory();
         Find award = null;
         Account market = null;
+        Edition firstUse = null;
+        Map<String,Long> incoming = Map.of();
+        Flight flight = flights.get(player);
+        boolean save = false;
         switch (order.action) {
             case Reserve(Box box, boolean witnessed) -> {
                 check(available(player, box));
@@ -159,14 +232,40 @@ final class WorldLedger {
                 check(pouch != old.pouch || hasReservation);
                 trip = Math.incrementExact(trip);
             }
+            case Dispatch d -> {
+                check(!orders.containsKey(player) && flight==null);
+                flight=new Flight(order.request,d.dimension,d.x,d.y,d.z,d.start,d.duration,d.style,crate(player));
+            }
+            case Collect claim -> {
+                check(!orders.containsKey(player) && flight!=null && a.revision()<Long.MAX_VALUE-1);
+                flight.remainder(claim);
+                save=true;
+            }
             case Market.Trade t -> {
                 check(!orders.containsKey(player));
-                market = Market.reserve(old,shop,t);
+                long version = t.intent().price();
+                Edition edition = history.get(version);
+                if (edition==null) {
+                    var rates = replay==null ? prices : Journal.prices(replay,base);
+                    check(rates!=null && rates.version()==version && version>Market.PRICE);
+                    edition = new Edition(rates,replay==null ? shop : Market.catalog(rates));
+                    firstUse = edition;
+                }
+                var reservation = Market.reserve(old,edition.shop,t,edition.prices);
+                market = reservation.account();
+                incoming = reservation.cargo();
+                save = t.needsSave();
             }
             case Market.Resolve(UUID ref, Market.Result result) -> {
                 var held = orders.get(player);
                 check(held!=null && held.order.request.equals(ref) && !results.containsKey(new Ticket(player,ref)));
-                market = Market.resolve(a,held,result);
+                if (held.order.action instanceof Collect claim) {
+                    check(flight!=null && flight.id.equals(claim.flightId));
+                    if (result==Market.Result.COMMIT) flight=flight.remainder(claim);
+                } else {
+                    market = Market.resolve(a,held,result);
+                    if (result==Market.Result.COMMIT) incoming = cargoHeld.getOrDefault(player,Map.of());
+                }
             }
             case Sell(Optional<Find> one) -> {
                 var sale = one.isPresent() ? redeemOne(pouch, player, pouch.revision(), one.get())
@@ -179,7 +278,13 @@ final class WorldLedger {
         }
         Account next = market!=null ? market : new Account(player, Math.incrementExact(a.revision()), credits, a.permits(), a.tiers(), memory);
         var receipt = new Receipt(order, a, next, old.trip, award);
-        String row = Journal.encode(receipt);
+        Map<String,Long> nextCrate = null;
+        if (!save && !incoming.isEmpty()) {
+            var merged = new HashMap<>(crate(player));
+            incoming.forEach((key,n)->merged.merge(key,n,Math::addExact));
+            nextCrate = Map.copyOf(merged);
+        }
+        String row = Journal.encode(receipt,firstUse==null ? null : firstUse.prices);
         if (replay != null) check(row.equals(replay));
         else {
             int outstanding = 0;
@@ -187,7 +292,7 @@ final class WorldLedger {
                 var open = held.order();
                 if (!results.containsKey(new Ticket(open.player(),open.request()))) outstanding++;
             }
-            if (order.action instanceof Market.Trade t && !t.before().equals("-")) outstanding++;
+            if (save) outstanding++;
             if (order.action instanceof Market.Resolve) outstanding--;
             journal.requireSpace(row,outstanding);
             try {
@@ -203,8 +308,17 @@ final class WorldLedger {
         } else if (order.action instanceof Confirm(UUID ref)) {
             unresolved.remove(new Ticket(player, ref));
         }
-        if (order.action instanceof Market.Trade t && !t.before().equals("-")) orders.put(player,receipt);
+        if (firstUse!=null) history.put(firstUse.shop.version(),firstUse);
+        if (order.action instanceof Dispatch) crates.remove(player);
+        if (flight==null) flights.remove(player);
+        else flights.put(player,flight);
+        if (nextCrate!=null) crates.put(player,nextCrate);
+        if (save) {
+            orders.put(player,receipt);
+            if (!incoming.isEmpty()) cargoHeld.put(player,incoming);
+        }
         if (order.action instanceof Market.Resolve(UUID ref, Market.Result result)) {
+            cargoHeld.remove(player);
             results.put(new Ticket(player,ref),receipt);
             if (result!=Market.Result.CONFLICT) orders.remove(player);
         }

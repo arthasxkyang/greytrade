@@ -12,7 +12,8 @@ import static greytrade.ShopPainter.*;
 
 final class ShopScreen extends Screen {
     private final Screen parent;
-    final ShopLink link=new ShopLink((id,body)->PacketDistributor.sendToServer(new Channel.Ask(id,body)));
+    final ShopLink link=new ShopLink((id,body)->PacketDistributor.sendToServer(new Channel.Ask(id,body)),
+        Objects.requireNonNull(ClientUI.catalog()));
     final ShopView view;
     private final ShopModels models=new ShopModels();
     private final ShopDetails details;
@@ -25,6 +26,7 @@ final class ShopScreen extends Screen {
     private int w,h,l,r,top,bottom,gridY,cardH,columns,gridWidth,maxScroll,queryX,queryW;
     private int modalScroll,modalMax,dragging=-1;
     private String modal="",pickQuery="";
+    private ShopLink.Flight flight=ShopLink.Flight.CHUTE;
     private boolean responding,started,skipSlash;
     private long noticeUntil;
     private String notice="";
@@ -55,7 +57,7 @@ final class ShopScreen extends Screen {
             else{view.s.query=t;view.filter();}
         });
         resetBox();
-        if(!started){started=true;link.refresh();}
+        if(!started){started=true;syncInventory();link.refresh();}
     }
     private void resetBox(){
         responding=true;
@@ -63,15 +65,30 @@ final class ShopScreen extends Screen {
         responding=false;
     }
     public void tick(){
-        if(!ClientUI.connected()){minecraft.setScreen(null);return;}
+        if(!ClientUI.connected()||link.catalog!=ClientUI.catalog()){minecraft.setScreen(null);return;}
+        syncInventory();
         link.tick();
         if(view.revision!=link.revision)view.update();
+    }
+    // 与服务端订单快照一致，材料只取主背包及快捷栏内没有额外组件的普通物品。
+    private void syncInventory(){
+        if(minecraft.player==null)return;
+        var items=new HashMap<String,Long>();
+        for(var stack:minecraft.player.getInventory().items){
+            if(stack.isEmpty()||!stack.getComponentsPatch().isEmpty())continue;
+            String id=net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
+            items.merge(id,(long)stack.getCount(),Math::addExact);
+        }
+        link.inventory(items);
     }
     void accept(long id,Counter.Page page){
         var before=link.dialog;
         link.accept(id,page);
         if(before!=link.dialog){
-            actions.clear();modalScroll=0;modal="";resetBox();
+            actions.clear();
+            if(before==null||!before.type().equals("crate")||!link.inCrate()||!before.token().equals(link.dialog.token()))
+                modalScroll=0;
+            modal="";resetBox();
         }
         if(link.revision!=view.revision)view.update();
     }
@@ -153,10 +170,10 @@ final class ShopScreen extends Screen {
             else p.shadow(STORES[i],ix+20,y+15,WHITE,1.04f);
             action(x,y,82,40,()->store(i),"");
         }
-        button("背包","bag",r-45,y+8,52,24,false,true,this::leave);
+        button("空投箱","crate",r-59,y+8,66,24,false,true,link::showCrate);
         String value=link.balance<0?"同步中":number(link.balance)+" G";
         String[] colors={"红","金","紫"};
-        int x=r-60,total=p.width(value,1.08f)+29;
+        int x=r-74,total=p.width(value,1.08f)+29;
         String[] counts=new String[3];
         for(int n=0;n<colors.length;n++){
             counts[n]=link.balance<0?"–":number(view.memory(colors[n]));
@@ -266,12 +283,12 @@ final class ShopScreen extends Screen {
         boolean member=i.tab().equals("会员");
         String value=member?(view.owns(i)?"已解锁":"解锁 "+i.unlock()+" 款"):number(view.price(i))+" G";
         int gem=i.tab().equals("配件")&&!i.memory().isEmpty()?14:0;
-        int nw=cw-20-p.width(value,.92f)-(member?0:13)-gem;
+        int nw=Math.max(18,cw-20-p.width(value,.92f)-(member?0:13)-gem);
         boolean wrap=p.width(title,.95f)>nw;
         int strip=wrap?31:23,inset=picked||hover?3:2;
         p.fill(x+inset,y+ch-strip,cw-2*inset,strip-inset,picked?p.shade:0xff343337);
         int sy=y+ch-(wrap?14:17);
-        String first=wrap?p.font.plainSubstrByWidth(title,(int)(nw/.95f)):title;
+        String first=wrap?p.font.plainSubstrByWidth(title,(int)((cw-16)/.95f)):title;
         if(wrap)p.shadow(first,x+8,sy-11,WHITE,.95f);
         p.shadow(p.fit(wrap?title.substring(first.length()).strip():title,nw,.95f),x+8,sy,WHITE,.95f);
         p.shadow(value,x+cw-8-p.width(value,.92f),sy,member?WHITE:GOLD,.92f);
@@ -346,6 +363,57 @@ final class ShopScreen extends Screen {
         p.icon("history",r-55,y-2,12,LIGHT);p.right("交易记录",r,y,LIGHT,.93f);
         action(r-62,y-6,62,21,()->open("交易记录"),"本次打开三店期间的成交记录");
     }
+    private void crate(int x,int y,int width,int height){
+        var queue=link.crate;
+        var page=link.dialog;
+        boolean waiting=page.title().equals("待投放"),landed=page.title().equals("已落地");
+        p.text(page.title()+"  ·  "+queue.size()+" 种",x,y+3,landed?MINT:TEXT,1.07f);
+        p.right("北方兵器 / 泰克改枪店",x+width,y+4,SOFT,.96f);
+        int head=y+22;
+        for(String label:page.labels()){
+            if(head>y+54)break;
+            p.text(p.fit(label,width,.96f),x,head,SOFT,.96f);
+            head+=16;
+        }
+        head+=6;
+        int space=y+height-head-(waiting?76:41);
+        p.slot(x,head-3,width,space+6,0xff605f63);
+        modalMax=Math.max(0,queue.size()*37-space);
+        modalScroll=Math.clamp(modalScroll,0,modalMax);
+        p.clip(x+3,head,width-7,space);
+        if(queue.isEmpty()){
+            p.icon("crate",x+width/2-16,head+space/2-38,32,WHITE);
+            p.center("空投箱里还没有物品",x+width/2,head+space/2+8,WHITE,1.1f);
+            p.center("购买枪械、弹药或配件后，可在这里查看。",x+width/2,head+space/2+28,LIGHT,.95f);
+        }
+        int cy=head-modalScroll;
+        for(var e:queue.entrySet()){
+            int row=cy; cy+=37;
+            if(cy<=head||row>=head+space)continue;
+            var item=link.catalog.product(e.getKey());
+            p.fill(x+4,row,width-12,35,0xff403e43);
+            if(item!=null)p.product(item,x+8,row+3,62,29);
+            String amount="×"+number(e.getValue());
+            int size=width-94-p.width(amount,1);
+            p.shadow(p.fit(item==null?e.getKey():name(item),size,1),x+78,row+7,WHITE,1);
+            p.shadow(p.fit(e.getKey(),width-98,.86f),x+78,row+21,LIGHT,.86f);
+            p.shadow(amount,x+width-15-p.width(amount,1),row+8,GOLD,1);
+        }
+        p.unclip();scrollbar(x+width-6,head,space);
+        int foot=y+height-28;
+        if(waiting){
+            for(var option:ShopLink.Flight.values()){
+                int n=option.ordinal(),left=(width+6)*n/3,end=(width+6)*(n+1)/3;
+                boolean selected=option==flight;
+                button(option.label,selected?"tick":"",x+left,foot-33,end-left-6,26,selected,true,()->flight=option);
+            }
+        }
+        button("返回商店","back",x,foot,96,28,false,true,this::closeDialog);
+        button(link.checkingCrate()?"刷新中":"刷新清单","reset",x+102,foot,92,28,false,!link.checkingCrate(),link::showCrate);
+        if(waiting)button("呼叫投放 · "+flight.label,"crate",x+200,foot,width-200,28,true,link.canAct("待投放"),()->link.dispatch(flight));
+        else if(landed)button("开箱领取","crate",x+200,foot,width-200,28,true,link.canAct("已落地"),link::collect);
+        else button("投放中 · 自动刷新","",x+200,foot,width-200,28,false,false,()->{});
+    }
     private void modalContent(int x,int y,int width,int height,float delta){
         int end=x+width;
         if(link.busy){p.center("正在核对服务器回执…",x+width/2,y+17,TEXT,1.12f);return;}
@@ -391,12 +459,16 @@ final class ShopScreen extends Screen {
             return;
         }
         var page=link.dialog;
+        if(page!=null&&page.type().equals("crate")){crate(x,y,width,height);return;}
+        if(modal.equals("材料明细")){details.ingredients(p,x,y,width,height);return;}
         boolean confirm=page!=null&&page.type().equals("view");
         String body="";
         if(page!=null){
             body=page.text();
             if(confirm){
-                body=page.title()+"\n\n"+body.lines().takeWhile(line->line.startsWith("变动 ")||line.startsWith("结余 ")||line.startsWith("交付 ")||line.startsWith("扣除 ")).collect(java.util.stream.Collectors.joining("\n"))+"\n\n请在 30 秒内确认。";
+                body=link.summary(page);
+            }else if(page.type().equals("result")){
+                body=body.lines().map(ShopLink::readable).collect(java.util.stream.Collectors.joining("\n"));
             }else if(page.type().equals("info")&&body.lines().count()>=3)body=body.lines().limit(2).collect(java.util.stream.Collectors.joining("\n"));
         }else if(modal.equals("我的账户")){
             body="可用余额    "+(link.balance<0?"同步中":number(link.balance)+" G")+"\n\n紫色记忆  "+link.purple+"     金色记忆  "+link.gold+"     红色记忆  "+link.red+"\n军火贸易许可  "+link.permits+"     铁锭  "+link.iron+"     钻石  "+link.diamond+
@@ -430,12 +502,13 @@ final class ShopScreen extends Screen {
     }
     private void dialog(float delta){
         actions.clear();
-        int width=350,height=link.busy?98:picker()?350:modal.equals("筛选与排序")?200:230;
+        boolean list=modal.equals("材料明细");
+        int width=link.inCrate()?446:list?410:350,height=link.busy?98:link.inCrate()?384:picker()||list?350:modal.equals("筛选与排序")?200:287;
         int x=(w-width)/2,y=(h-height)/2;
         p.fill(0,0,w,h,0xb0070b12);
         p.frame(x,y,width,height);
         String title=link.busy?"归航贸易":link.dialog==null?modal:switch(link.dialog.type()){
-            case "view"->"确认交易";case "error"->"未能完成";case "result"->"服务器回执";default->"交易条件";};
+            case "view"->"确认交易";case "crate"->"空投箱";case "error"->"未能完成";case "result"->"服务器回执";default->"交易条件";};
         p.text(title,x+16,y+14,TEXT,1.25f);
         if(!link.busy)iconButton("close",x+width-33,y+8,22,false,"关闭",this::closeDialog);
         p.rule(x+4,y+37,width-8);

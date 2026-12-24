@@ -5,10 +5,16 @@ import java.io.UncheckedIOException;
 import java.util.*;
 import java.util.function.*;
 import java.util.regex.*;
+import greytrade.ShopCatalog.Payment;
 import static greytrade.Counter.*;
 
-/** v8 只接受当前页行号。后台预览只读取数量和等级，绝不使用其确认号。 */
+/** 报价绑定当前连接的同步目录与页内行号。后台只读取数量和等级，绝不使用其确认号。 */
 final class ShopLink {
+    final ShopCatalog catalog;
+    Map<String,Long> inventory=Map.of(), crate=Map.of();
+    Payment payment=Payment.G;
+    private String gunKey;
+    private ShopCatalog.Estimate estimate;
     long balance=-1, purple, gold, red, permits, iron, diamond, pendingValue;
     String route="";
     final Map<String,Long> sell=new LinkedHashMap<>(), trip=new LinkedHashMap<>();
@@ -27,12 +33,12 @@ final class ShopLink {
     private static final Pattern DELTA=Pattern.compile("变动 (-?\\d+) G · 紫 (-?\\d+) 金 (-?\\d+) 红 (-?\\d+) 证 (-?\\d+)");
 
     // 复用服务端同一份目录及行格式，完整标签与详情中的独立 ID 行均须匹配。
-    private static final Map<String,Row> ROWS=new HashMap<>();
-    private static final Map<String,String> FINDS=new HashMap<>();
-    private static final Map<String,String> MEMBERS=new HashMap<>();
-    static {
+    private final Map<String,Row> rows=new HashMap<>();
+    private final Map<String,String> finds=new HashMap<>();
+    private final Map<String,String> members=new HashMap<>();
+    private void index() {
         try {
-            var data=BundledCatalog.load();
+            var data=catalog.prices==null?BundledCatalog.load():catalog.prices.data();
             var known=new HashSet<String>();
             for (var item:data.loot().items()) known.add(item.id());
             UUID id=new UUID(0,0);
@@ -41,11 +47,11 @@ final class ShopLink {
             for (var row:list(data,descriptions(),state)) {
                 String key=row.key();
                 if (row.tab().equals("会员")) {
-                    MEMBERS.put(row.label(),key);
+                    members.put(row.label(),key);
                     key+=":"+row.quantity();
                 }
-                if (row.tab().equals("图鉴")) check(FINDS.put(row.label(),key)==null);
-                check(ROWS.put(key,row)==null);
+                if (row.tab().equals("图鉴")) check(finds.put(row.label(),key)==null);
+                check(rows.put(key,row)==null);
             }
         } catch (IOException ex) { throw new UncheckedIOException(ex); }
     }
@@ -65,15 +71,28 @@ final class ShopLink {
     private Runnable current;
     private record Request(String body,Consumer<Page> reply) {}
     private Request request;
-    private long pending, sentAt, validUntil, collectAt;
+    private long pending, sentAt, validUntil, collectAt, pollAt;
+    private long allowCrateActionAt=Long.MIN_VALUE;
     private Page offer;
     private String action="";
     private boolean submitted;
 
     ShopLink(BiConsumer<Long,String> send) { this(send,LIVE); }
     ShopLink(BiConsumer<Long,String> send,Pacer pacer) {
+        this(send,pacer,new ShopCatalog(null));
+    }
+    ShopLink(BiConsumer<Long,String> send,ShopCatalog catalog) { this(send,LIVE,catalog); }
+    ShopLink(BiConsumer<Long,String> send,Pacer pacer,ShopCatalog catalog) {
         this.send=send;
         this.pacer=pacer;
+        this.catalog=catalog;
+        index();
+    }
+    void inventory(Map<String,Long> next) {
+        if (!next.equals(inventory)) {
+            inventory=Map.copyOf(next);
+            revision++;
+        }
     }
     private static void check(boolean ok) {
         if (!ok) throw new IllegalArgumentException("账单与本地目录不符");
@@ -113,7 +132,7 @@ final class ShopLink {
         busy=false; submitted=false; syncing=false; revision++;
     }
     private void resume() {
-        if (busy || request!=null || offer!=null) return;
+        if (busy || request!=null || offer!=null || inCrate()) return;
         current=null;
         while (request==null && !jobs.isEmpty()) {
             current=jobs.removeFirst();
@@ -125,7 +144,8 @@ final class ShopLink {
     void tick() {
         long now=pacer.now();
         if (pending!=0) {
-            if (now-sentAt>=6000) stop(submitted?"未收到回执，请先核对账户和聊天记录，勿重复下单。":"响应超时，请刷新。");
+            if (now-sentAt>=6000) stop(submitted&&action.equals("空投箱")?"未收到回执，请重新打开空投箱，核对清单和背包。":
+                submitted?"未收到回执，请先核对账户和聊天记录，勿重复下单。":"响应超时，请刷新。");
             return;
         }
         if (offer!=null && now>=validUntil) show(Page.note("error","报价已过期，请重新查看。"));
@@ -133,6 +153,8 @@ final class ShopLink {
             collectAt=0;
             jobs.addFirst(this::cargo);
         }
+        if (inCrate() && dialog.title().equals("投放中") && now>=pollAt && request==null)
+            ask("crate",this::crateReply);
         resume();
         if (request==null || now<pacer.next) return;
         if (request.body.startsWith("confirm|") && now>=validUntil) {
@@ -175,7 +197,7 @@ final class ShopLink {
     }
     void dismiss() {
         if (submitted) return;
-        if (busy) { request=null; pending=0; busy=false; }
+        if (busy || inCrate()) { request=null; pending=0; busy=false; }
         dialog=null; offer=null; revision++;
         resume();
     }
@@ -215,7 +237,7 @@ final class ShopLink {
         page("待撤",index,"",p->{
             for (String title:p.labels()) {
                 int at=title.lastIndexOf(" ×");
-                var key=FINDS.get(title.substring(0,at));
+                var key=finds.get(title.substring(0,at));
                 long n=Long.parseLong(title.substring(at+2));
                 check(n>0 && key!=null && items.put(key,n)==null);
             }
@@ -242,7 +264,7 @@ final class ShopLink {
                          Map<String,Long> items,Runnable complete) {
         if (index>=labels.size()) { complete.run(); return; }
         String label=labels.get(index);
-        String key=member ? MEMBERS.get(label) : FINDS.get(label.substring("回收 1 件 · ".length()));
+        String key=member ? members.get(label) : finds.get(label.substring("回收 1 件 · ".length()));
         check(key!=null);
         Runnable next=()->inspect(labels,index+1,member,done,items,complete);
         if (member && !done.add(key)) { next.run(); return; }
@@ -263,7 +285,7 @@ final class ShopLink {
         page("图鉴",index,"",p->{
             for (var label:p.labels()) {
                 if (label.startsWith("未发现 · ")) continue;
-                String key=FINDS.get(label);
+                String key=finds.get(label);
                 check(key!=null && found.add(key));
             }
             if (index+1<p.pages()) album(index+1,found);
@@ -272,11 +294,20 @@ final class ShopLink {
     }
 
     void quote(String tab,String key) {
+        quote(tab,key,Payment.G);
+    }
+    void quote(String tab,String key,Payment mode) {
         if (busy || offer!=null) return;
-        var row=ROWS.get(key);
+        var row=rows.get(key);
         boolean resale="回收".equals(tab);
         if (row==null || !(row.tab().equals(tab) || resale && row.tab().equals("图鉴"))) {
             show(Page.note("error","没有找到对应商品。")); return;
+        }
+        payment=mode;
+        estimate=tab.equals("枪械") && catalog.prices!=null?catalog.estimate(key,mode,inventory):null;
+        gunKey=estimate==null?null:key;
+        if (estimate!=null && !estimate.enough()) {
+            show(Page.note("error","背包材料不足，可改用材料补 G。")); return;
         }
         begin(tab);
         String title=row.label();
@@ -295,7 +326,7 @@ final class ShopLink {
             int position=p.labels().indexOf(title);
             if (position<0 && index+1<p.pages()) { locate(row,key,title,index+1); return; }
             check(position>=0 && position==p.labels().lastIndexOf(title));
-            ask("view|"+position,detail->{
+            ask("view|"+position+(estimate==null?"":"|"+payment.code),detail->{
                 String info=detail(detail,title,row.key());
                 if ("info".equals(detail.type())) { show(detail); return; }
                 check(!Set.of("图鉴","扩展","待撤").contains(action) && !info.startsWith("暂停供应"));
@@ -320,10 +351,102 @@ final class ShopLink {
                 int index=colors.indexOf(ShopCatalog.get(entry.getKey()).tier());
                 if (index>=0) memory[index]=Math.addExact(memory[index],entry.getValue());
             }
+        } else if (estimate!=null) {
+            credits=-estimate.credits();
         } else if (action.equals("会员")) pass=-ShopCatalog.get(key).permits();
         else if (!row.color().isEmpty()) memory[colors.indexOf(row.color())]=-1;
+        if (catalog.prices!=null && Set.of("枪械","弹药","配件","供货").contains(action)) {
+            var item=catalog.product(key);
+            var delivery=new HashMap<String,Long>();
+            if (!key.equals(Market.PERMIT)) delivery.put(item.id(),(long)item.qty());
+            if (key.startsWith("kit:")) delivery.put(item.ammo(),(long)item.rounds());
+            check(lines(text,"交付 ").equals(delivery));
+            check(lines(text,"扣除 ").equals(estimate==null?Map.of():estimate.take()));
+            check(text.lines().anyMatch("配送 空投箱"::equals)!=action.equals("供货"));
+        }
         check(credits==number(m,1) && pass==number(m,5));
         for (int i=0;i<3;i++) check(memory[i]==number(m,i+2));
+    }
+    private static Map<String,Long> counts(List<String> entries) {
+        var out=new LinkedHashMap<String,Long>();
+        for (String line:entries) {
+            var pair=line.split("=",-1);
+            check(pair.length==2 && pair[0].matches("[a-z0-9_.-]+:[a-z0-9_./-]+"));
+            long n=Long.parseLong(pair[1]);
+            check(n>0 && out.put(pair[0],n)==null);
+        }
+        return Collections.unmodifiableMap(out);
+    }
+    private static Map<String,Long> lines(String summary,String prefix) {
+        var lines=summary.lines().filter(s->s.startsWith(prefix)).toList();
+        if (lines.isEmpty()) return Map.of();
+        check(lines.size()==1);
+        return entries(lines.getFirst().substring(prefix.length()));
+    }
+    private static Map<String,Long> entries(String value) {
+        check(value.startsWith("{") && value.endsWith("}"));
+        if (value.equals("{}")) return Map.of();
+        return counts(List.of(value.substring(1,value.length()-1).split(", ",-1)));
+    }
+    static String readable(String line) {
+        if (!line.startsWith("扣除 {") && !line.startsWith("交付 {")) return line;
+        var labels=new StringJoiner("、");
+        try {
+            entries(line.substring(3)).forEach((id,n)->{
+                var product=ShopCatalog.get(id);
+                labels.add((product==null?id:ShopView.name(product))+" ×"+n);
+            });
+        } catch (IllegalArgumentException ex) { return line; }
+        return line.substring(0,3)+labels;
+    }
+    String summary(Page page) {
+        var body=new StringJoiner("\n");
+        if (estimate==null) body.add(page.title());
+        else body.add(ShopView.name(catalog.product(gunKey))+" · "+(gunKey.startsWith("kit:")?"起装":"裸枪")+" · "+payment.label);
+        body.add("");
+        page.text().lines().filter(line->line.startsWith("变动 ")||line.startsWith("结余 ")||
+            line.startsWith("交付 ")||line.startsWith("扣除 ")||line.startsWith("配送 "))
+            .map(ShopLink::readable).forEach(body::add);
+        return body.add("").add("请在 30 秒内确认。").toString();
+    }
+    enum Flight {
+        CHUTE("chute","降落伞箱"), PLANE("plane","运输机"), BEACON("beacon","轻量货箱");
+        final String code,label;
+        Flight(String code,String label) { this.code=code; this.label=label; }
+    }
+    boolean inCrate() { return dialog!=null && "crate".equals(dialog.type()); }
+    boolean checkingCrate() { return inCrate() && request!=null; }
+    boolean canAct(String state) {
+        return !busy && inCrate() && !checkingCrate() && dialog.title().equals(state) &&
+                !crate.isEmpty() && pacer.now()>=allowCrateActionAt;
+    }
+    private void crateReply(Page p) {
+        check("crate".equals(p.type()) && Set.of("待投放","投放中","已落地").contains(p.title()));
+        check(p.token().matches("[0-9a-f.-]{1,70}") && p.labels()!=null);
+        var items=counts(p.text().lines().toList());
+        check(!items.isEmpty() || p.title().equals("待投放"));
+        crate=items;
+        // 一次双击不能在签收回执返回后顺带呼叫下一批。
+        if (submitted) allowCrateActionAt=pacer.now()+550;
+        pollAt=pacer.now()+1000;
+        show(p);
+    }
+    void showCrate() {
+        if (busy || offer!=null || checkingCrate()) return;
+        if (!inCrate()) begin("空投箱");
+        ask("crate",this::crateReply);
+        tick();
+    }
+    // 确认动作只由点击触发。更新清单时保留弹窗，投放期间只轮询只读请求。
+    void dispatch(Flight flight) { crateAction("待投放","dispatch","|"+flight.code); }
+    void collect() { crateAction("已落地","collect",""); }
+    private void crateAction(String state,String verb,String option) {
+        if (!canAct(state)) return;
+        String token=dialog.token();
+        begin("空投箱");
+        submitted=true;
+        ask(verb+"|"+token+option,this::crateReply);
+        tick();
     }
     void confirm() {
         if (busy || offer==null || dialog!=offer) return;

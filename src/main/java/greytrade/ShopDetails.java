@@ -58,7 +58,8 @@ final class ShopDetails {
     }
     private void quote(String label){
         String key=v.orderKey(i),section=tab;
-        buy(label,()->link.quote(section,key),link.balance>=0);
+        Payment mode=v.s.payment;
+        buy(label,()->link.quote(section,key,mode),link.balance>=0);
     }
     private void payPanel(int yy){
         p.fill(x-10,yy,w+20,bottom+6-yy,0xffb5b5b5);
@@ -66,7 +67,7 @@ final class ShopDetails {
     }
     private void gunStats(){
         Item pin=get(v.s.pin);
-        boolean compare=pin!=null&&pin!=i;
+        boolean compare=pin!=null&&!pin.id().equals(i.id());
         String[] values={i.damage(),i.rpm(),i.capacity(),i.pierce()};
         String[] base=compare?new String[]{pin.damage(),pin.rpm(),pin.capacity(),pin.pierce()}:values;
         String[] labels={i.modes().contains("弹丸")?"整发伤害":"首段伤害","射速 / 分","弹容","穿甲率"};
@@ -94,36 +95,93 @@ final class ShopDetails {
         }
         label("射击模式",i.modes(),TEXT);
         Item ammo=get(i.ammo());
-        int start=y;
-        if(p.over(x,y,w,19))p.fill(x,y,w,19,0xffeeeeee);
-        label("配套弹药",name(ammo)+"  ›",p.shade);
-        screen.action(x,start,w,19,()->screen.jump(1,1,ammo.id(),"全部","",""),"查看配套弹药");
         int n=fitting(i).size();
-        if(n>0)jump("tech","查看适配配件 · "+n,()->screen.jump(2,0,"","全部",i.id(),""));
-        else label("改装","暂无在售配件",SOFT);
+        int left=w*55/100;
+        screen.button(n>0?"适配配件 "+n:"暂无配件","tech",x+left+2,y,w-left-2,25,false,n>0,
+            ()->screen.jump(2,0,"","全部",i.id(),""));
+        screen.button(name(ammo),"",x,y,left-2,25,false,true,()->screen.jump(1,1,ammo.id(),"全部","",""));
+    }
+    private void choice(String label,int left,int yy,int width,boolean selected,Runnable choose){
+        p.bevel(left,yy,width,23,selected?p.shade:PLATE,p.over(left,yy,width,23));
+        if(selected)p.fill(left+3,yy+19,width-6,2,p.accent);
+        String text=p.fit(label,width-8,.95f);
+        p.shadow(text,left+(width-p.width(text,.95f))/2,yy+7,selected?p.accent:WHITE,.95f);
+        screen.action(left,yy,width,23,()->{
+            choose.run();
+            if(v.s.afford&&!v.possible(i)){v.s.afford=false;screen.toast("支付方式已变化，已关闭余额筛选");}
+            v.update();
+        },text.equals(label)?"":label);
     }
     private void gunOptions(){
-        int yy=bottom-89;
-        for(int idx=0;idx<2;idx++){
-            boolean kit=idx==1,on=v.s.kit==kit;
-            int cx=x+(w+8)*idx/2,cw=(w-8)/2;
-            boolean hover=p.over(cx,yy,cw,52);
-            if(on){
-                p.fill(cx,yy,cw,52,hover?WHITE:INK);
-                p.fill(cx+1,yy+1,cw-2,50,p.accent);
-                p.fill(cx+3,yy+3,cw-6,46,p.shade);
-            }else p.bevel(cx,yy,cw,52,0xff646367,hover);
-            p.shadow(kit?"起装":"裸枪",cx+8,yy+7,on?p.accent:WHITE,1.05f);
-            if(on)p.icon("tick",cx+cw-20,yy+6,12,p.accent);
-            p.shadow(kit?"含 "+i.rounds()+" 发弹药":"不含弹药",cx+8,yy+21,0xffeeeeee,.9f);
-            p.icon("gold",cx+7,yy+34,12,WHITE);
-            p.shadow(number(kit?i.pack():i.price())+" G",cx+22,yy+36,GOLD,1f);
-            screen.action(cx,yy,cw,52,()->{
-                v.s.kit=kit;
-                if(v.s.afford&&!v.possible(i)){v.s.afford=false;screen.toast("价格已变化，已关闭余额筛选");}
-                v.update();
-            },"");
+        int yy=bottom-164,half=w*38/100;
+        choice("裸枪",x,yy,half-2,!v.s.kit,()->v.s.kit=false);
+        choice("起装 "+i.rounds()+" 发  +"+number(i.pack()-i.price())+" G",x+half+2,yy,w-half-2,v.s.kit,()->v.s.kit=true);
+        for(var mode:Payment.values()){
+            int pos=mode.ordinal(),start=(w+4)*pos/3,end=(w+4)*(pos+1)/3;
+            choice(mode.label,x+start,yy+27,end-start-4,v.s.payment==mode,()->v.s.payment=mode);
         }
+        var due=link.catalog.estimate(v.orderKey(i),v.s.payment,link.inventory);
+        String amount=due.enough()?"预估 "+number(due.credits())+" G":"材料不足";
+        p.text("材料 · 持有 / 所需",x,yy+56,SOFT,.93f);
+        int limit=w-p.width("材料 · 持有 / 所需",.93f)-6;
+        p.right(p.fit(amount+"  ›",limit,.93f),x+w,yy+56,due.enough()?p.shade:RED,.93f);
+        screen.action(x,yy+52,w,18,()->screen.open("材料明细"),"查看材料单价和扣款明细");
+        int n=0;
+        for(var e:link.catalog.prices.recipe(i.id()).entrySet()){
+            String id=e.getKey(),material=name(get(id));
+            int left=x+n%2*(w/2+3),row=yy+71+(n/2)*19,width=w/2-3;
+            long have=link.inventory.getOrDefault(id,0L);
+            String count=have+"/"+e.getValue();
+            if(p.over(left,row,width,17))p.fill(left,row,width,17,0xffeeeeee);
+            p.models.draw(p.g,id,left,row,15);
+            p.text(p.fit(material,width-p.width(count,.9f)-20,.9f),left+17,row+4,TEXT,.9f);
+            p.right(count,left+width-1,row+4,v.s.payment==Payment.G?SOFT:have>=e.getValue()?MINT:RED,.9f);
+            String hint=material+" · "+link.catalog.prices.unit(id)+" G / 件 · 点击查看明细";
+            screen.action(left,row,width,17,()->screen.open("材料明细"),hint);
+            n++;
+        }
+    }
+    void ingredients(ShopPainter paint,int left,int top,int width,int height){
+        Item gun=v.selected;
+        if(gun==null||!gun.tab().equals("枪械")){
+            paint.text("所选商品已变化，请重新选择。",left,top,TEXT);return;
+        }
+        var due=link.catalog.estimate(v.orderKey(gun),v.s.payment,link.inventory);
+        String title=name(gun)+" · "+(v.s.kit?"起装":"裸枪")+" · "+v.s.payment.label;
+        paint.text(paint.fit(title,width,1.05f),left,top,TEXT,1.05f);
+        int right=left+width;
+        paint.text("物资",left,top+25,SOFT);
+        paint.right("单价",right-196,top+25,SOFT,1);
+        paint.right("持有 / 所需",right-115,top+25,SOFT,1);
+        paint.right("扣除",right-75,top+25,SOFT,1);
+        paint.right("折合 G",right-4,top+25,SOFT,1);
+        paint.rule(left,top+39,width);
+        int row=top+44;
+        for(var e:link.catalog.prices.recipe(gun.id()).entrySet()){
+            String id=e.getKey();
+            long have=link.inventory.getOrDefault(id,0L),cost=link.catalog.prices.unit(id),take=due.take().getOrDefault(id,0L);
+            boolean shortfall=have<e.getValue()&&v.s.payment!=Payment.G;
+            if(paint.over(left,row,width,26))paint.fill(left,row,width,26,0xffededed);
+            paint.models.draw(paint.g,id,left+2,row+2,21);
+            paint.text(paint.fit(name(get(id)),width-274,.97f),left+28,row+9,TEXT,.97f);
+            paint.right(number(cost)+" G",right-196,row+9,TEXT,.96f);
+            paint.right(have+" / "+e.getValue(),right-115,row+9,shortfall?RED:TEXT,1);
+            paint.right(number(take),right-75,row+9,MINT,1);
+            String value=shortfall&&v.s.payment==Payment.MATERIAL?"缺 "+(e.getValue()-have):number(cost*(e.getValue()-take));
+            paint.right(value,right-4,row+9,shortfall&&v.s.payment==Payment.MATERIAL?RED:PRICE,1);
+            row+=28;
+        }
+        paint.rule(left,top+186,width);
+        String policy=switch(v.s.payment){
+            case MATERIAL->"全部枪械材料从背包扣除。";
+            case MIXED->"先用背包材料，不足部分按格雷单价补 G。";
+            case G->"按全部材料的总价支付，保留背包中的材料。";
+        };
+        paint.text(policy,left,top+196,SOFT);
+        if(v.s.kit)paint.text("另付弹药  "+gun.rounds()+" 发 · "+number(gun.pack()-gun.price())+" G",left,top+213,PRICE);
+        paint.text("配送至空投箱",left,top+233,SOFT);
+        paint.right(due.enough()?"预估支付 "+number(due.credits())+" G":"材料不足",right,top+232,due.enough()?PRICE:RED,1.1f);
+        screen.button("返回商品","back",left,top+height-28,width,28,false,true,screen::onClose);
     }
     private void checkout(){
         if(!i.available()){buy("暂停供应",()->{},false);return;}
@@ -133,14 +191,21 @@ final class ShopDetails {
             buy("查看会员条件  ·  "+need,()->{v.member(gun);screen.resetFromDetails();},true);
             return;
         }
-        String missing=link.balance<0?"正在同步账户":link.balance<v.price(i)?"还差 "+number(v.price(i)-link.balance)+" G":
+        long payable=v.price(i);
+        if(tab.equals("枪械")){
+            var due=link.catalog.estimate(v.orderKey(i),v.s.payment,link.inventory);
+            if(!due.enough()){buy("材料不足  ·  查看明细",()->screen.open("材料明细"),true);return;}
+            payable=due.credits();
+        }
+        String missing=link.balance<0?"正在同步账户":link.balance<payable?"还差 "+number(payable-link.balance)+" G":
             v.memory(i.memory())==0?"缺少 1 枚"+i.memory()+"色记忆":"";
         if(!missing.isEmpty()){
             buy(link.balance<0?missing:missing+"  ·  去回收",()->screen.jump(0,0,"","全部","",""),link.balance>=0);
             return;
         }
         String choice=tab.equals("枪械")?v.s.kit?"起装":"裸枪":"";
-        quote("购买"+choice+"  "+number(v.price(i))+" G"+(i.memory().isEmpty()?"":"  +  "+i.memory()+" 1"));
+        if(tab.equals("枪械"))quote("购买"+choice+"  ·  加入空投箱");
+        else quote((v.s.shop==0?"购买  ":"加入空投箱  ")+number(payable)+" G"+(i.memory().isEmpty()?"":"  +  "+i.memory()+" 1"));
     }
     private void parts(){
         if(tab.equals("配件")){
@@ -154,7 +219,7 @@ final class ShopDetails {
         }
         y+=5;
         if(!i.fits().isEmpty())jump("north","查看适配枪械 · "+i.fits().size(),()->screen.open("适配枪械"));
-        if(tab.equals("配件")&&i.available())note("配件单独发放，需自行安装。",1);
+        if(i.available())note(tab.equals("配件")?"送至空投箱，取出后自行安装。":"购买后送至空投箱。",1);
         checkout();
     }
     private void member(){
@@ -254,12 +319,12 @@ final class ShopDetails {
         p.text(p.fit(name,w,sz),x,y+25,TEXT,sz);
         screen.action(x,y+22,w,20,()->{},i.name()+" · "+i.id());
         int reserved=switch(tab){
-            case "枪械"->v.s.pin.isEmpty()?218:244;
+            case "枪械"->v.s.pin.isEmpty()?262:288;
             case "会员"->193;case "回收","待撤"->208;case "配件","弹药"->174;default->160;};
         y+=43;
         stage(bottom-y-reserved);
         int payHeight=switch(tab){
-            case "枪械"->97;case "回收","待撤"->105;default->35;};
+            case "枪械"->170;case "回收","待撤"->105;default->35;};
         payPanel(bottom-payHeight);
         switch(tab){
             case "枪械"->{gunStats();gunOptions();checkout();}

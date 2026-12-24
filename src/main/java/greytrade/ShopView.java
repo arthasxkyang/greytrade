@@ -21,6 +21,7 @@ final class ShopView {
         int tab,sort,scroll;
         String category="全部",query="",fit="",selected="",pin="";
         boolean favorites,afford,kit;
+        Payment payment=Payment.MIXED;
         State(int shop,int tab) { this.shop=shop; this.tab=tab; }
         String section(){ return shop==2?"配件":TABS[shop][tab]; }
     }
@@ -92,7 +93,13 @@ final class ShopView {
         if (s.section().equals("会员")) return level(i)>=0&&!owns(i)&&tier(i)==nextTier(i)&&account.iron>=i.iron()
                 &&account.diamond>=i.diamond()&&account.permits>=i.permits();
         if (s.section().equals("回收")||s.section().equals("待撤")) return true;
-        if(i.tab().equals("枪械")&&!owns(i))return false;
+        if(i.tab().equals("枪械")){
+            if(!owns(i))return false;
+            if(account.catalog.prices!=null){
+                var due=account.catalog.estimate(orderKey(i),s.payment,account.inventory);
+                return due.enough() && due.credits()<=account.balance;
+            }
+        }
         if(i.tab().equals("弹药")&&i.fits().stream().map(ShopCatalog::get).noneMatch(this::owns))return false;
         return price(i)<=account.balance&&memory(i.memory())>0;
     }
@@ -144,7 +151,7 @@ final class ShopView {
             case 3->Comparator.comparing(Item::tier);
             default->Comparator.comparingInt(i->{int n=FIRST.indexOf(i.id());return n<0?500:n;});
         };
-        items=all().stream().filter(this::matches).sorted(sort).toList();
+        items=account.catalog.shelf.stream().filter(this::matches).sorted(sort).toList();
         selected=items.stream().filter(i->i.id().equals(s.selected)).findFirst().orElse(items.isEmpty()?null:items.getFirst());
         if(selected!=null)s.selected=selected.id();
     }
