@@ -39,14 +39,14 @@ final class ShopScreen extends Screen {
         if(scale>=1&&scale<1.10f)scale=1;
         w=Math.round(width/scale);h=Math.round(height/scale);
         int content=Math.min(w-28,Math.min(1070,Math.round(h*1.93f)));
-        l=(w-content)/2;r=w-l;
-        top=(h-Math.min(h,560))/2+49;bottom=h-top+21;
-        gridWidth=Math.round((content-11)*.681f);
+        l=(w-content)/2+8;r=w-l;
+        top=(h-Math.min(h,560))/2+49;bottom=h-top+13;
+        gridWidth=Math.round((content-6)*.681f)-16;
         columns=gridWidth>=674?4:3;
         gridY=top+Math.min(Math.round(gridWidth/5.08f),Math.round((bottom-top)*.28f))+68;
         cardH=Math.min(129,(bottom-gridY-8)/2);
         box=new EditBox(font,0,0,120,13,Component.literal("搜索商品"));
-        box.setBordered(false);box.setTextShadow(false);box.setTextColor(TEXT);
+        box.setBordered(false);box.setTextShadow(false);box.setTextColor(WHITE);
         box.setMaxLength(64);
         box.setFilter(t->!t.contains("|"));
         box.setResponder(t->{
@@ -114,67 +114,82 @@ final class ShopScreen extends Screen {
     }
     void button(String label,String icon,int x,int y,int width,int height,boolean primary,boolean active,Runnable run){
         boolean hover=active&&p.over(x,y,width,height);
-        int face=active?(primary?(hover?mix(p.accent,WHITE,20):p.accent):hover?mix(PLATE,p.accent,12):PLATE):0xff222c38;
-        int ink=active?(primary?INK:hover?p.accent:TEXT):0xff95a3b4;
-        p.panel(x,y,width,height,face,primary&&active?p.accent:hover?p.accent:EDGE);
+        int ink=active?WHITE:0xffd2d2d2;
+        if(active)p.bevel(x,y,width,height,primary?BUY:PLATE,hover);
+        else{
+            p.slot(x,y,width,height,0xff858587);
+            p.outline(x,y,width,height,SOFT);
+        }
         int size=13,delta=icon.isEmpty()?0:label.isEmpty()?size:size+4;
         float z=primary?1.08f:.96f;
         String shown=p.fit(label,width-delta-7,z);
         int start=x+(width-p.width(shown,z)-delta)/2;
         if(!icon.isEmpty())p.icon(icon,start,y+(height-size)/2,size,ink);
-        p.text(shown,start+delta,y+(height-9)/2,ink,z);
+        p.shadow(shown,start+delta,y+(height-9)/2,ink,z);
         if(active)action(x,y,width,height,run,shown.equals(label)?"":label);
     }
     void iconButton(String icon,int x,int y,int size,boolean selected,String hint,Runnable run){
         boolean hover=p.over(x,y,size,size);
-        p.panel(x,y,size,size,selected||hover?mix(PLATE,p.accent,13):PANEL,selected||hover?p.accent:EDGE);
-        p.icon(icon,x+(size-13)/2,y+(size-13)/2,13,selected||hover?p.accent:SOFT);
+        p.bevel(x,y,size,size,selected?p.shade:PLATE,hover);
+        p.icon(icon,x+(size-13)/2,y+(size-13)/2,13,selected?p.accent:WHITE);
         action(x,y,size,size,run,hint);
     }
     static String number(long n){return String.format(Locale.ROOT,"%,d",n);}
     private void header(){
         int y=top-49;
-        p.fill(l,y+39,r-l,1,EDGE);
-        p.image("wings",l,y+10,31,21,0,0,1,1,1,1,GOLD);
-        p.text("归航贸易",l+36,y+13,0xffffe9bc,1.43f);
-        int start=l+(r-l)*36/100-76;
+        p.image("wings",l-7,y+12,26,16,0,0,1,1,1,1,WHITE);
+        p.shadow("归航贸易",l+25,y+13,0xffffe9bc,1.43f);
+        int start=l+(r-l)*36/100-65;
         for(int idx=0;idx<3;idx++){
             int i=idx,x=start+i*84;
             boolean here=i==view.s.shop;
-            int color=here||p.over(x,y,82,40)?ACCENT[i]:SOFT;
+            p.bevel(x,y+7,82,26,here?PANEL:0xff555457,p.over(x,y,82,40));
             if(here){
-                p.g.fillGradient(x,y,x+82,y+39,INK,mix(INK,color,13));
-                p.fill(x,y+38,82,2,color);p.fill(x+39,y+36,4,2,color);
+                p.fill(x+2,y+29,78,1,p.shade);p.fill(x+2,y+30,78,2,p.accent);
             }
-            p.icon(SHOP[i],x+9,y+13,13,color);
-            p.text(STORES[i],x+26,y+15,color,1.04f);
+            int ix=x+(82-p.width(STORES[i],1.04f)-20)/2;
+            p.icon(SHOP[i],ix,y+12,16,WHITE);
+            if(here)p.text(STORES[i],ix+20,y+15,TEXT,1.04f);
+            else p.shadow(STORES[i],ix+20,y+15,WHITE,1.04f);
             action(x,y,82,40,()->store(i),"");
         }
-        button("背包","bag",r-52,y+8,52,24,false,true,this::leave);
-        int x=r-64;
-        String[] colors={"红","金","紫"};
-        for(String color:colors){
-            String val=link.balance<0?"–":number(view.memory(color));
-            int tw=p.width(val,1);
-            p.right(val,x,y+15,TEXT,1);p.icon("gem",x-tw-14,y+13,12,hue(color));x-=tw+21;
-        }
-        p.fill(x,y+13,1,13,EDGE);
+        button("背包","bag",r-45,y+8,52,24,false,true,this::leave);
         String value=link.balance<0?"同步中":number(link.balance)+" G";
-        int tx=x-9-p.width(value,1.08f);
-        p.text(value,tx,y+15,GOLD,1.08f);p.icon("gold",tx-15,y+13,13,WHITE);
-        action(tx-20,y+5,r-tx-40,30,()->open("我的账户"),"查看余额、记忆和材料");
+        String[] colors={"红","金","紫"};
+        int x=r-60,total=p.width(value,1.08f)+29;
+        String[] counts=new String[3];
+        for(int n=0;n<colors.length;n++){
+            counts[n]=link.balance<0?"–":number(view.memory(colors[n]));
+            total+=p.width(counts[n],1)+21;
+        }
+        int left=Math.max(start+257,x-total),width=x+7-left;
+        p.fill(left,y+9,width,22,0xff181416);
+        p.outline(left,y+9,width,22,p.over(left,y+9,width,22)?WHITE:0xff0c090b);
+        action(left,y+9,width,22,()->open("我的账户"),"查看余额、记忆和材料");
+        // 数字过长时保留余额，完整的三色记忆在账户内查看。
+        if(width>=total){
+            for(int n=0;n<colors.length;n++){
+                int tw=p.width(counts[n],1);
+                p.shadow(counts[n],x-tw,y+15,WHITE,1);
+                p.icon("gem",x-tw-14,y+13,12,hue(colors[n]));x-=tw+21;
+            }
+            p.fill(x,y+13,1,13,PLATE);x-=8;
+        }
+        p.icon("gold",left+4,y+13,13,WHITE);
+        p.shadow(p.fit(value,x-left-19,1.08f),left+19,y+15,GOLD,1.08f);
     }
     private void search(int x,int y,int width,String placeholder,float delta){
         queryX=x;queryW=width;
-        p.panel(x,y,width,23,PANEL,box.isFocused()?p.accent:EDGE);
-        p.icon("search",x+6,y+5,12,SOFT);
+        p.slot(x,y,width,23,INK);
+        if(box.isFocused())p.outline(x,y,width,23,p.accent);
+        p.icon("search",x+6,y+5,12,WHITE);
         box.setX(x+22);box.setY(y+7);box.setWidth(width-42);
         box.setHint(Component.literal(p.fit(placeholder,width-45,1)));
         box.render(p.g,p.mx,p.my,delta);
         action(x,y,width,23,()->box.setFocused(true),"");
-        if(box.getValue().isEmpty())p.right("/",x+width-7,y+7,SOFT,1);
+        if(box.getValue().isEmpty())p.right("/",x+width-7,y+7,LIGHT,1);
         else{
-            p.icon("close",x+width-16,y+6,11,SOFT);
+            p.icon("close",x+width-16,y+6,11,WHITE);
             action(x+width-20,y,20,23,()->box.setValue(""),"清空搜索");
         }
     }
@@ -185,21 +200,26 @@ final class ShopScreen extends Screen {
             int i=idx;
             String t=caption(TABS[s.shop][idx]);
             if(t.equals("待交货")&&!link.trip.isEmpty())t+=" "+link.trip.values().stream().mapToLong(Long::longValue).sum();
-            int size=p.width(t,1.03f)+6;
+            int size=p.width(t,1.03f)+13;
             boolean here=s.tab==i;
-            p.text(t,x+2,y+13,here||p.over(x,y,size,35)?p.accent:SOFT,1.03f);
-            if(here)p.fill(x,y+33,size,2,p.accent);
-            action(x,y,size,35,()->{view.tab(i);resetBox();},"");x+=size+(s.shop==2?9:13);
+            if(here){
+                p.fill(x,y+6,size,23,SOFT);p.fill(x,y+27,size,2,p.accent);
+                p.shadow(t,x+6,y+13,p.accent,1.03f);
+            }else{
+                if(p.over(x,y,size,35))p.fill(x,y+6,size,23,0xffe4e4e4);
+                p.text(t,x+6,y+13,TEXT,1.03f);
+            }
+            action(x,y,size,35,()->{view.tab(i);resetBox();},"");x+=size+3;
         }
         int end=l+gridWidth;
-        p.fill(l,y+35,gridWidth,1,EDGE);
+        p.rule(l,y+35,gridWidth);
         int length=Math.min(170,end-x-56);
         String hint=switch(s.section()){
             case "枪械"->"搜索枪名或弹药";case "配件"->"搜索配件或枪型";case "供货"->"搜索物资或许可";
             case "弹药"->"搜索弹药或枪型";case "会员"->"搜索会员档位";case "扩展"->"搜索装备";default->"搜索搜获物";};
         if(picker()){
-            p.panel(end-56-length,y+6,length,23,PANEL,EDGE);
-            p.text(p.fit(s.query.isBlank()?hint:s.query,length-20,1),end-46-length,y+13,SOFT);
+            p.slot(end-56-length,y+6,length,23,INK);
+            p.text(p.fit(s.query.isBlank()?hint:s.query,length-20,1),end-46-length,y+13,LIGHT);
         }else search(end-56-length,y+6,length,hint,delta);
         iconButton("star",end-51,y+6,23,s.favorites,"只看收藏",()->{s.favorites=!s.favorites;view.filter();});
         iconButton("filter",end-23,y+6,23,s.afford||s.sort>0,"筛选与排序",()->open("筛选与排序"));
@@ -208,27 +228,29 @@ final class ShopScreen extends Screen {
             Item gun=get(s.fit);
             int gw=gun==null?100:139;
             button(gun==null?"按枪型适配":name(gun),"tech",x,cy,gw,20,false,true,()->open("选择枪型"));
-            if(gun!=null){p.icon("close",x+gw+3,cy+4,12,p.accent);action(x+gw,cy,18,20,()->{s.fit="";view.filter();},"取消适配筛选");gw+=18;}
+            if(gun!=null){p.icon("close",x+gw+3,cy+4,12,p.shade);action(x+gw,cy,18,20,()->{s.fit="";view.filter();},"取消适配筛选");gw+=18;}
             x+=gw+6;
         }
         var cats=new ArrayList<>(view.categories());cats.addFirst("全部");
         for(String cat:cats){
             int cw=p.width(cat,.93f)+13;
             boolean on=cat.equals(s.category);
-            if(on||p.over(x,cy,cw,20))p.round(x,cy,cw,20,on?mix(INK,p.accent,15):PLATE);
-            p.center(cat,x+cw/2,cy+6,on?p.accent:SOFT,.93f);
+            if(on||p.over(x,cy,cw,20))p.fill(x,cy,cw,20,on?p.shade:0xffe4e4e4);
+            p.center(cat,x+cw/2,cy+6,on?WHITE:TEXT,.93f);
             action(x,cy,cw,20,()->{s.category=cat;view.filter();},"");x+=cw+3;
         }
-        p.right((s.afford?"已筛 · ":"")+view.items.size()+" 项",end-2,cy+6,s.afford?p.accent:SOFT,.92f);
+        p.right((s.afford?"已筛 · ":"")+view.items.size()+" 项",end-2,cy+6,s.afford?p.shade:SOFT,.92f);
     }
     private void card(Item i,int x,int y,int cw,int ch){
         var s=view.s;
         boolean picked=view.selected==i,hover=p.over(x,y,cw,ch)&&p.my>=gridY&&p.my<bottom;
-        int edge=picked?p.accent:hover?mix(EDGE,p.accent,65):EDGE;
-        int face=picked?mix(PANEL,p.accent,9):hover?PLATE:PANEL;
-        p.panel(x,y,cw,ch,face,edge);
-        p.g.fillGradient(x+2,y+2,x+cw-2,y+ch-2,mix(face,hue(i.tier()),picked?10:7),face);
-        if(picked)p.fill(x+2,y+1,cw-4,1,mix(edge,face,55));
+        int face=p.itemFace(i);
+        p.slot(x,y,cw,ch,picked?mix(face,p.accent,15):hover?mix(face,WHITE,18):face);
+        if(picked||hover){
+            p.outline(x,y,cw,ch,INK);
+            p.outline(x+1,y+1,cw-2,ch-2,picked?p.accent:WHITE);
+            p.outline(x+2,y+2,cw-4,ch-4,picked?p.accent:WHITE);
+        }
         int a=x+8;
         if(!i.tier().isEmpty())a+=p.badge(i.tier(),a,y+6)+5;
         String qty=switch(s.section()){
@@ -236,21 +258,23 @@ final class ShopScreen extends Screen {
             case "图鉴"->link.seen.contains(i.id())?"":"未发现";
             case "枪械"->s.kit?"起装":"";default->i.qty()>1?"×"+i.qty():"";};
         if(!i.available())qty="停售";
-        p.text(qty,a,y+9,SOFT,.89f);
-        if(view.locked(i))p.icon("lock",a+p.width(qty,.89f),y+7,11,SOFT);
+        p.shadow(qty,a,y+9,WHITE,.89f);
+        if(view.locked(i))p.icon("lock",a+p.width(qty,.89f),y+7,11,WHITE);
         boolean star=stars.contains(i.id());
-        p.icon(star?"saved":"star",x+cw-20,y+7,13,star||p.over(x+cw-25,y,25,25)?GOLD:SOFT);
+        p.icon(star?"saved":"star",x+cw-20,y+7,13,star||p.over(x+cw-25,y,25,25)?GOLD:WHITE);
         String title=name(i);
         boolean member=i.tab().equals("会员");
         String value=member?(view.owns(i)?"已解锁":"解锁 "+i.unlock()+" 款"):number(view.price(i))+" G";
         int gem=i.tab().equals("配件")&&!i.memory().isEmpty()?14:0;
         int nw=cw-20-p.width(value,.92f)-(member?0:13)-gem;
         boolean wrap=p.width(title,.95f)>nw;
-        int sy=y+ch-18;
+        int strip=wrap?31:23,inset=picked||hover?3:2;
+        p.fill(x+inset,y+ch-strip,cw-2*inset,strip-inset,picked?p.shade:0xff343337);
+        int sy=y+ch-(wrap?14:17);
         String first=wrap?p.font.plainSubstrByWidth(title,(int)(nw/.95f)):title;
-        if(wrap)p.text(first,x+8,sy-11,TEXT,.95f);
-        p.text(p.fit(wrap?title.substring(first.length()).strip():title,nw,.95f),x+8,sy,TEXT,.95f);
-        p.right(value,x+cw-8,sy,member?SOFT:GOLD,.92f);
+        if(wrap)p.shadow(first,x+8,sy-11,WHITE,.95f);
+        p.shadow(p.fit(wrap?title.substring(first.length()).strip():title,nw,.95f),x+8,sy,WHITE,.95f);
+        p.shadow(value,x+cw-8-p.width(value,.92f),sy,member?WHITE:GOLD,.92f);
         int px=x+cw-21-p.width(value,.92f);
         if(!member)p.icon("gold",px,sy-1,11,WHITE);
         if(gem!=0)p.icon("gem",px-13,sy-1,11,hue(i.memory()));
@@ -266,8 +290,8 @@ final class ShopScreen extends Screen {
         if(size==0){
             boolean empty=view.s.section().equals("回收")&&link.sell.isEmpty(),pending=view.s.section().equals("待撤")&&link.trip.isEmpty();
             int cx=l+gridWidth/2,cy=gridY+area/2;
-            p.panel(l,gridY,gridWidth,area,PANEL,EDGE);
-            p.icon(empty||pending?"grey":"search",cx-15,cy-48,30,p.accent);
+            p.slot(l,gridY,gridWidth,area,0xffb7b7b7);
+            p.icon(empty||pending?"grey":"search",cx-15,cy-48,30,SOFT);
             p.center((empty||pending)&&link.syncing?"正在核对货单…":empty?"还没有可回收的货物":pending?"这趟还没有待交货物":"没有符合条件的商品",cx,cy-5,TEXT,1.13f);
             if(empty||pending){
                 boolean cargo=empty&&(!link.trip.isEmpty()||link.pendingValue>0);
@@ -288,7 +312,7 @@ final class ShopScreen extends Screen {
         if(maxScroll>0){
             int sh=Math.max(18,area*area/(area+maxScroll));
             int sy=gridY+(area-sh)*view.s.scroll/maxScroll;
-            p.fill(l+gridWidth-2,gridY,2,area,PANEL);p.fill(l+gridWidth-3,sy,3,sh,0xff516276);
+            p.fill(l+gridWidth-4,gridY,4,area,0xffababab);p.fill(l+gridWidth-4,sy,4,sh,0xff626267);
             action(l+gridWidth-5,gridY,7,area,()->{dragging=p.my>=sy&&p.my<sy+sh?p.my-sy:sh/2;drag(p.my);},"");
         }
     }
@@ -298,17 +322,28 @@ final class ShopScreen extends Screen {
         view.s.scroll=Math.clamp((my-gridY-dragging)*maxScroll/Math.max(1,area-sh),0,maxScroll);
     }
     private void footer(){
-        int y=bottom+10;
+        int y=bottom+18;
         p.icon("back",l,y-2,13,p.accent);
-        p.text(view.backTitle(),l+17,y,p.accent,.93f);
+        p.shadow(view.backTitle(),l+17,y,p.accent,.93f);
         action(l,y-7,86,23,this::onClose,"");
-        p.icon("reset",l+100,y-1,11,SOFT);
-        p.text(link.syncing?"同步中…":"刷新货单",l+115,y,SOFT,.93f);
+        p.icon("reset",l+100,y-1,11,LIGHT);
+        p.shadow(link.syncing?"同步中…":"刷新货单",l+115,y,LIGHT,.93f);
         action(l+94,y-6,74,21,()->{if(!link.syncing)link.refresh();},"重新核对账户、货单和会员");
-        p.center("1  2  3   切换商店      /   搜索      Esc   返回",w/2,y,SOFT,.91f);
-        p.right("恢复店位",r-79,y,SOFT,.91f);
+        int kx=w/2-93;
+        String[] keys={"1","2","3","/","Esc"},labels={"","","切换商店","搜索","返回"};
+        for(int n=0;n<keys.length;n++){
+            int kw=p.width(keys[n],.9f)+8;
+            p.bevel(kx,y-4,kw,16,0xff615e60,false);
+            p.shadow(keys[n],kx+4,y,WHITE,.9f);
+            kx+=kw+3;
+            if(!labels[n].isEmpty()){
+                p.shadow(labels[n],kx,y,LIGHT,.91f);
+                kx+=p.width(labels[n],.91f)+9;
+            }
+        }
+        p.right("恢复店位",r-79,y,LIGHT,.91f);
         action(r-133,y-6,60,21,()->{Sidebar.place(true);toast("已恢复三店侧栏位置");},"恢复背包侧栏的三家商店");
-        p.icon("history",r-55,y-2,12,SOFT);p.right("交易记录",r,y,SOFT,.93f);
+        p.icon("history",r-55,y-2,12,LIGHT);p.right("交易记录",r,y,LIGHT,.93f);
         action(r-62,y-6,62,21,()->open("交易记录"),"本次打开三店期间的成交记录");
     }
     private void modalContent(int x,int y,int width,int height,float delta){
@@ -344,9 +379,9 @@ final class ShopScreen extends Screen {
                 int row=cy;cy+=34;
                 if(row+30<=head||row>=head+space)continue;
                 boolean active=p.over(x,row,width-6,30);
-                p.panel(x,row,width-6,30,active?PLATE:INK,active?p.accent:EDGE);
+                p.bevel(x,row,width-6,30,PLATE,active);
                 p.product(i,x+5,row+2,62,26);
-                p.text(p.fit(name(i),width-148,1),x+78,row+11,TEXT);
+                p.shadow(p.fit(name(i),width-148,1),x+78,row+11,WHITE,1);
                 p.badge(i.tier(),end-55,row+8);p.icon(i.id().equals(view.s.fit)?"tick":"right",end-25,row+9,12,p.accent);
                 int start=Math.max(head,row);
                 action(x,start,width-6,Math.min(head+space,row+30)-start,()->{if(pick)fitGun(i.id());else jump(1,0,i.id(),i.category(),"","");},"");
@@ -376,7 +411,7 @@ final class ShopScreen extends Screen {
         p.clip(x,y,width,space);
         for(int i=0;i<lines.size();i++){
             int lineY=y+15*i-modalScroll;
-            if(lineY>y-13&&lineY<y+space)p.g.drawString(font,lines.get(i),x,lineY,i==0?p.accent:TEXT,false);
+            if(lineY>y-13&&lineY<y+space)p.g.drawString(font,lines.get(i),x,lineY,i==0?p.shade:TEXT,false);
         }
         p.unclip();scrollbar(end-2,y,space);
         if(confirm){
@@ -387,7 +422,7 @@ final class ShopScreen extends Screen {
     private void scrollbar(int x,int y,int space){
         if(modalMax>0){
             int thumb=Math.max(12,space*space/(space+modalMax));
-            p.fill(x,y,2,space,EDGE);p.fill(x,y+(space-thumb)*modalScroll/modalMax,2,thumb,p.accent);
+            p.fill(x,y,2,space,EDGE);p.fill(x,y+(space-thumb)*modalScroll/modalMax,2,thumb,p.shade);
         }
     }
     private void fitGun(String id){
@@ -398,12 +433,12 @@ final class ShopScreen extends Screen {
         int width=350,height=link.busy?98:picker()?350:modal.equals("筛选与排序")?200:230;
         int x=(w-width)/2,y=(h-height)/2;
         p.fill(0,0,w,h,0xb0070b12);
-        p.panel(x,y,width,height,PANEL,0xff556375);
+        p.frame(x,y,width,height);
         String title=link.busy?"归航贸易":link.dialog==null?modal:switch(link.dialog.type()){
             case "view"->"确认交易";case "error"->"未能完成";case "result"->"服务器回执";default->"交易条件";};
         p.text(title,x+16,y+14,TEXT,1.25f);
         if(!link.busy)iconButton("close",x+width-33,y+8,22,false,"关闭",this::closeDialog);
-        p.fill(x,y+37,width,1,EDGE);
+        p.rule(x+4,y+37,width-8);
         modalContent(x+16,y+51,width-32,height-65,delta);
     }
     public void render(GuiGraphics g,int mouseX,int mouseY,float delta){
@@ -415,8 +450,11 @@ final class ShopScreen extends Screen {
         boolean block=overlay();
         p=new ShopPainter(g,font,models,view.s.shop,block?-1:mx,block?-1:my,scale);
         try{
-            header();p.banner(view.s.shop,l,top,gridWidth,gridY-top-68);toolbar(delta);rack();
-            details.render(p,l+gridWidth+11,top,r-l-gridWidth-11,bottom-top);
+            p.backdrop(w,h);
+            header();
+            p.frame(l-8,top-8,gridWidth+16,bottom-top+16);
+            p.banner(view.s.shop,l,top,gridWidth,gridY-top-68);toolbar(delta);rack();
+            details.render(p,l+gridWidth+14,top-8,r-l-gridWidth-6,bottom-top+16);
             footer();
             g.flush();pose.translate(0,0,340);
             if(block){
@@ -424,12 +462,12 @@ final class ShopScreen extends Screen {
                 dialog(delta);
             }else if(noticeUntil>System.currentTimeMillis()){
                 int width=p.width(notice,1)+30;
-                p.panel((w-width)/2,bottom-26,width,23,INK,p.accent);p.center(notice,w/2,bottom-19,TEXT,1);
+                p.tip((w-width)/2,bottom-26,width,23);p.center(notice,w/2,bottom-19,WHITE,1);
             }else{
                 for(var a:actions.reversed())if(a.hit(mx,my)){
                     if(!a.hint().isEmpty()){
                         int bw=font.width(a.hint())+14,xx=Math.clamp(mx+8,2,w-bw-2),yy=my>h-40?my-25:my+13;
-                        p.panel(xx,yy,bw,19,INK,EDGE);p.text(a.hint(),xx+7,yy+5,TEXT);
+                        p.tip(xx,yy,bw,19);p.text(a.hint(),xx+7,yy+5,WHITE);
                     }
                     break;
                 }
