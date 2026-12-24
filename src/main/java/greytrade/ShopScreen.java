@@ -23,7 +23,9 @@ final class ShopScreen extends Screen {
     private final List<Action> actions=new ArrayList<>();
     private EditBox box;
     private float scale;
-    private int w,h,l,r,top,bottom,gridY,cardH,columns,gridWidth,maxScroll,queryX,queryW;
+    private ShopLayout layout;
+    private int w,h,l,r,top,bottom,gridX,gridY,cardH,gridWidth,maxScroll,queryX,queryW;
+    private final int columns=ShopLayout.COLUMNS;
     private int modalScroll,modalMax,dragging=-1;
     private String modal="",pickQuery="";
     private ShopLink.Flight flight=ShopLink.Flight.CHUTE;
@@ -37,16 +39,11 @@ final class ShopScreen extends Screen {
     }
     public boolean isPauseScreen(){return false;}
     protected void init(){
-        scale=Math.min(width/780f,height/460f);
-        if(scale>=1&&scale<1.10f)scale=1;
-        w=Math.round(width/scale);h=Math.round(height/scale);
-        int content=Math.min(w-28,Math.min(1070,Math.round(h*1.93f)));
-        l=(w-content)/2+8;r=w-l;
-        top=(h-Math.min(h,560))/2+49;bottom=h-top+13;
-        gridWidth=Math.round((content-6)*.681f)-16;
-        columns=gridWidth>=674?4:3;
-        gridY=top+Math.min(Math.round(gridWidth/5.08f),Math.round((bottom-top)*.28f))+68;
-        cardH=Math.min(129,(bottom-gridY-8)/2);
+        layout=ShopLayout.measure(width,height);
+        scale=layout.scale();w=layout.width();h=layout.height();
+        l=layout.left();r=layout.right();top=layout.top();bottom=layout.bottom();
+        gridWidth=layout.panelWidth();gridX=layout.gridX();gridY=layout.gridY();cardH=layout.cardH();
+        dragging=-1;actions.clear();
         box=new EditBox(font,0,0,120,13,Component.literal("搜索商品"));
         box.setBordered(false);box.setTextShadow(false);box.setTextColor(WHITE);
         box.setMaxLength(64);
@@ -105,14 +102,7 @@ final class ShopScreen extends Screen {
     }
     private void reveal(){
         if(view.selected==null)return;
-        if(view.cargo()){
-            int row=(view.index()-(view.s.old?view.tripSize:0))/CARGO_COLUMNS;
-            if(view.s.old)view.s.oldScroll=row;else view.s.scroll=row;
-            return;
-        }
-        int row=view.index()/columns,unit=cardH+8;
-        if(row*unit<view.s.scroll)view.s.scroll=row*unit;
-        else if(row*unit+cardH>view.s.scroll+bottom-gridY)view.s.scroll=row*unit+cardH-(bottom-gridY);
+        view.s.scroll=layout.reveal(view.s.scroll,view.index(),view.items.size());
     }
     private void store(int shop){view.store(shop);resetBox();}
     void resetFromDetails(){resetBox();reveal();}
@@ -219,141 +209,115 @@ final class ShopScreen extends Screen {
             action(x+width-20,y,20,23,()->box.setValue(""),"清空搜索");
         }
     }
-    private void toolbar(float delta){
+    private void sidebar(){
         var s=view.s;
-        int y=gridY-68,x=l;
-        for(int idx=0;idx<TABS[s.shop].length;idx++){
-            int i=idx;
-            String t=caption(TABS[s.shop][idx]);
-            int size=p.width(t,1.03f)+13;
-            boolean here=s.tab==i;
-            if(here){
-                p.fill(x,y+6,size,23,SOFT);p.fill(x,y+27,size,2,p.accent);
-                p.shadow(t,x+6,y+13,p.accent,1.03f);
-            }else{
-                if(p.over(x,y,size,35))p.fill(x,y+6,size,23,0xffe4e4e4);
-                p.text(t,x+6,y+13,TEXT,1.03f);
+        var cats=new ArrayList<>(view.categories());cats.addFirst("全部");
+        var pages=TABS[s.shop];
+        var menu=layout.navigation(pages.length,cats.size());
+        int y=layout.navTop(),width=layout.navWidth();
+        p.slot(l,y,width,layout.navHeight(),0xffaeadaf);
+        p.fill(gridX-6,y,1,layout.navHeight(),EDGE);
+        p.fill(gridX-5,y,1,layout.navHeight(),WHITE);
+        for(int idx=0;idx<pages.length;idx++){
+            int tab=idx,h=menu.mainStep()-2;
+            boolean current=idx==s.tab;
+            String name=caption(pages[idx]);
+            p.bevel(l,y,width,h,current?p.shade:PLATE,p.over(l,y,width,h));
+            p.shadow(name,l+9,y+(h-9)/2,current?p.accent:WHITE,1.04f);
+            p.icon(current?"down":"right",l+width-18,y+(h-10)/2,10,current?p.accent:WHITE);
+            action(l,y,width,h,()->{view.tab(tab);resetBox();},name);
+            y+=menu.mainStep();
+            if(!current)continue;
+            int step=menu.subStep();
+            for(String cat:cats){
+                boolean selected=cat.equals(s.category);
+                p.fill(l+2,y,width-4,step,selected?p.shade:p.over(l+2,y,width-4,step)?0xfff0f0ef:PANEL);
+                p.fill(l+4,y,selected?3:1,step,selected?p.accent:EDGE);
+                p.text(cat,l+15,y+(step-9)/2,selected?WHITE:TEXT,.96f);
+                if(selected)p.icon("tick",l+width-18,y+(step-10)/2,10,p.accent);
+                action(l+2,y,width-4,step,()->{s.category=cat;view.filter();},cat);
+                y+=step;
             }
-            action(x,y,size,35,()->{view.tab(i);resetBox();},"");x+=size+3;
         }
-        int end=l+gridWidth;
-        p.rule(l,y+35,gridWidth);
-        int length=Math.min(170,end-x-56);
+    }
+    private void toolbar(float delta){
+        sidebar();
+        var s=view.s;
+        int y=layout.navTop(),end=l+gridWidth;
+        String count=(s.afford?"已筛 · ":"")+view.items.size()+" 项";
+        int right=end-Math.max(43,p.width(count,.94f)+12);
+        p.right(count,end-2,y+7,s.afford?p.shade:SOFT,.94f);
+        iconButton("star",right-51,y,23,s.favorites,"只看收藏",()->{s.favorites=!s.favorites;view.filter();});
+        iconButton("filter",right-23,y,23,s.afford||s.sort>0,"筛选与排序",()->open("筛选与排序"));
+        right-=56;
+        if(s.shop==2){
+            Item gun=get(s.fit);
+            int width=gun==null?91:Math.min(128,layout.gridWidth()/3);
+            right-=width;
+            button(gun==null?"按枪型适配":name(gun),"tech",right,y,width-(gun==null?0:23),23,false,true,()->open("选择枪型"));
+            if(gun!=null)iconButton("close",right+width-22,y,22,false,"取消适配筛选",()->{s.fit="";view.filter();});
+            right-=5;
+        }
         String hint=switch(s.section()){
             case "枪械"->"搜索枪名或弹药";case "配件"->"搜索配件或枪型";case "供货"->"搜索物资或许可";
             case "弹药"->"搜索弹药或枪型";case "会员"->"搜索会员档位";case "扩展"->"搜索装备";default->"搜索搜获物";};
+        int length=right-gridX;
         if(picker()){
-            p.slot(end-56-length,y+6,length,23,INK);
-            p.text(p.fit(s.query.isBlank()?hint:s.query,length-20,1),end-46-length,y+13,LIGHT);
-        }else search(end-56-length,y+6,length,hint,delta);
-        iconButton("star",end-51,y+6,23,s.favorites,"只看收藏",()->{s.favorites=!s.favorites;view.filter();});
-        iconButton("filter",end-23,y+6,23,s.afford||s.sort>0,"筛选与排序",()->open("筛选与排序"));
-        int cy=y+41;x=l;
-        if(s.shop==2){
-            Item gun=get(s.fit);
-            int gw=gun==null?100:139;
-            button(gun==null?"按枪型适配":name(gun),"tech",x,cy,gw,20,false,true,()->open("选择枪型"));
-            if(gun!=null){p.icon("close",x+gw+3,cy+4,12,p.shade);action(x+gw,cy,18,20,()->{s.fit="";view.filter();},"取消适配筛选");gw+=18;}
-            x+=gw+6;
-        }
-        var cats=new ArrayList<>(view.categories());cats.addFirst("全部");
-        for(String cat:cats){
-            int cw=p.width(cat,.93f)+13;
-            boolean on=cat.equals(s.category);
-            if(on||p.over(x,cy,cw,20))p.fill(x,cy,cw,20,on?p.shade:0xffe4e4e4);
-            p.center(cat,x+cw/2,cy+6,on?WHITE:TEXT,.93f);
-            action(x,cy,cw,20,()->{s.category=cat;view.filter();},"");x+=cw+3;
-        }
-        p.right((s.afford?"已筛 · ":"")+view.items.size()+" 项",end-2,cy+6,s.afford?p.shade:SOFT,.92f);
+            p.slot(gridX,y,length,23,INK);
+            p.text(p.fit(s.query.isBlank()?hint:s.query,length-20,1),gridX+10,y+7,LIGHT);
+        }else search(gridX,y,length,hint,delta);
     }
     private void card(int index,int x,int y,int cw,int ch){
         var i=view.items.get(index);
         var s=view.s;
-        boolean picked=view.selected==i&&(!view.cargo()||s.old==(index>=view.tripSize)),hover=p.over(x,y,cw,ch)&&p.my>=gridY&&p.my<bottom;
+        boolean picked=view.selected==i&&(!view.cargo()||s.old==(index>=view.tripSize));
+        boolean hover=p.over(x,y,cw,ch)&&p.my>=gridY&&p.my<bottom;
         int face=p.itemFace(i);
         p.slot(x,y,cw,ch,picked?mix(face,p.accent,15):hover?mix(face,WHITE,18):face);
         if(picked||hover){
             p.outline(x,y,cw,ch,INK);
             p.outline(x+1,y+1,cw-2,ch-2,picked?p.accent:WHITE);
-            p.outline(x+2,y+2,cw-4,ch-4,picked?p.accent:WHITE);
+            if(picked)p.outline(x+2,y+2,cw-4,ch-4,p.accent);
         }
-        int a=x+8;
-        if(!i.tier().isEmpty())a+=p.badge(i.tier(),a,y+6)+5;
+        int a=x+6;
+        if(!i.tier().isEmpty())a+=p.badge(i.tier(),a,y+4)+4;
         String qty=switch(s.section()){
-            case "回收"->"×"+(index>=view.tripSize?link.sell:link.trip).get(i.id());
+            case "回收"->view.cargoLabel(index);
             case "图鉴"->link.seen.contains(i.id())?"":"未发现";
             case "枪械"->s.kit?"起装":"";default->i.qty()>1?"×"+i.qty():"";};
         if(!i.available())qty="停售";
-        p.shadow(qty,a,y+9,WHITE,.89f);
-        if(view.locked(i))p.icon("lock",a+p.width(qty,.89f),y+7,11,WHITE);
-        boolean star=stars.contains(i.id());
-        p.icon(star?"saved":"star",x+cw-20,y+7,13,star||p.over(x+cw-25,y,25,25)?GOLD:WHITE);
+        boolean lock=view.locked(i),star=stars.contains(i.id());
+        String count=p.fit(qty,x+cw-23-a-(lock?12:0),.89f);
+        p.shadow(count,a,y+7,view.cargo()&&index<view.tripSize?ACCENT[0]:WHITE,.89f);
+        if(lock)p.icon("lock",a+p.width(count,.89f),y+5,11,WHITE);
+        p.icon(star?"saved":"star",x+cw-18,y+5,12,star||p.over(x+cw-22,y+3,20,16)?GOLD:WHITE);
         String title=name(i);
         boolean member=i.tab().equals("会员");
         String value=member?(view.owns(i)?"已解锁":"解锁 "+i.unlock()+" 款"):number(view.price(i))+" G";
-        int gem=i.tab().equals("配件")&&!i.memory().isEmpty()?14:0;
-        int nw=Math.max(18,cw-20-p.width(value,.92f)-(member?0:13)-gem);
-        boolean wrap=p.width(title,.95f)>nw;
-        int strip=wrap?31:23,inset=picked||hover?3:2;
-        p.fill(x+inset,y+ch-strip,cw-2*inset,strip-inset,picked?p.shade:0xff343337);
-        int sy=y+ch-(wrap?14:17);
-        String first=wrap?p.font.plainSubstrByWidth(title,(int)((cw-16)/.95f)):title;
-        if(wrap)p.shadow(first,x+8,sy-11,WHITE,.95f);
-        p.shadow(p.fit(wrap?title.substring(first.length()).strip():title,nw,.95f),x+8,sy,WHITE,.95f);
-        p.shadow(value,x+cw-8-p.width(value,.92f),sy,member?WHITE:GOLD,.92f);
-        int px=x+cw-21-p.width(value,.92f);
-        if(!member)p.icon("gold",px,sy-1,11,WHITE);
-        if(gem!=0)p.icon("gem",px-13,sy-1,11,hue(i.memory()));
-        p.product(i,x+8,y+20,cw-16,ch-(wrap?52:43));
-        int start=Math.max(gridY,y),stop=Math.min(bottom,y+ch);
-        action(x,start,cw,stop-start,()->view.choose(index),wrap?title:"");
-        if(y+24>start)action(x+cw-25,start,25,Math.min(stop,y+24)-start,()->view.star(i),star?"取消收藏":"收藏");
-    }
-    private static final int CARGO_COLUMNS=4;
-    private int cargoSplit;
-    private void cargoGroup(boolean old,int topY,int height){
-        var totals=old?view.old:view.trip;
-        int columns=CARGO_COLUMNS;
-        int base=old?view.tripSize:0,size=(old?view.items.size():view.tripSize)-base;
-        boolean focus=old==view.s.old;
-        p.fill(l,topY,gridWidth,20,focus?p.shade:SOFT);
-        String title=old?"往期存货  ·  可直接回收":"本趟搜获  ·  交货即到账";
-        if(size<totals.kinds())title+="  ·  筛选 "+size+"/"+totals.kinds()+" 种";
-        p.shadow(title,l+7,topY+6,focus?p.accent:WHITE,.94f);
-        String total=totals.count()+" 件   "+number(totals.credits())+" G";
-        p.shadow(total,l+gridWidth-p.width(total,.97f)-7,topY+6,GOLD,.97f);
-        int rows=Math.max(1,(height-21)/84),step=(height-21)/rows;
-        int limit=Math.max(0,(size+columns-1)/columns-rows);
-        int start=Math.clamp(old?view.s.oldScroll:view.s.scroll,0,limit);
-        if(old)view.s.oldScroll=start;else view.s.scroll=start;
-        if(size==0)p.center("此组没有符合筛选条件的货物",l+gridWidth/2,topY+height/2+6,SOFT,1);
-        if(limit>0){
-            int space=height-26,thumb=Math.max(10,space*rows/(limit+rows));
-            p.fill(l+gridWidth-4,topY+23,4,space,EDGE);
-            p.fill(l+gridWidth-4,topY+23+(space-thumb)*start/limit,4,thumb,SOFT);
-        }
-        int span=gridWidth-(limit>0?3:-4);
-        for(int n=0;n<rows*columns && start*columns+n<size;n++){
-            int index=base+start*columns+n,col=n%columns,x=l+span*col/columns,y=topY+23+n/columns*step;
-            int cw=l+span*(col+1)/columns-x-4,ch=step-4;
-            card(index,x,y,cw,ch);
-        }
+        int gem=i.tab().equals("配件")&&!i.memory().isEmpty()?13:0;
+        int nw=Math.max(16,cw-16-p.width(value,.9f)-(member?0:12)-gem);
+        int band=19,inset=picked?3:2,sy=y+ch-15;
+        p.fill(x+inset,y+ch-band,cw-2*inset,band-inset,picked?p.shade:0xff343337);
+        String shown=p.fit(title,nw,.92f);
+        p.shadow(shown,x+6,sy,WHITE,.92f);
+        int px=x+cw-6-p.width(value,.9f);
+        p.shadow(value,px,sy,member?WHITE:GOLD,.9f);
+        if(!member)p.icon("gold",px-12,sy-1,10,WHITE);
+        if(gem!=0)p.icon("gem",px-25,sy-1,10,hue(i.memory()));
+        if(layout.clippedHeight(y+18,ch-band-19)>0)p.product(i,x+6,y+18,cw-12,ch-band-19);
+        String hint=shown.equals(title)&&count.equals(qty)?"":title+(qty.isEmpty()?"":" · "+qty);
+        action(x,layout.clippedTop(y),cw,layout.clippedHeight(y,ch),()->{view.choose(index);reveal();},hint);
+        if(layout.clippedHeight(y+5,12)==12)
+            action(x+cw-22,layout.clippedTop(y+3),20,layout.clippedHeight(y+3,16),()->view.star(i),star?"取消收藏":"收藏");
     }
     private void rack(){
-        int size=view.items.size(),area=bottom-gridY;
-        if(view.cargo()&&size>0){
-            boolean trip=view.trip.count()>0,old=view.old.count()>0;
-            cargoSplit=trip?old?gridY+area/2:bottom:gridY;
-            if(trip)cargoGroup(false,gridY,cargoSplit-gridY-(old?3:0));
-            if(old)cargoGroup(true,cargoSplit,bottom-cargoSplit);
-            return;
-        }
-        maxScroll=Math.max(0,((size+columns-1)/columns)*(cardH+8)-8-area);
+        int size=view.items.size(),area=layout.gridHeight(),width=layout.gridWidth();
+        maxScroll=layout.maxScroll(size);
         view.s.scroll=Math.clamp(view.s.scroll,0,maxScroll);
         if(size==0){
             boolean empty=view.cargo()&&link.sell.isEmpty()&&link.trip.isEmpty();
-            int cx=l+gridWidth/2,cy=gridY+area/2;
-            p.slot(l,gridY,gridWidth,area,0xffb7b7b7);
+            int cx=gridX+width/2,cy=gridY+area/2;
+            p.slot(gridX,gridY,width,area,0xffb7b7b7);
             p.icon(empty?"grey":"search",cx-15,cy-48,30,SOFT);
             p.center(empty&&link.syncing?"正在核对货单…":empty?"还没有可回收的货物":"没有符合条件的商品",cx,cy-5,TEXT,1.13f);
             if(empty){
@@ -362,26 +326,23 @@ final class ShopScreen extends Screen {
             }else button("清空搜索与筛选","reset",cx-62,cy+20,124,25,false,true,()->{view.tab(view.s.tab);view.s.fit="";view.update();resetBox();});
             return;
         }
-        p.clip(l,gridY,gridWidth,area);
-        int available=gridWidth-5-(columns-1)*8;
-        for(int n=0;n<size;n++){
-            int row=n/columns,col=n%columns,y=gridY+row*(cardH+8)-view.s.scroll;
-            if(y+cardH<=gridY||y>=bottom)continue;
-            int x=l+available*col/columns+col*8,cw=available*(col+1)/columns-available*col/columns;
-            card(n,x,y,cw,cardH);
-        }
-        p.unclip();
+        p.clip(gridX,gridY,width,area);
+        try{
+            for(int n=0;n<size;n++){
+                int col=n%columns,y=layout.cardY(n/columns,view.s.scroll,size);
+                if(layout.clippedHeight(y,cardH)==0)continue;
+                card(n,layout.cardX(col),y,layout.cardWidth(col),cardH);
+            }
+        }finally{p.unclip();}
         if(maxScroll>0){
-            int sh=Math.max(18,area*area/(area+maxScroll));
-            int sy=gridY+(area-sh)*view.s.scroll/maxScroll;
-            p.fill(l+gridWidth-4,gridY,4,area,0xffababab);p.fill(l+gridWidth-4,sy,4,sh,0xff626267);
-            action(l+gridWidth-5,gridY,7,area,()->{dragging=p.my>=sy&&p.my<sy+sh?p.my-sy:sh/2;drag(p.my);},"");
+            int sh=layout.thumb(maxScroll),sy=layout.thumbTop(view.s.scroll,maxScroll);
+            int x=l+gridWidth-4;
+            p.fill(x,gridY,4,area,0xffababab);p.fill(x,sy,4,sh,p.shade);
+            action(x-3,gridY,8,area,()->{dragging=p.my>=sy&&p.my<sy+sh?p.my-sy:sh/2;drag(p.my);},"");
         }
     }
     private void drag(int my){
-        int area=bottom-gridY;
-        int sh=Math.max(18,area*area/(area+maxScroll));
-        view.s.scroll=Math.clamp((my-gridY-dragging)*maxScroll/Math.max(1,area-sh),0,maxScroll);
+        view.s.scroll=layout.dragTo(my-dragging,maxScroll);
     }
     private void footer(){
         int y=bottom+18;
@@ -571,7 +532,7 @@ final class ShopScreen extends Screen {
             p.backdrop(w,h);
             header();
             p.frame(l-8,top-8,gridWidth+16,bottom-top+16);
-            p.banner(view.s.shop,l,top,gridWidth,gridY-top-68);toolbar(delta);rack();
+            p.banner(view.s.shop,l,top,gridWidth,layout.bannerHeight());toolbar(delta);rack();
             details.render(p,l+gridWidth+14,top-8,r-l-gridWidth-6,bottom-top+16);
             footer();
             g.flush();pose.translate(0,0,340);
@@ -583,7 +544,8 @@ final class ShopScreen extends Screen {
                 p.tip((w-width)/2,bottom-26,width,23);p.center(notice,w/2,bottom-19,WHITE,1);
             }else{
                 for(var a:actions.reversed())if(a.hit(mx,my)){
-                    if(!a.hint().isEmpty()){
+                    boolean inMenu=mx>=l&&mx<l+layout.navWidth()&&my>=layout.navTop()&&my<bottom;
+                    if(!inMenu&&!a.hint().isEmpty()){
                         int bw=font.width(a.hint())+14,xx=Math.clamp(mx+8,2,w-bw-2),yy=my>h-40?my-25:my+13;
                         p.tip(xx,yy,bw,19);p.text(a.hint(),xx+7,yy+5,WHITE);
                     }
@@ -613,13 +575,7 @@ final class ShopScreen extends Screen {
     }
     public boolean mouseScrolled(double x,double y,double dx,double dy){
         if(overlay())modalScroll=Math.clamp(modalScroll-(int)Math.round(dy*34),0,modalMax);
-        else if(view.cargo()){
-            boolean old=x/scale>l+gridWidth?view.s.old:y/scale>=cargoSplit;
-            int step=(int)Math.signum(dy);
-            if(old)view.s.oldScroll=Math.max(0,view.s.oldScroll-step);
-            else view.s.scroll=Math.max(0,view.s.scroll-step);
-        }
-        else view.s.scroll=Math.clamp(view.s.scroll-(int)Math.round(dy*(cardH+8)),0,maxScroll);
+        else view.s.scroll=layout.wheel(view.s.scroll,dy,view.items.size());
         actions.clear();return true;
     }
     public boolean charTyped(char ch,int mods){
@@ -639,13 +595,12 @@ final class ShopScreen extends Screen {
         }
         if(key==47&&(!overlay()||picker())){skipSlash=true;box.setFocused(true);box.moveCursorToEnd(false);box.setHighlightPos(0);return true;}
         if(overlay())return true;
-        if(key>=49&&key<=51){store(key-49);return true;}
+        if(key>=49&&key<=51){actions.clear();store(key-49);return true;}
         if(key==69){leave();return true;}
-        int stride=view.cargo()?CARGO_COLUMNS:columns;
-        int step=switch(key){case 262->1;case 263->-1;case 264->stride;case 265->-stride;default->0;};
+        int step=switch(key){case 262->1;case 263->-1;case 264->columns;case 265->-columns;default->0;};
         if(step!=0&&view.selected!=null){
             int idx=Math.clamp(view.index()+step,0,view.items.size()-1);
-            view.choose(idx);reveal();return true;
+            view.choose(idx);reveal();actions.clear();return true;
         }
         return super.keyPressed(key,scan,mods);
     }

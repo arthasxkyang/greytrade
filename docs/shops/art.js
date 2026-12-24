@@ -142,6 +142,16 @@ const gold=sprite(`
 function coin(){return gold}
 
 const glyphs={
+ grid:'M1 1h6v6H1zM9 1h6v6H9zM1 9h6v6H1zM9 9h6v6H9z',
+ book:'M1 2h6v1h2V2h6v11h-5v1H6v-1H1zM3 4v7h4V5H6V4zM9 5v6h4V4h-3v1z',
+ scope:'M7 0h2v2h2v1h2v2h1v2h2v2h-2v2h-1v2h-2v1H9v2H7v-2H5v-1H3v-2H2V9H0V7h2V5h1V3h2V2h2zM5 4v1H4v6h1v1h6v-1h1V5h-1V4zM7 7h2v2H7z',
+ rounds:'M3 1h2v2h1v2h1v7H1V5h1V3h1zM1 13h6v2H1zM10 3h2v2h1v2h1v5H8V7h1V5h1zM8 13h6v2H8z',
+ gun:'M1 4h6V2h3v2h5v2h-4v2H9v3H7V8H5v2H4v2H1V9h1V7H1z',
+ muzzle:'M1 6h4V4h10v8H5v-2H1zM7 6v4h2V6zM11 6v4h2V6z',
+ grip:'M2 2h12v3h-3v8h-1v1H5v-2h1V5H2z',
+ butt:'M1 3h3v1h6v1h5v3H9v1H7v1H5v2H3v1H1z',
+ laser:'M1 5h7v6H1zM9 7h7v2H9z',
+ magazine:'M3 1h9v5h1v4h1v3h-3v1H7v-2H6v-2H5V7H4V4H3zM5 3v2h5V3z',
  search:'M4 1h6v1h2v2h1v6h-1v1h1v1h1v1h1v1h1v2h-2v-1h-1v-1h-1v-1h-1v-1h-1v1H4v-1H2v-2H1V4h1V2h2zM4 3v1H3v6h1v1h6v-1h1V4h-1V3z',
  filter:'M1 4h7V2h5v2h2v2h-2v2H8V6H1zM9 4v2h3V4zM1 10h2V8h5v2h7v2H8v2H3v-2H1zM4 10v2h3v-2z',
  compare:'M1 4h10V3h-1V1h2v1h1v1h1v1h1v2h-1v1h-1v1h-1v1h-2V7h1V6H1zM15 10H5V9h1V7H4v1H3v1H2v1H1v2h1v1h1v1h1v1h2v-2H5v-1h10z',

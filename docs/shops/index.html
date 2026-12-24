@@ -15,9 +15,14 @@
   <main>
     <section class="store" aria-label="商品目录">
       <div id="portrait"></div>
-      <div id="tools"></div>
-      <div id="filters"></div>
-      <section id="rack" tabindex="-1" aria-label="商品列表"></section>
+      <div class="browse">
+        <div id="filters" role="navigation" aria-label="商店分类"></div>
+        <div class="goodsPane">
+          <div id="tools"></div>
+          <div id="receipt" role="status"></div>
+          <section id="rack" tabindex="-1" aria-label="商品列表"></section>
+        </div>
+      </div>
     </section>
     <aside id="detail" aria-label="商品详情"></aside>
   </main>

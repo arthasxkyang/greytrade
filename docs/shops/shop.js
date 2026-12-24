@@ -79,6 +79,9 @@ function back(){
 // 两组可能同时有同名货物。选择、方向键和回执都按所属货单区分。
 const rowKey=i=>i?.batch?i.batch+'|'+i.id:i?.id;
 const recycling=()=>['trip','sell'].flatMap(batch=>total(acc[batch]).lines.map(([id,n])=>({...find(id),batch,units:n})));
+function inCategory(i,c){
+ return c==='全部'||(section==='parts'?i.tier===c:section==='ammo'?i.fits.some(k=>resolveGun(k).category===c):i.category===c);
+}
 function contents(){
  section=store==='tech'?'parts':s.tab;
  let list;
@@ -87,9 +90,6 @@ function contents(){
  if(section==='parts'){
   if(s.fit)list=list.filter(i=>i.available&&i.fits.includes(s.fit));
   if(s.tab!=='parts')list=list.filter(i=>i.slot===s.tab);
- }
- if(s.cat!=='全部'){
-  list=list.filter(i=>section==='parts'?i.tier===s.cat:section==='ammo'?i.fits.some(k=>resolveGun(k).category===s.cat):i.category===s.cat)
  }
  if(s.fav)list=list.filter(i=>acc.fav.has(i.id));
  if(s.afford)list=list.filter(possible);
@@ -112,27 +112,36 @@ function renderBanner(){
  const spec=stores[store];
  $('#portrait').innerHTML=`<div class="banner-art"></div><div class="bannerText"><h1>${spec.name}</h1><p>${spec.quote}</p></div>`;
 }
+const tabIcons={sell:'grey',supply:'bag',album:'book',guns:'gun',ammo:'rounds',members:'permit',extras:'plus',parts:'grid',瞄具:'scope',枪口:'muzzle',握把:'grip',枪托:'butt',激光:'laser',弹匣:'magazine'};
 function renderTools(){
- const tabs=Object.entries(stores[store].tabs).map(([key,name])=>button('tab',name,key,s.tab===key?'active':'',`aria-pressed="${s.tab===key}"`)).join('');
- $('#tools').innerHTML=`<div class="tabs">${tabs}</div>
- <div class="searchLine"><label class="query">${ico('search')}<input id="q" type="search" value="${esc(s.q)}" placeholder="${hints[section]}" autocomplete="off" aria-label="${hints[section]}" maxlength="80"><kbd>/</kbd></label>
- ${iconBtn('favOnly','star','只看收藏','',s.fav)}
- ${iconBtn('filter','filter','筛选与排序','',s.afford||s.sort!=='默认')}</div>`;
-}
-function renderFilters(){
- const categories=store==='tech'?['T3','T2','T1','T0']:store==='north'?types:section==='supply'?['矿石','工厂','航运','军需','异界','许可']:['工业','电子','航空','生活','文物','军需'];
  const filterGun=store==='tech'?button('choose',ico('tech')+`<span>${s.fit?nameOf(resolveGun(s.fit)):'按枪型适配'}</span>`+ico('down'),'','pickGun'+(s.fit?' chosen':'')):'';
- $('#filters').innerHTML=`<div class="catScroll">${filterGun}${['全部',...categories].map(c=>button('cat',c,c,c===s.cat?'active':'',`aria-pressed="${c===s.cat}"`)).join('')}</div>
- ${s.afford||s.sort!=='默认'?button('clearFilter',(s.afford?'已筛选':s.sort)+ico('close'),'','applied'):''}<span class="result" aria-live="polite">${view.length} 项</span>`;
+ $('#tools').innerHTML=`${filterGun}<label class="query">${ico('search')}<input id="q" type="search" value="${esc(s.q)}" placeholder="${hints[section]}" autocomplete="off" aria-label="${hints[section]}" maxlength="80"><kbd>/</kbd></label>
+ ${s.afford||s.sort!=='默认'?button('clearFilter',(s.afford?'已筛选':s.sort)+ico('close'),'','applied'):''}
+ ${iconBtn('favOnly','star','只看收藏','',s.fav)}
+ ${iconBtn('filter','filter','筛选与排序','',s.afford||s.sort!=='默认')}`;
+}
+function renderFilters(matches){
+ const categories=store==='tech'?['T3','T2','T1','T0']:store==='north'?types:section==='supply'?['矿石','工厂','航运','军需','异界','许可']:['工业','电子','航空','生活','文物','军需'];
+ const sub=['全部',...categories].map(c=>{
+  const count=matches.filter(i=>inCategory(i,c)).length;
+  return button('cat',`${c}<small>${count}</small>`,c,c===s.cat?'active':'',`aria-pressed="${c===s.cat}"`);
+ }).join('');
+ const pages=Object.entries(stores[store].tabs);
+ $('#filters').setAttribute('style',`--pages:${pages.length};--categories:${categories.length+1}`);
+ $('#filters').innerHTML=pages.map(([key,name])=>{
+  const open=s.tab===key;
+  return button('tab',ico(tabIcons[key])+name+ico(open?'down':'right'),key,'railEntry'+(open?' active':''),`aria-expanded="${open}"`)
+   +(open?`<div class="subnav">${sub}</div>`:'');
+ }).join('');
 }
 function thumb(i,k){
  const group=k==='album'||k==='sell'?'finds':k;
  return `<span class="obj ${group}">${art(i,group)}</span>`;
 }
-function card(i){
+function card(i,mixed){
  let amount=money(unitPrice(i)),corner=badge(i),count='',state='';
  if(section==='guns'&&s.kit)count='起装';
- if(section==='sell')count='×'+i.units;
+ if(section==='sell')count=(mixed?(i.batch==='trip'?'待交 ':'可收 '):'')+'×'+i.units;
  if(section==='members'){
   amount=owned(i)?'已解锁':'解锁 '+i.unlock+' 款';
   state=owned(i)?ico('tick'):'';
@@ -144,7 +153,7 @@ function card(i){
  if(['supply','ammo'].includes(section))corner=`<span class="qty">×${i.qty}</span>`;
  const picked=i===selection;
  return `<article class="card${picked?' picked':''}${s.pin===i.id?' pinned':''}" style="--tone:${tone(i)}">
- ${button('select',`<span class="meta">${corner}${count?`<b>${count}</b>`:''}${state?`<span class="stock">${state}</span>`:''}</span>${thumb(i,section)}<span class="desc"><strong>${nameOf(i)}</strong><span class="amount">${amount}</span></span>`,rowKey(i),'pick',`aria-label="${i.batch==='trip'?'本趟搜获 ':i.batch==='sell'?'往期存货 ':''}${esc(i.name)}${i.price?' '+unitPrice(i)+' G':''}" aria-pressed="${picked}" title="${esc(i.name)}"`)}
+ ${button('select',`<span class="meta">${corner}${count?`<b class="${i.batch==='trip'?'due':''}">${count}</b>`:''}${state?`<span class="stock">${state}</span>`:''}</span>${thumb(i,section)}<span class="desc"><strong>${nameOf(i)}</strong><span class="amount">${amount}</span></span>`,rowKey(i),'pick',`aria-label="${i.batch==='trip'?'待交 ':i.batch==='sell'?'可收 ':''}${esc(i.name)}${i.price?' '+unitPrice(i)+' G':''}" aria-pressed="${picked}" title="${esc(i.name)}"`)}
  ${iconBtn('star','star',(acc.fav.has(i.id)?'取消收藏':'收藏')+i.name,i.id,acc.fav.has(i.id))}</article>`;
 }
 function featured(){
@@ -152,25 +161,16 @@ function featured(){
  const i=selection, models=C.guns.filter(g=>g.category===i.category&&g.tier===i.tier);
  return `<div class="unlocked"><h3>${i.name} · ${models.length} 款枪械</h3><div class="models">${models.map(g=>button('seeGun',thumb(g,'guns')+'<span>'+nameOf(g)+'</span>',g.id,'',`title="${esc(g.name)}"`)).join('')}</div></div>`;
 }
-function recoveryList(){
- const receipt=acc.log.find(e=>e.paidTrip);
- let html=receipt?`<div class="paidTrip">${ico('tick')}<strong>本趟 ${receipt.paidTrip} 件已到账</strong><span>+${fmt(receipt.change)} G ${memList(receipt.mem)}</span>${button('log','查看记录')}</div>`:'';
- for(const [batch,label] of [['trip','本趟搜获'],['sell','往期存货']]){
-  const rows=view.filter(i=>i.batch===batch);
-  if(!rows.length)continue;
-  const t=total(acc[batch]),filtered=t.lines.length!==rows.length;
-  html+=`<h3 class="batch ${batch}">${ico(batch==='trip'?'point':'grey')}${label}<small>${filtered?'全组 ':''}${t.qty} 件</small><span class="batchNote">${batch==='trip'?'交货即到账':'可直接回收'}</span><i></i>${money(t.sum)}${memList(t.mem)}</h3>`;
-  html+=rows.map(card).join('');
- }
- return html;
-}
 function renderList(){
  const rack=$('#rack');rack.className=section;
- if(view.length)rack.innerHTML=section==='sell'?recoveryList():view.map(card).join('')+featured();
+ const receipt=section==='sell'&&acc.log.find(e=>e.paidTrip);
+ $('#receipt').innerHTML=receipt?`<div class="paidTrip">${ico('tick')}<strong>${receipt.paidTrip} 件已到账</strong><span>+${fmt(receipt.change)} G ${memList(receipt.mem)}</span>${button('log','查看记录')}</div>`:'';
+ const mixed=section==='sell'&&total(acc.trip).qty>0&&total(acc.sell).qty>0;
+ if(view.length)rack.innerHTML=view.map(i=>card(i,mixed)).join('')+featured();
  else{
   const noCargo=section==='sell'&&!total(acc.trip).qty&&!total(acc.sell).qty;
   const msg='货物已结清';
-  rack.innerHTML=(section==='sell'?recoveryList():'')+`<div class="empty">${ico(noCargo?'grey':s.fav?'star':'search')}<strong>${noCargo?msg:s.fav?'没有符合条件的收藏':'没有找到匹配的商品'}</strong>
+  rack.innerHTML=`<div class="empty">${ico(noCargo?'grey':s.fav?'star':'search')}<strong>${noCargo?msg:s.fav?'没有符合条件的收藏':'没有找到匹配的商品'}</strong>
   ${noCargo?button('tab','浏览图鉴','album','outline'):button('clear','清空搜索与筛选','','outline')}</div>`;
  }
  rack.scrollTop=s.top;
@@ -222,7 +222,7 @@ function listing(i){
  if(section==='supply')return `${labelrow('每批数量',i.qty)}${i.id===permit?'':labelrow('每件单价',(i.price/i.qty).toLocaleString('zh-CN',{maximumFractionDigits:6})+' G')}${labelrow('背包已有',mqty(i.id))}${labelrow('用途',i.note)}${i.id===permit?jump('查看会员升级','members','north'):''}`;
  if(section==='extras')return labelrow('装备分类',i.category)+labelrow('原定报价',money(i.price));
  return `<p class="story">${i.note}</p>${labelrow('常见地点',i.source)}${labelrow('单件回收',money(i.price)+(i.memory?crystal(i.memory):''))}
- ${section==='album'?labelrow('图鉴记录',acc.seen.has(i.id)?'已发现':'尚未发现'):labelrow(i.batch==='trip'?'本趟找到':'往期存货',i.units+' 件')}`;
+ ${section==='album'?labelrow('图鉴记录',acc.seen.has(i.id)?'已发现':'尚未发现'):labelrow(i.batch==='trip'?'待交数量':'可收数量',i.units+' 件')}`;
 }
 function needMember(i){
  if(owned(i))return '已解锁';
@@ -236,11 +236,11 @@ function hiddenStock(batch){
 function sellFooter(){
  const trip=selection.batch==='trip',{qty,sum,mem}=total(acc[selection.batch]);
  const hidden=hiddenStock(selection.batch);
- const bill=`<div class="bill">${labelrow(trip?`本趟全部 ${qty} 件`:`往期全部 ${qty} 件`,money(sum))}${labelrow('额外记忆',memList(mem)||'无')}</div>`;
- const all=primary('allStock',trip?'查看本趟全部货物':'查看全部往期存货');
+ const bill=`<div class="bill">${labelrow(trip?`交货合计 · ${qty} 件`:`直接回收 · ${qty} 件`,money(sum))}${labelrow('额外记忆',memList(mem)||'无')}</div>`;
+ const all=primary('allStock',trip?'查看本趟全部货物':'查看全部可收货物');
  if(trip)return bill+(hidden?'<span>筛选隐藏了部分货物，先查看整趟清单。</span>'+all:
    labelrow(ico('point')+' 出生点交货区','已到达','up')+primary('deliver','交货并回收 · 5 秒'));
- return bill+button('buy','只回收一件 '+money(selection.price),'one','outline secondary')+(hidden?all:primary('buy','回收全部往期存货','all'));
+ return bill+button('buy','只回收一件 '+money(selection.price),'one','outline secondary')+(hidden?all:primary('buy','回收全部存货','all'));
 }
 function footerFor(i){
  if(!i.available)return `<p class="warning">${i.note}</p>`+primary('buy','暂停供应','',true);
@@ -280,11 +280,11 @@ function renderDetail(){
 }
 function draw(reset=false,typing=false){
  const old=$('#rack');if(!reset)s.top=old.scrollTop;
- view=contents();
+ const matches=contents();view=matches.filter(i=>inCategory(i,s.cat));
  selection=view.find(i=>rowKey(i)===s.sel)||view[0]||null;
  if(s.sel!==rowKey(selection)){s.qty=1;s.sel=rowKey(selection)||''}
  if(!typing){renderHead();renderBanner();renderTools();renderFoot()}
- renderFilters();renderList();renderDetail();
+ renderFilters(matches);renderList();renderDetail();
  if(!selection||!matchMedia('(max-width: 820px)').matches)document.body.classList.remove('focused');
 }
 function flash(text){
@@ -439,6 +439,7 @@ function handle(a,v){
    s.sel=v;
    document.querySelectorAll('.pick').forEach(b=>{const on=b.dataset.v===v;b.setAttribute('aria-pressed',on);b.parentNode.classList.toggle('picked',on)});
    if(section==='members'&&s.cat!=='全部')draw();
+   $('.picked')?.scrollIntoView({block:'nearest'});
    document.body.classList.add('focused');renderDetail();$('.details').scrollTop=0;return;
   case 'pin':s.pin=s.pin?'':i.id;draw();return;
   case 'kit':
@@ -500,6 +501,25 @@ document.addEventListener('input',e=>{
  if(e.target.id==='q'){s.q=e.target.value;s.top=0;draw(true,true)}
  if(e.target.id==='findGun')gunRows(e.target.value)
 });
+// 触控板合并连续的小位移，快速滚轮一次也只翻一行。尾页从最后一整行倒推。
+let wheelAt=-Infinity,wheelSum=0,lastWheel=-Infinity;
+$('#rack').addEventListener('wheel',e=>{
+ const rack=e.currentTarget;
+ if(e.ctrlKey||e.shiftKey||!e.deltaY||rack.scrollHeight<=rack.clientHeight||rack.querySelector('.unlocked'))return;
+ const first=rack.querySelector('.card');
+ if(!first)return;
+ e.preventDefault();
+ const now=e.timeStamp,dir=Math.sign(e.deltaY);
+ if(now-lastWheel>160||Math.sign(wheelSum)!==dir)wheelSum=0;
+ lastWheel=now;
+ if(now-wheelAt<130)return;
+ wheelSum+=e.deltaMode?dir*32:e.deltaY;
+ if(Math.abs(wheelSum)<32)return;
+ wheelAt=now;wheelSum=0;
+ const stride=first.getBoundingClientRect().height+parseFloat(getComputedStyle(rack).rowGap);
+ const row=Math.ceil((rack.scrollTop-1)/stride);
+ rack.scrollTo({top:Math.max(0,row+dir)*stride,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+},{passive:false});
 document.addEventListener('keydown',e=>{
  if(modal||e.isComposing||e.ctrlKey||e.altKey||e.metaKey)return;
  if(e.target.tagName==='INPUT'){
@@ -516,7 +536,7 @@ document.addEventListener('keydown',e=>{
   const cols=getComputedStyle($('#rack')).gridTemplateColumns.split(' ').length;
   const offset={ArrowRight:1,ArrowLeft:-1,ArrowUp:-cols,ArrowDown:cols}[e.key];
   const next=view[view.indexOf(selection)+offset];
-  if(next){e.preventDefault();handle('select',rowKey(next));$('.picked .pick').focus({preventScroll:true});$('.picked').scrollIntoView({block:'nearest'})}
+  if(next){e.preventDefault();handle('select',rowKey(next));$('.picked .pick').focus({preventScroll:true})}
  }
 });
 window.addEventListener('hashchange',()=>{let dest=location.hash.slice(1);if(Object.hasOwn(stores,dest))handle('store',dest)});

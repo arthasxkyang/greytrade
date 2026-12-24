@@ -18,7 +18,7 @@ final class ShopView {
     static final Set<String> stars=new HashSet<>();
     static final class State {
         final int shop;
-        int tab,sort,scroll,oldScroll;
+        int tab,sort,scroll;
         boolean old;
         String category="全部",query="",fit="",selected="",pin="";
         boolean favorites,afford,kit;
@@ -158,7 +158,12 @@ final class ShopView {
         }
         return search(i,s.query);
     }
-    void filter(){s.scroll=s.oldScroll=0;update();}
+    String cargoLabel(int index){
+        boolean prior=index>=tripSize;
+        String prefix=trip.count()>0&&old.count()>0?(prior?"可收 ":"待交 "):"";
+        return prefix+"×"+(prior?account.sell:account.trip).get(items.get(index).id());
+    }
+    void filter(){s.scroll=0;update();}
     void clearCargoFilters(){s.query="";s.category="全部";s.favorites=false;filter();}
     void update(){
         revision=account.revision;
