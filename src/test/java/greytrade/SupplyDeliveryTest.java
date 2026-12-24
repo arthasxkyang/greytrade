@@ -63,6 +63,8 @@ public final class SupplyDeliveryTest {
         var visible=book.flights();
         var flight=visible.get(PLAYER);
         var buyer=book.state(PLAYER);
+        assert !flight.terrain() && flight.groundY()==65 && flight.landedAt()==3240;
+        assert !book.land(PLAYER,FLIGHT,74,3100) && !book.recall(PLAYER,FLIGHT,3100);
         assert !flight.landed(3239) && flight.landed(3240) && flight.expiresAt()==9240;
         assert !flight.expired(9239) && flight.expired(9240);
         try { visible.clear(); throw new AssertionError("可修改投放列表"); }
@@ -157,6 +159,132 @@ public final class SupplyDeliveryTest {
         var end=new WorldLedger(world,base.loot(),prices);
         assert !end.flightLocked(PLAYER) && end.flight(PLAYER).items().equals(Map.of(AMMO,92L));
         assert Files.readString(file).startsWith(data);
+    }
+
+    private static WorldLedger descending(Path world,BundledCatalog base,SupplyPrices prices) throws Exception {
+        SupplyMarketTest.legacy(world,base.loot());
+        var book=new WorldLedger(world,base.loot(),prices);
+        buy(book,6,AMMO,3);
+        reject(()->launch(book,FLIGHT,7,"terrain"));
+        book.dispatch(PLAYER,FLIGHT,7,LEVEL,13,65,-19,3000,900,"terrain");
+        buy(book,8,AMMO,1);
+        return book;
+    }
+
+    private static void descentPath() {
+        assert DropPath.bottom(80,0)==170 && DropPath.bottom(80,450)==125 && DropPath.bottom(80,900)==80;
+        assert DropPath.bottom(80,960)==74 && DropPath.bottom(-60,901)==-60.1;
+        // 负海拔、非整格台阶和高过方块本身的栅栏。触地前一刻仍不能领。
+        for (double top:new double[]{80,79.5,74.0625,0,-.5,-63.5}) {
+            long tick=(long)Math.ceil((170-top)*10);
+            int row=(int)Math.ceil(top)-1;
+            java.util.function.IntToDoubleFunction shape=y->y==row?top:Double.NEGATIVE_INFINITY;
+            assert DropPath.sweep(80,-64,tick-2,tick-1,shape)==null;
+            assert DropPath.sweep(80,-64,tick-1,tick,shape).equals(new DropPath.Touch(top,tick));
+            assert DropPath.sweep(80,-64,0,3000,shape).equals(new DropPath.Touch(top,tick));
+        }
+        var fence=DropPath.sweep(80,-64,894,895,y->y==79?80.5:Double.NEGATIVE_INFINITY);
+        assert fence.equals(new DropPath.Touch(80.5,895));
+        // 下降时在箱底正下方搭起新平台，重新载入时也只能落在经过的第一层。
+        var platform=DropPath.sweep(80,-64,200,1000,y->switch(y) {case 99->100;case 79->80;default->Double.NEGATIVE_INFINITY;});
+        assert platform.equals(new DropPath.Touch(100,700));
+        assert DropPath.sweep(80,-64,899,960,y->Double.NEGATIVE_INFINITY)==null;
+        assert DropPath.sweep(80,-64,0,2340,y->Double.NEGATIVE_INFINITY)==null;
+    }
+    private static void terrainFlight(BundledCatalog base,SupplyPrices prices) throws Exception {
+        var world=Files.createDirectory(Path.of("terrain-flight"));
+        var initial=descending(world,base,prices);
+        var balance=initial.state(PLAYER).account();
+        var airborne=initial.flight(PLAYER);
+        assert airborne.terrain() && airborne.start()==3000 && airborne.duration()==900;
+        assert airborne.landedAt()==-1 && airborne.groundY()==65 && airborne.expiresAt()==Long.MAX_VALUE;
+        assert !airborne.landed(Long.MAX_VALUE) && !airborne.expired(Long.MAX_VALUE);
+        var book=new WorldLedger(world,base.loot(),prices);
+        assert book.flight(PLAYER).equals(airborne);
+        var actor=UUID.randomUUID();
+        assert !book.expire(PLAYER,FLIGHT,Long.MAX_VALUE);
+        reject(()->book.submit(request(9,new Expire(FLIGHT,Long.MAX_VALUE))));
+        reject(()->book.submit(take(book,actor,3900)));
+        reject(()->book.submit(take(book,PLAYER,Long.MAX_VALUE)));
+        assert !book.land(actor,FLIGHT,74,3900) && !book.land(PLAYER,UUID.randomUUID(),74,3900);
+        assert !book.land(PLAYER,FLIGHT,155,2999) && !book.land(PLAYER,FLIGHT,Math.nextUp(155.0),3000);
+        for (double invalid:new double[]{Double.NaN,Double.POSITIVE_INFINITY,Double.NEGATIVE_INFINITY,-Double.MAX_VALUE}) {
+            assert !book.land(PLAYER,FLIGHT,invalid,3900);
+            reject(()->book.submit(request(9,new Land(FLIGHT,invalid,3900))));
+        }
+        // 降到地下半砖顶面前一刻仍不能领，重启后精确保留落点和触地刻。
+        assert !book.land(PLAYER,FLIGHT,-0.5,4554);
+        reject(()->book.submit(request(9,new Land(FLIGHT,-0.5,4554))));
+        assert book.land(PLAYER,FLIGHT,-0.5,4555);
+        assert !book.land(PLAYER,FLIGHT,-0.5,4555) && !book.land(PLAYER,FLIGHT,-1.0,4560);
+        assert !book.recall(PLAYER,FLIGHT,4554) && !book.recall(PLAYER,FLIGHT,4555);
+        reject(()->book.submit(request(10,new Recall(FLIGHT,4556))));
+        var landed=new WorldLedger(world,base.loot(),prices);
+        var f=landed.flight(PLAYER);
+        assert f.y()==65 && f.groundY()==-0.5 && f.landedAt()==4555 && f.expiresAt()==10555;
+        assert !f.landed(4554) && f.landed(4555) && !f.expired(10554) && f.expired(10555);
+        reject(()->landed.submit(take(landed,actor,4554)));
+        reject(()->landed.submit(take(landed,actor,10555)));
+        var claim=take(landed,actor,4555);
+        landed.submit(claim);
+        var interrupted=new WorldLedger(world,base.loot(),prices);
+        interrupted.submit(finish(interrupted,claim,Result.COMMIT));
+        var resumed=new WorldLedger(world,base.loot(),prices);
+        var rest=resumed.flight(PLAYER);
+        assert rest.groundY()==-0.5 && rest.landedAt()==4555 && rest.items().equals(Map.of(AMMO,92L));
+        assert !resumed.expire(PLAYER,FLIGHT,10554) && resumed.expire(PLAYER,FLIGHT,10555);
+        var end=new WorldLedger(world,base.loot(),prices);
+        assert end.flight(PLAYER)==null && end.crate(PLAYER).equals(Map.of(AMMO,124L));
+        assert end.state(PLAYER).account().revision()==11;
+        unchanged(balance,end);
+    }
+
+    private static void terrainTiming(BundledCatalog base,SupplyPrices prices) throws Exception {
+        var world=Files.createDirectory(Path.of("terrain-timing"));
+        var book=descending(world,base,prices);
+        // 高于呼叫点的平台、精确十分之一格、迟加载落点均按实际触地刻计时。
+        assert !book.land(PLAYER,FLIGHT,74,3809) && book.land(PLAYER,FLIGHT,74,3810);
+        var first=book.flight(PLAYER);
+        assert first.groundY()==74 && first.landedAt()==3810 && first.expiresAt()==9810;
+        assert Files.readString(world.resolve("greytrade/orders.tsv")).contains("\tland\t"+FLIGHT+"\t74.0\t3810\t");
+        assert book.expire(PLAYER,FLIGHT,9810);
+        var second=UUID.randomUUID();
+        book.dispatch(PLAYER,second,11,LEVEL,13,65,-19,10000,900,"terrain");
+        assert !book.land(PLAYER,second,74.1,10808) && book.land(PLAYER,second,74.1,10809);
+        assert book.expire(PLAYER,second,16809);
+        var third=UUID.randomUUID();
+        book.dispatch(PLAYER,third,14,LEVEL,13,65,-19,17000,900,"terrain");
+        assert !book.expire(PLAYER,third,27000) && book.land(PLAYER,third,64.5,27000);
+        var delayed=new WorldLedger(world,base.loot(),prices);
+        assert delayed.flight(PLAYER).expiresAt()==33000 && !delayed.expire(PLAYER,third,32999);
+        assert delayed.expire(PLAYER,third,33000) && delayed.crate(PLAYER).equals(Map.of(AMMO,128L));
+    }
+
+    private static void terrainRecall(BundledCatalog base,SupplyPrices prices) throws Exception {
+        var world=Files.createDirectory(Path.of("terrain-recall"));
+        var book=descending(world,base,prices);
+        var balance=book.state(PLAYER).account();
+        assert !book.recall(PLAYER,FLIGHT,2999) && !book.recall(PLAYER,UUID.randomUUID(),20000);
+        assert !book.recall(UUID.randomUUID(),FLIGHT,20000);
+        assert book.recall(PLAYER,FLIGHT,20000) && !book.recall(PLAYER,FLIGHT,20000);
+        assert !book.land(PLAYER,FLIGHT,65,20000);
+        var returned=new WorldLedger(world,base.loot(),prices);
+        assert returned.flight(PLAYER)==null && returned.crate(PLAYER).equals(Map.of(AMMO,128L));
+        unchanged(balance,returned);
+        var next=UUID.randomUUID();
+        returned.dispatch(PLAYER,next,10,LEVEL,13,65,-19,21000,900,"terrain");
+        assert !returned.recall(PLAYER,FLIGHT,23000) && !returned.land(PLAYER,FLIGHT,65,23000);
+        try (var pool=Executors.newFixedThreadPool(2)) {
+            var landed=pool.submit(()->returned.land(PLAYER,next,65,23000));
+            var recalled=pool.submit(()->returned.recall(PLAYER,next,23000));
+            assert landed.get() ^ recalled.get();
+            var end=new WorldLedger(world,base.loot(),prices);
+            assert end.state(PLAYER).account().revision()==12;
+            if (landed.get()) {
+                assert end.flight(PLAYER).landedAt()==23000 && end.crate(PLAYER).isEmpty();
+                assert end.flight(PLAYER).items().equals(Map.of(AMMO,128L));
+            } else assert end.flight(PLAYER)==null && end.crate(PLAYER).equals(Map.of(AMMO,128L));
+        }
     }
 
     public static void main(String[] args) throws Exception {
@@ -262,5 +390,10 @@ public final class SupplyDeliveryTest {
         concurrent(base,prices);
         legacyClaim(base,prices);
         System.out.println("公开空投跨玩家领取、原箱隔离、并发互斥、过期退回、未决单重登核对及旧领取记录重放通过");
+        descentPath();
+        terrainFlight(base,prices);
+        terrainTiming(base,prices);
+        terrainRecall(base,prices);
+        System.out.println("动态落地、高低平台、迟加载计时、部分领取、空中回收、并发与重启重放通过");
     }
 }

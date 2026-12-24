@@ -194,33 +194,38 @@ def compare(stage, java, cp, jar, server, *, equipment=False, north_only=False, 
         delivered = orders(world)
         require(delivered[:len(rows)]==rows, "投放覆盖原订单")
         events = [r.split("\t") for r in delivered[len(rows):]]
-        require([r[3] for r in events]==["dispatch","pickup","resolve"]+
-                (["expire"] if timeout else ["pickup","resolve"]), "投放、分取和回收流水")
-        drop, first, partial = events[:3]
-        require(drop[4:8]==["minecraft:overworld","120","80","120"] and drop[9:11]==["160","chute"],
+        require([r[3] for r in events]==["dispatch","land","pickup","resolve"]+
+                (["expire"] if timeout else ["pickup","resolve"]), "投放、实际落地、分取和回收流水")
+        drop, land, first, partial = events[:4]
+        require(drop[4:8]==["minecraft:overworld","120","80","120"] and drop[9:11]==["900","terrain"],
                 "投放位置、时长或样式不符")
-        require(all(r[0]==trades[0][0] and r[-2]==r[-1]==trades[-1][-1] for r in events[:3]),
+        ground, duration = (74,960) if timeout else (80,900)
+        landed = int(land[6])
+        require(land[4]==drop[1] and float(land[5])==ground and landed==int(drop[8])+duration,
+                "实际落地点或落地时刻错误")
+        require(all(r[0]==trades[0][0] and r[-2]==r[-1]==trades[-1][-1] for r in events[:4]),
                 "投放身份或余额异常")
         def pickup(claim, result):
             require(claim[4:6]==[drop[0],drop[1]] and result[4:6]==[claim[1],"COMMIT"]
-                    and result[0]==claim[0] and int(drop[8])+160<=int(claim[6])<int(drop[8])+6160,
+                    and result[0]==claim[0] and landed<=int(claim[6])<landed+6000,
                     "实际领取者、原箱、时刻或回执异常")
         pickup(first,partial)
         require(first[8].split(",")[2].startswith("@tacz:22wmr~") and first[8].split(",")[2].endswith("=64"),
                 "购买者领取弹药数量不符")
         if timeout:
-            expired=events[3]
-            require(expired[0]==drop[0] and expired[4]==drop[1] and int(expired[5])==int(drop[8])+6160
+            expired=events[4]
+            require(expired[0]==drop[0] and expired[4]==drop[1] and int(expired[5])==landed+6000
                     and expired[-2]==expired[-1]==drop[-1],"超时余货退回身份、金额或时间错误")
         else:
-            final,complete=events[3:]
+            final,complete=events[4:]
             pickup(final,complete)
-            require(final[0]!=drop[0] and final[-2]==final[-1]==complete[-1]==complete[-2]
+            require(int(final[6])==landed+5999 and final[0]!=drop[0] and final[-2]==final[-1]==complete[-1]==complete[-2]
                     and sum(slot.startswith("@tacz:taurus943~") for slot in final[8].split(","))==2,
                     "其他玩家领取枪支或余额异常")
         launch(world,"returned" if timeout else "landed",extra=("-Dnorthern=landed",flag))
         require(orders(world)==delivered, "重启后出现额外空投流水")
-        print("空投落地撤伞、离场清理和重建、分批领取、重启核对通过", "超时退回" if timeout else "跨玩家领空")
+        print(f"空投从 Y=170 经 {duration} 刻降至 Y={ground}，落地撤伞、离场清理和重建、分批领取、重启核对通过",
+              "挖低地面后按实际落地时刻退回余货" if timeout else "跨玩家领空")
     flight("flight",False)
     if north_only:
         flight("timeout",True)

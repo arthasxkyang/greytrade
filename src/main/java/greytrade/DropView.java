@@ -48,7 +48,7 @@ final class DropView {
             t.put("left_rotation",floats(rx,ry,rz,rw));
             t.put("right_rotation",floats(0,0,0,1));
             tag.put("transformation",t);
-            tag.putInt("teleport_duration",3);
+            tag.putInt("teleport_duration",DropPath.FRAME_TICKS);
             tag.putFloat("view_range",2.5f);
             readAdditionalSaveData(tag);
         }
@@ -117,11 +117,11 @@ final class DropView {
         for (var p:List.copyOf(viewers)) if (!nearby.contains(p)) remove(p);
         boolean onGround=f.landed(now);
         double x=f.x()+.5,z=f.z()+.5;
-        if (!landed && (onGround || previous==Long.MIN_VALUE || now-previous>=3)) {
+        if (!landed && (onGround || previous==Long.MIN_VALUE || now-previous>=DropPath.FRAME_TICKS)) {
             previous=now;
             double t=Math.clamp((now-f.start())/(double)f.duration(),0,1);
-            double sway=Math.sin(t*3.6*Math.PI)*(1-t)*.65;
-            double y=f.y()+48*(1-t);
+            double sway=onGround?0:Math.sin(t*3.6*Math.PI)*(1-t)*.65;
+            double y=onGround?f.groundY():f.terrain()?DropPath.bottom(f.y(),now-f.start()):f.y()+48*(1-t);
             var changes=new ArrayList<Packet<? super ClientGamePacketListener>>();
             move(box,x+sway,y,z,changes);
             if (onGround) {

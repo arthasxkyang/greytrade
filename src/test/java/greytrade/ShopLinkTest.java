@@ -296,7 +296,7 @@ public final class ShopLinkTest {
         String token=UUID.randomUUID()+"."+UUID.randomUUID()+"_storage-"+Long.MAX_VALUE;
         String cargo="tacz:ak47=1\ntacz:762x39=10";
         var waiting=new Page("crate","待投放",cargo,List.of("在当前位置呼叫投放"),"21",0);
-        var flying=new Page("crate","投放中",cargo,List.of("209 73 79 · 剩余 8 秒","下一批 0 种"),token+".22",0);
+        var flying=new Page("crate","投放中",cargo,List.of("209 73 79 · 约 45 秒到呼叫高度","下一批 0 种"),token+".22",0);
         var arrived=new Page("crate","已落地",cargo,List.of("209 73 79 · 300 秒","任何人可领取"),token+".23",0);
         var opened=new Page("public_crate",arrived.title(),cargo,arrived.labels(),arrived.token(),0);
         var partial=new Page("crate","已落地","tacz:762x39=10",List.of("已领取部分物品"),token+".24",0);

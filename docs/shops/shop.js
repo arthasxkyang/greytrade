@@ -451,6 +451,7 @@ function handle(a,v){
   case 'restock':dismiss();cross('grey','supply',v,find(v).category);return;
   case 'crate':cratePage();return;
   case 'sendDrop':launchDrop();return;
+  case 'digDrop':digDrop();return;
   case 'openDrop':if(modal==='crate'&&acc.flight?.landed)cratePage(true);return;
   case 'receive':collectDrop();return;
   case 'peerPickup':collectDrop(true);return;

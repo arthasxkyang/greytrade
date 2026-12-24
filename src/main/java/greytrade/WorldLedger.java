@@ -18,7 +18,7 @@ final class WorldLedger {
             check(roll >= 0 && roll < PPM);
         }
     }
-    sealed interface Action permits Reserve, Confirm, Finish, Deliver, Sell, Dispatch, Expire, InventoryChange, Market.Resolve {}
+    sealed interface Action permits Reserve, Confirm, Finish, Deliver, Sell, Dispatch, Land, Recall, Expire, InventoryChange, Market.Resolve {}
     sealed interface InventoryChange extends Action permits Market.Trade, PickupAction {
         String before();
         String after();
@@ -34,9 +34,11 @@ final class WorldLedger {
         Dispatch {
             check(dimension.matches("[a-z0-9_.-]+:[a-z0-9_./-]+") && dimension.length()<=256);
             check(start>=0 && duration>0 && start<=Long.MAX_VALUE-duration);
-            check(Set.of("chute","plane","beacon").contains(style));
+            check("terrain".equals(style) ? duration==DropPath.DURATION : Set.of("chute","plane","beacon").contains(style));
         }
     }
+    record Land(UUID flightId,double actualY,long touchdownTick) implements Action {}
+    record Recall(UUID flightId,long now) implements Action {}
     record Expire(UUID flightId,long now) implements Action {}
     /** 旧 collect 行只记录购买者本人的背包。新 pickup 行另存购买者和实际领取时刻。 */
     record Collect(UUID flightId,String before,String after) implements PickupAction {}
@@ -67,15 +69,33 @@ final class WorldLedger {
         }
     }
 
-    /** 投放中、已落地和已过期均以世界游戏刻为准。 */
-    record Flight(UUID id,String dimension,int x,int y,int z,long start,int duration,String style,Map<String,Long> items) {
+    /** y 始终为呼叫时高度。旧箱按固定时长落地，新箱只认地形碰撞写入的落点与游戏刻。 */
+    record Flight(UUID id,String dimension,int x,int y,int z,long start,int duration,String style,Map<String,Long> items,
+                  double groundY,long landedAt) {
+        Flight(UUID id,String dimension,int x,int y,int z,long start,int duration,String style,Map<String,Long> items) {
+            this(id,dimension,x,y,z,start,duration,style,items,y,"terrain".equals(style) ? -1 : start+duration);
+        }
         Flight {
             check(!items.isEmpty());
             items=Map.copyOf(items);
         }
-        boolean landed(long now) { return now>=start+duration; }
-        long expiresAt() { return Math.min(start+duration,Long.MAX_VALUE-6000)+6000; }
-        boolean expired(long now) { return now>=expiresAt(); }
+        boolean terrain() { return "terrain".equals(style); }
+        boolean landed(long now) { return landedAt>=0 && now>=landedAt; }
+        long expiresAt() { return landedAt<0 ? Long.MAX_VALUE : Math.min(landedAt,Long.MAX_VALUE-6000)+6000; }
+        boolean expired(long now) { return landedAt>=0 && now>=expiresAt(); }
+        private boolean airborne(UUID flightId,long now) {
+            return terrain() && id.equals(flightId) && landedAt<0 && now>=start;
+        }
+        private boolean canLand(Land l) {
+            if (!airborne(l.flightId,l.touchdownTick) || !Double.isFinite(l.actualY)) return false;
+            double top=(double)y+DropPath.HEIGHT;
+            double lowest=DropPath.bottom(y,l.touchdownTick-start);
+            return l.actualY<=top && l.actualY>=Integer.MIN_VALUE && l.actualY>=lowest;
+        }
+        private Flight touchdown(Land l) {
+            check(canLand(l));
+            return new Flight(id,dimension,x,y,z,start,duration,style,items,l.actualY,l.touchdownTick);
+        }
         Flight remainder(PickupAction claim) {
             check(id.equals(claim.flightId()));
             var left=new HashMap<>(items);
@@ -85,7 +105,7 @@ final class WorldLedger {
                 if (added==available) left.remove(key);
                 else left.put(key,available-added);
             });
-            return left.isEmpty() ? null : new Flight(id,dimension,x,y,z,start,duration,style,left);
+            return left.isEmpty() ? null : new Flight(id,dimension,x,y,z,start,duration,style,left,groundY,landedAt);
         }
     }
     record Order(UUID player, UUID request, long revision, Action action) {
@@ -127,6 +147,19 @@ final class WorldLedger {
     synchronized Flight flight(UUID player) { return flights.get(player); }
     synchronized Map<UUID,Flight> flights() { return Map.copyOf(flights); }
     synchronized boolean flightLocked(UUID owner) { return pickupLocks.containsKey(owner); }
+    synchronized boolean land(UUID owner,UUID flightId,double actualY,long touchdownTick) throws IOException {
+        var current=flight(owner);
+        var landing=new Land(flightId,actualY,touchdownTick);
+        if (current==null || !current.canLand(landing)) return false;
+        submit(new Order(owner,UUID.randomUUID(),state(owner).account.revision(),landing));
+        return true;
+    }
+    synchronized boolean recall(UUID owner,UUID flightId,long now) throws IOException {
+        var current=flight(owner);
+        if (current==null || !current.airborne(flightId,now)) return false;
+        submit(new Order(owner,UUID.randomUUID(),state(owner).account.revision(),new Recall(flightId,now)));
+        return true;
+    }
     synchronized boolean expire(UUID owner,UUID flightId,long now) throws IOException {
         var current=flight(owner);
         if (current==null || !current.id.equals(flightId) || !current.expired(now)) return false;
@@ -288,6 +321,15 @@ final class WorldLedger {
                 check(!orders.containsKey(player) && flight==null);
                 flight=new Flight(order.request,d.dimension,d.x,d.y,d.z,d.start,d.duration,d.style,crate(player));
             }
+            case Land l -> {
+                check(flight!=null);
+                flight=flight.touchdown(l);
+            }
+            case Recall r -> {
+                check(flight!=null && flight.airborne(r.flightId,r.now) && !flightLocked(owner));
+                incoming=flight.items;
+                flight=null;
+            }
             case Expire e -> {
                 check(flight!=null && flight.id.equals(e.flightId) && flight.expired(e.now));
                 var locked=pickupLocks.get(owner);
@@ -309,7 +351,7 @@ final class WorldLedger {
                 flight=flights.get(owner);
                 check(!orders.containsKey(player) && flight!=null && !flightLocked(owner) && a.revision()<Long.MAX_VALUE-1);
                 if (claim instanceof Pickup p) check(flight.landed(p.now) && !flight.expired(p.now));
-                else check(replay!=null);
+                else check(replay!=null && !flight.terrain());
                 flight.remainder(claim);
                 save=true;
             }

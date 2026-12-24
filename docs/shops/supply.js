@@ -1,7 +1,10 @@
 'use strict';
 const methods={material:'纯材料',mixed:'材料 + G',g:'纯 G'};
 // 离线试用按每游戏刻 50 毫秒换算。落地时刻不受弹窗开关或浏览器调度影响。
-const FLIGHT_MS=160*50,GROUND_MS=6000*50;
+const DROP_HEIGHT=90,MS_PER_BLOCK=500,GROUND_MS=6000*50,CALL_Y=73,DIG_STEP=6;
+const arrival=f=>f.start+(DROP_HEIGHT+f.depth)*MS_PER_BLOCK;
+const groundY=f=>94+f.depth*.8;
+const camera=y=>'0 '+(-41+Math.max(0,y-100))+' 320 147';
 const crateIcon=sprite(`
 .....######.....
 ...##hwwppp##...
@@ -66,11 +69,20 @@ function crateRows(items){
  }).join('');
 }
 function landscape(f){
+ const floor=f?groundY(f):94;
+ const pit=f?.depth?`<g id="pit">
+ <defs><pattern id="dirt" width="28" height="12" patternUnits="userSpaceOnUse">
+ <rect width="28" height="12" fill="#805330"/><path fill="#543b2a" d="M1 2h5v3H1zM14 7h8v3h-8z"/>
+ <path fill="#9e6c45" d="M7 7h5v3H7zM21 0h4v4h-4z"/></pattern></defs>
+ <path fill="url(#dirt)" d="M0 106h320v${floor-94}H0zM132 90h56v${floor-85}h-56z"/>
+ <rect x="137" y="90" width="46" height="${floor-90}" fill="#34261e" opacity=".8"/>
+ <rect x="137" y="${floor}" width="46" height="3" fill="#c58b55"/>
+ <path fill="#628534" d="M128 88h9v5h-9zM183 88h9v5h-9z"/></g>`:'';
  const trees=Array.from({length:40},(_,i)=>{
   const x=i<20?i*6:201+(i-20)*6,y=77+(i*23)%9;
   return `<g transform="translate(${x} ${y}) scale(${.44+(i*7%8)/10})"><path d="M-1 0v-13h2V0" fill="#583b29"/><path fill="${['#32534e','#254847','#4c7160'][i%3]}" d="M-7-4v-4h2v-5h2v-6h2v-4h2v4h2v6h2v5h2v4z"/><path d="M-7-5v-3h2v-5h2v-6h2V-5" fill="#c4e257" opacity=".25"/></g>`;
  }).join('');
- return `<svg class="scene" viewBox="0 -41 320 147" role="img" aria-label="空投落点预览" shape-rendering="crispEdges">
+ return `<svg class="scene" viewBox="${camera(f?.landed?floor:94)}" role="img" aria-label="空投落点预览" shape-rendering="crispEdges">
  <defs><linearGradient id="day" x2="0" y2="1"><stop stop-color="#428ac2"/><stop offset="1" stop-color="#c8edf3"/></linearGradient></defs>
  <path fill="url(#day)" d="M0 -41h320v147H0z"/><path fill="#fff2ba" d="M245 -17h14v14h-14z"/><path fill="#d1eafa" d="M92-16h19v-4h14v-3h10v5h9v6H92zm166 14h15v-6h15v-4h18v8h14v6h-62z"/>
  <g fill="#fff" opacity=".8"><path d="M0 24h14v-4h20v-4h18v6h12v3h21v4H0zM213 33h17v-3h28v-4h9v-4h12v5h24v4h17v5H213zM102 9h11V6h13v3h9v3h-33z"/></g>
@@ -84,8 +96,8 @@ function landscape(f){
  <path fill="#88a23e" d="M86 93h19v2H86zM177 98h12v2h-12zM204 91h24v2h-24zM122 89h9v2h-9zM50 101h22v2H50z"/>
  <path fill="#fff5cf" d="M139 88h10v2h-10zm32 0h10v2h-10zm-40 7h12v2h-12zm46 0h12v2h-12z"/>
  ${!f?'':`
- <ellipse id="shadow" cx="160" cy="94" rx="10" ry="2" fill="#34432c" opacity=".6"/>
- <g id="load" transform="translate(160 ${f.landed?94:31})">
+ ${pit}<ellipse id="shadow" cx="160" cy="${floor}" rx="10" ry="2" fill="#34432c" opacity=".6"/>
+ <g id="load" transform="translate(160 ${f.landed?floor:94-DROP_HEIGHT*.8})">
  ${f.landed?'':`<g id="silk">
  <path d="M-24-40L-9-15M-9-41l4 26m14-26l-4 26m19-25L9-15" fill="none" stroke="#4f423c"/>
  <path fill="#82362a" d="M-26-38v-8h4v-6h5v-4h7v-3h20v3h7v4h5v6h4v8z"/>
@@ -112,18 +124,20 @@ function cratePage(publicBox=false){
  const horizon=landed&&!publicBox?button('openDrop',scene+'<span class="openHint">右键开箱</span>','','horizon landedBox','aria-label="右键或点击查看落地货箱"'):`<div class="horizon">${scene}</div>`;
  const heading=f?(landed?'公开货箱':'本次投放'):'待投放 · 仅自己可见';
  const notice=f?.notice||(!f&&acc.dropNotice);
- const hint=!f?(publicBox?'':'降落伞约 8 秒落地。呼叫后所有人可见，落地后任何人都能领取。'):
-  !landed?'所有玩家都能看到空投。落地后可右键开箱，关闭窗口不会中断投放。':
+ const hint=!f?(publicBox?'':'货箱从头顶 90 格处以每秒 2 格下降，平地用时 45 秒。呼叫后所有人可见，落地后任何人都能领取。'):
+  !landed?'所有玩家都能看到空投。货箱触地才收伞，关闭窗口不会中断投放。':
   publicBox?'任何玩家都能领取。领空后货箱立即消失，超时只退回未领取的物品。':
   '靠近货箱，右键或点击查看。任何玩家都能领走物品，5 分钟后余货退回你的待投放清单。';
  const action=publicBox?(landed?primary('receive','全部领取'):primary('crate','返回空投箱')):
   !f?(size?primary('sendDrop','呼叫投放'):primary('shopNorth','去北方兵器')):
   landed?primary('openDrop','查看落地货箱'):button('close','继续逛店','','outline secondary');
- const demoControls=publicBox&&landed?`<div class="trial">
+ const demoControls=f&&!landed?`<div class="digTrial">
+  <span>2 格/秒 · 全程 ${(arrival(f)-f.start)/1000} 秒</span>
+  ${button('digDrop','模拟下挖 6 格','','outline mini',canDig(f)?'':'disabled')}</div>`:publicBox&&landed?`<div class="trial">
   <p>离线试用 · 模拟对方只装得下第一种物品</p>
   ${button('peerPickup','模拟他人领取','','outline mini')}${button('expireDrop','模拟超时','','outline mini')}</div>`:'';
  popup(publicBox?'ground':'crate',title,`<div class="dropGrid">
-  <section>${horizon}${labelrow(ico('point')+' 主世界 · 出生点','209 / 73 / 79')}
+  <section>${horizon}${labelrow(ico('point')+(f?.depth?' 落点 · 下挖 '+f.depth+' 格':' 主世界 · 出生点'),'209 / '+(CALL_Y-(f?.depth||0))+' / 79')}
    ${hint?`<p class="dropHint">${hint}</p>`:''}${demoControls}</section>
   <section class="manifest">
    ${notice?`<p class="dropNotice" role="status">${notice}</p>`:''}
@@ -137,10 +151,17 @@ function cratePage(publicBox=false){
 function launchDrop(){
  if(modal!=='crate'||acc.flight||!Object.keys(acc.crate).length)return;
  const start=performance.now();
- acc.flight={items:acc.crate,start,expires:start+FLIGHT_MS+GROUND_MS,landed:false};
+ acc.flight={items:acc.crate,start,depth:0,landed:false};
  acc.crate={};acc.dropNotice='';
  clearInterval(flightTimer);
- flightTimer=setInterval(tickDrop,60);
+ flightTimer=setInterval(tickDrop,50);
+ cratePage();
+}
+function canDig(f){return !f.landed&&CALL_Y-f.depth-DIG_STEP>=-64}
+function digDrop(){
+ if(modal!=='crate'||!acc.flight)return;
+ const f=syncDrop(performance.now());
+ if(f&&canDig(f))f.depth+=DIG_STEP;
  cratePage();
 }
 function endDrop(notice){
@@ -158,28 +179,33 @@ function transfer(items,target){
 function syncDrop(now){
  const f=acc.flight;
  if(!f)return null;
+ if(now<arrival(f))return f;
+ if(!f.landed){
+  f.landed=true;
+  f.expires=arrival(f)+GROUND_MS;
+  clearInterval(flightTimer);
+  flightTimer=setInterval(tickDrop,250);
+ }
  if(now>=f.expires){
   transfer(f.items,acc.crate);
   record('空投超时退回',0,{},itemSummary(f.items));
   endDrop('货箱已超时消失，剩余物品已退回购买者的待投放清单。');
   return null;
  }
- if(!f.landed&&now-f.start>=FLIGHT_MS){
-  f.landed=true;
-  clearInterval(flightTimer);
-  flightTimer=setInterval(tickDrop,250);
- }
  return f;
 }
 function dropLabel(f,now){
  if(f.landed)return '公开领取 · 剩余 '+countdown(f.expires-now);
- const remaining=Math.max(0,FLIGHT_MS-(now-f.start));
- return `高度 ${Math.ceil(48*remaining/FLIGHT_MS)} 格 · ${Math.ceil(remaining/1000)} 秒`;
+ const remaining=Math.max(0,arrival(f)-now);
+ return `离地 ${Math.ceil(remaining/MS_PER_BLOCK)} 格 · ${Math.ceil(remaining/1000)} 秒`;
 }
 function animateDrop(f,now){
- const p=Math.max(0,Math.min(1,(now-f.start)/FLIGHT_MS)),h=1-p;
+ // 下挖只降低地面，不改变货箱在世界中的高度或速度。
+ const distance=(now-f.start)/MS_PER_BLOCK,y=94+(distance-DROP_HEIGHT)*.8;
+ const p=Math.min(1,distance/DROP_HEIGHT),h=1-p;
  const x=160+Math.sin(3.6*Math.PI*p)*h*7;
- $('#load').setAttribute('transform',`translate(${x} ${94-63*h}) rotate(${Math.cos(3.6*Math.PI*p)*h*5})`);
+ $('.scene').setAttribute('viewBox',camera(y));
+ $('#load').setAttribute('transform',`translate(${x} ${y}) rotate(${Math.cos(3.6*Math.PI*p)*h*5})`);
  $('#shadow').setAttribute('rx',4+p*9);
 }
 function tickDrop(){

@@ -23,7 +23,7 @@ final class DropTarget extends Interaction {
         shape.putFloat("height",1f);
         shape.putBoolean("response",true);
         readAdditionalSaveData(shape);
-        setPos(f.x()+.5,f.y(),f.z()+.5);
+        setPos(f.x()+.5,f.groundY(),f.z()+.5);
     }
 
     @Override public boolean shouldBeSaved() { return false; }

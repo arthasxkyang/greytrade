@@ -137,6 +137,8 @@ final class Journal {
             case Deliver() -> "deliver";
             case Dispatch d -> String.join("\t","dispatch",d.dimension(),""+d.x(),""+d.y(),""+d.z(),
                     ""+d.start(),""+d.duration(),d.style());
+            case Land l -> "land\t"+l.flightId()+"\t"+l.actualY()+"\t"+l.touchdownTick();
+            case Recall recall -> "recall\t"+recall.flightId()+"\t"+recall.now();
             case Collect c -> String.join("\t","collect",c.flightId().toString(),c.before(),c.after());
             case Pickup p -> String.join("\t","pickup",p.owner().toString(),p.flightId().toString(),
                     ""+p.now(),p.before(),p.after());
@@ -166,6 +168,8 @@ final class Journal {
             case "deliver" -> new Deliver();
             case "dispatch" -> new Dispatch(f[4],Integer.parseInt(f[5]),Integer.parseInt(f[6]),Integer.parseInt(f[7]),
                     Long.parseLong(f[8]),Integer.parseInt(f[9]),f[10]);
+            case "land" -> new Land(UUID.fromString(f[4]),Double.parseDouble(f[5]),Long.parseLong(f[6]));
+            case "recall" -> new Recall(UUID.fromString(f[4]),Long.parseLong(f[5]));
             case "collect" -> new Collect(UUID.fromString(f[4]),f[5],f[6]);
             case "pickup" -> new Pickup(UUID.fromString(f[4]),UUID.fromString(f[5]),Long.parseLong(f[6]),f[7],f[8]);
             case "expire" -> new Expire(UUID.fromString(f[4]),Long.parseLong(f[5]));

@@ -41,6 +41,9 @@ public class Probe {
 
     private static final Map<Class<?>,Integer> flightPackets=new HashMap<>();
     private static final Map<Integer,Set<Integer>> displays=new HashMap<>();
+    // 箱体第一件是桶身，位置 Y 即箱底。只读取发给买家的实体包，避免从账本反推画面。
+    private static int barrel=-1;
+    private static double barrelY=Double.NaN;
     private static void record(int id,net.minecraft.network.protocol.Packet<?> packet) {
         if (packet instanceof net.minecraft.network.protocol.game.ClientboundBundlePacket bundle) {
             for (var sub:bundle.subPackets()) record(id,sub);
@@ -48,8 +51,15 @@ public class Probe {
         }
         if (id==3) flightPackets.merge(packet.getClass(),1,Integer::sum);
         var seen=displays.computeIfAbsent(id,k->new HashSet<>());
-        if (packet instanceof ClientboundAddEntityPacket add && add.getType()==net.minecraft.world.entity.EntityType.BLOCK_DISPLAY)
+        if (packet instanceof ClientboundAddEntityPacket add && add.getType()==net.minecraft.world.entity.EntityType.BLOCK_DISPLAY) {
             seen.add(add.getId());
+            if (id==3 && barrel<0) {
+                barrel=add.getId();
+                barrelY=add.getY();
+            }
+        }
+        if (id==3 && packet instanceof ClientboundTeleportEntityPacket move && move.getId()==barrel)
+            barrelY=move.getY();
         if (packet instanceof ClientboundRemoveEntitiesPacket remove)
             for (int key:remove.getEntityIds().toIntArray()) seen.remove(key);
     }
@@ -410,6 +420,18 @@ public class Probe {
         if (!level.getBlockState(pos).isAir()) throw new AssertionError("空投修改了地面");
     }
 
+    private static void lowerFloor(ServerLevel level,BlockPos origin,int depth) {
+        // 挖出平底坑，保留两名玩家换位、远离和放置视线遮挡所需的空间。
+        for (int x=-3;x<=8;x++) for (int z=-3;z<=3;z++) {
+            var column=origin.offset(x,0,z);
+            level.setBlockAndUpdate(column.below(depth+1),Blocks.STONE.defaultBlockState());
+            for (int n=1;n<=depth;n++)
+                level.setBlockAndUpdate(column.below(n),Blocks.AIR.defaultBlockState());
+        }
+        if (!level.getBlockState(origin.below(depth+1)).is(Blocks.STONE))
+            throw new AssertionError("试验坑底未铺石头");
+    }
+
     private static final String CARGO = "tacz:22wmr=64\ntacz:taurus943=2";
 
     private static void flight(MinecraftServer server,ServerPlayer p,ItemStack named,
@@ -433,6 +455,10 @@ public class Probe {
         }
         var check=new Check();
         boolean timeout=Boolean.getBoolean("timeout");
+        var origin=new BlockPos(120,80,120);
+        var pos=origin.below(timeout?6:0);
+        int ground=pos.getY();
+        int duration=timeout?960:900;
         if (restart) {
             var guest=player(server,4);
             server.getPlayerList().load(guest);
@@ -442,28 +468,26 @@ public class Probe {
             check.bag(true);
             long guns=guest.getInventory().items.stream().filter(stack->ItemStack.matches(stack,gun)).count();
             if (guns!=(timeout?0:2)) throw new AssertionError("重启后领取者背包异常 "+guns);
-            checkTargets(server.overworld(),new BlockPos(120,80,120),0);
+            checkTargets(server.overworld(),pos,0);
+            if (timeout) checkTargets(server.overworld(),origin,0);
             System.out.println((timeout?"RETURNED":"LANDED")+"_OK 2 guns, 64 rounds");
             return;
         }
 
         check.bag(false);
-        var pos=new BlockPos(120,80,120);
         var level=server.overworld();
         p.setPos(120.5,80,120.5);
-        int duration=160;
         String dispatch="dispatch|"+w.crate("待投放",CARGO)+"|";
         String request=dispatch+"chute";
-        level.setBlockAndUpdate(pos.below(),Blocks.AIR.defaultBlockState());
+        level.setBlockAndUpdate(origin.below(),Blocks.AIR.defaultBlockState());
         w.send(request,"error");
-        for (int x=-3;x<=8;x++) for (int z=-3;z<=3;z++)
-            level.setBlockAndUpdate(pos.offset(x,-1,z),Blocks.STONE.defaultBlockState());
-        level.setBlockAndUpdate(pos.above(5),Blocks.STONE.defaultBlockState());
+        lowerFloor(level,origin,0);
+        level.setBlockAndUpdate(origin.above(5),Blocks.STONE.defaultBlockState());
         w.send(request,"error");
-        level.setBlockAndUpdate(pos.above(5),Blocks.AIR.defaultBlockState());
-        level.setBlockAndUpdate(pos,Blocks.WATER.defaultBlockState());
+        level.setBlockAndUpdate(origin.above(5),Blocks.AIR.defaultBlockState());
+        level.setBlockAndUpdate(origin,Blocks.WATER.defaultBlockState());
         w.send(request,"error");
-        level.setBlockAndUpdate(pos,Blocks.AIR.defaultBlockState());
+        level.setBlockAndUpdate(origin,Blocks.AIR.defaultBlockState());
         long start=level.getGameTime();
         p.getPersistentData().putLong("greytradeCombatUntil",start+300);
         w.send(request,"error");
@@ -480,7 +504,7 @@ public class Probe {
         other.setPos(122.5,80,120.5);
         var foreign=new Wire(other,"crate");
         var viewers=List.of(p,other);
-        displays.clear();flightPackets.clear();
+        displays.clear();flightPackets.clear();barrel=-1;barrelY=Double.NaN;
         w.send(dispatch+"plane","error");
         w.send(dispatch+"beacon","error");
         w.send(request,"crate");
@@ -489,23 +513,48 @@ public class Probe {
                 || !flightPackets.containsKey(ClientboundSetEntityDataPacket.class)
                 || !displays.get(3).equals(displays.get(4)) || displays.get(4).size()!=31)
             throw new AssertionError("公开空投首帧未同步 "+displays);
+        if (barrelY!=170) throw new AssertionError("首帧箱底应高于呼叫点 90 格，实际 Y="+barrelY);
         w.send(request,"error");
         String airborne=w.crate("投放中",CARGO);
         w.send("dispatch|"+airborne+"|chute","error");
         w.send("collect|"+airborne,"error");
+        int lastFrame=0;
+        double previousY=barrelY;
         for (int elapsed=1;elapsed<=duration;elapsed++) {
             server.getWorldData().overworldData().setGameTime(start+elapsed);
+            if (timeout && (elapsed==850 || elapsed==910)) {
+                int depth=elapsed==850?3:6;
+                lowerFloor(level,origin,depth);
+                p.setPos(120.5,80-depth,120.5);
+                other.setPos(122.5,80-depth,120.5);
+            }
             update.invoke(null,server,viewers);
-            if (elapsed==duration-1) {
+            if (barrelY!=previousY) {
+                if (Math.abs(barrelY-(170-elapsed/10.0))>1e-6)
+                    throw new AssertionError("第 "+elapsed+" 刻箱底高度不符，实际 Y="+barrelY);
+                previousY=barrelY;
+                lastFrame=elapsed;
+            }
+            if (elapsed-lastFrame>=(lastFrame==0?10:6)) throw new AssertionError("下降动画中断于第 "+lastFrame+" 刻");
+            if (elapsed==duration-1 || timeout && (elapsed==900 || elapsed==930)) {
                 w.send("collect|"+w.crate("投放中",CARGO),"error");
-                checkTargets(level,pos,0);
+                checkTargets(level,origin,0);
+                if (timeout) {
+                    checkTargets(level,origin.below(3),0);
+                    checkTargets(level,pos,0);
+                }
+                if (displays.get(3).size()!=31 || !displays.get(3).equals(displays.get(4)))
+                    throw new AssertionError("第 "+elapsed+" 刻货箱尚未触地就撤伞");
             }
         }
+        if (lastFrame!=duration || barrelY!=ground || !level.getBlockState(pos.below()).is(Blocks.STONE))
+            throw new AssertionError("落地画面未贴合石头表面 Y="+ground+"，实际 Y="+barrelY);
+        w.crate("已落地",CARGO);
         int moves=flightPackets.getOrDefault(ClientboundTeleportEntityPacket.class,0);
         if (moves<1000 || !displays.get(3).equals(displays.get(4)) || displays.get(3).size()!=8)
             throw new AssertionError("落地未同步清理伞面和伞绳 "+moves+" "+displays);
         checkTargets(level,pos,1);
-        for (long t=start+duration+1;t<=start+900;t++) {
+        for (long t=start+duration+1;t<=start+duration+100;t++) {
             server.getWorldData().overworldData().setGameTime(t);
             update.invoke(null,server,viewers);
         }
@@ -519,17 +568,17 @@ public class Probe {
         if (!foreign.kind.invoke(page).equals("public_crate") || !foreign.text.invoke(page).equals(CARGO))
             throw new AssertionError("其他玩家无法查看落地空投 "+page);
         String guestToken=(String)foreign.token.invoke(page);
-        other.setPos(130.5,80,120.5);
+        other.setPos(130.5,ground,120.5);
         foreign.send("inspect|"+guestToken,"error");
         foreign.send("collect|"+guestToken,"error");
-        other.setPos(120.5,80,120.5);
-        p.setPos(126.5,80,120.5);
+        other.setPos(120.5,ground,120.5);
+        p.setPos(126.5,ground,120.5);
         w.send(first,"error");
-        p.setPos(122.5,80,120.5);
+        p.setPos(122.5,ground,120.5);
         level.setBlockAndUpdate(pos.east(),Blocks.STONE.defaultBlockState());
         level.setBlockAndUpdate(pos.east().above(),Blocks.STONE.defaultBlockState());
         w.send(first,"error");
-        p.setPos(120.5,80,120.5);
+        p.setPos(120.5,ground,120.5);
         w.crate("已落地",CARGO);
         check.bag(false);
         for (int i=2;i<=4;i++) slots.set(i,new ItemStack(Items.STONE,64));
@@ -546,6 +595,13 @@ public class Probe {
         var fresh=foreign.send("inspect|"+guestToken,"crate");
         if (!fresh.text().equals("tacz:taurus943=2")) throw new AssertionError("余货未同步");
         long expires=start+duration+6000;
+        if (timeout) {
+            // 以原呼叫地面计算的截止时刻仍应有 60 刻可领。
+            server.getWorldData().overworldData().setGameTime(start+900+6000);
+            update.invoke(null,server,viewers);
+            foreign.send("inspect|"+fresh.token(),"crate");
+            checkTargets(level,pos,1);
+        }
         // 落地后每 10 刻更新一次可见范围。跨重启的起始时刻不一定是整十刻。
         for (long t=expires-21;t<expires-11;t++) {
             server.getWorldData().overworldData().setGameTime(t);
@@ -579,7 +635,7 @@ public class Probe {
         w.crate("待投放",timeout?"tacz:taurus943=2":"");
         check.bag(true);
         if (displays.values().stream().anyMatch(set->!set.isEmpty())) throw new AssertionError("空投结束后展示残留");
-        System.out.println((timeout?"TIMEOUT":"FLIGHT")+"_OK 160 ticks, public drop, 2 guns, 64 rounds");
+        System.out.println((timeout?"TIMEOUT":"FLIGHT")+"_OK "+duration+" ticks, Y=170 to "+ground+", public drop, 2 guns, 64 rounds");
     }
 
     static void north(MinecraftServer server) throws Exception {

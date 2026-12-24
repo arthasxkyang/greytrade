@@ -6,6 +6,7 @@ import java.util.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
@@ -14,12 +15,18 @@ import net.minecraft.world.phys.Vec3;
 import greytrade.Counter.Page;
 import greytrade.WorldLedger.Flight;
 
-/** 落点只在呼叫时采样。展示与账本分开，展示消失或重复不改变已购数量。 */
+/** 呼叫时只锁定水平位置，服务端检测触地后才允许领取。展示不影响库存。 */
 final class DropService {
     private DropService() {}
     private static final Map<UUID,DropView> active=new HashMap<>();
 
-    private static final int AIR_TICKS=160, RANGE=96;
+    private static final int RANGE=96;
+    private static final Map<UUID,Descent> descending=new HashMap<>();
+    private static final class Descent {
+        final UUID id;
+        long checked, retryAt;
+        Descent(UUID id) { this.id=id; }
+    }
     private static void hide(UUID owner) {
         var scene=active.remove(owner);
         if (scene!=null) scene.close();
@@ -35,6 +42,7 @@ final class DropService {
     static void clear() {
         active.values().forEach(DropView::close);
         active.clear();
+        descending.clear();
     }
     private static void expire(MinecraftServer server,UUID owner,Flight f,long now) {
         hide(owner);
@@ -50,11 +58,61 @@ final class DropService {
     static void tick(MinecraftServer server) {
         if (Trips.book!=null) update(server,server.getPlayerList().getPlayers());
     }
-    // 以账本中的在途箱为准。无人在线、区块未加载时也正常过期，不申请区块加载票。
+    // 没有观众也检查已加载区块。只持有上次检查的进度，不为投放加载或保留区块。
+    private static Flight descend(MinecraftServer server,ServerLevel level,UUID owner,Flight f,long now) {
+        var path=descending.get(owner);
+        if (path==null || !path.id.equals(f.id())) {
+            path=new Descent(f.id());
+            descending.put(owner,path);
+        }
+        if (now<path.retryAt) return null;
+        long elapsed=Math.max(0,now-f.start());
+        int min=level.getMinBuildHeight();
+        var chunk=level.getChunkSource().getChunkNow(f.x()>>4,f.z()>>4);
+        try {
+            if (chunk==null) {
+                hide(owner);
+                // 长期无人加载且早已越过世界底部时兜底退回。卸载本身不算落地。
+                long bottomTick=(long)(f.y()+DropPath.HEIGHT-min)*DropPath.TICKS_PER_BLOCK;
+                if (elapsed<bottomTick+6000) { path.retryAt=now+10; return null; }
+            } else {
+                if (elapsed==path.checked) return f;
+                var touch=DropPath.sweep(f.y(),min,path.checked,elapsed,block->{
+                    var at=new BlockPos(f.x(),block,f.z());
+                    var state=chunk.getBlockState(at);
+                    if (state.isAir()) return Double.NEGATIVE_INFINITY;
+                    var shape=state.getCollisionShape(level,at);
+                    return shape.isEmpty()?Double.NEGATIVE_INFINITY:block+shape.max(Direction.Axis.Y);
+                });
+                if (touch!=null) {
+                    if (!Trips.book.land(owner,f.id(),touch.y(),f.start()+touch.elapsed()))
+                        throw new IllegalStateException("空投落点未确认");
+                    descending.remove(owner);
+                    return Trips.book.flight(owner);
+                }
+                if (DropPath.bottom(f.y(),elapsed)>min) {
+                    path.checked=elapsed;
+                    return f;
+                }
+            }
+            hide(owner);
+            if (Trips.book.recall(owner,f.id(),now)) {
+                descending.remove(owner);
+                var buyer=server.getPlayerList().getPlayer(owner);
+                if (buyer!=null) Trips.tell(buyer,"未找到可用落点，货物已退回待投放清单。");
+            }
+        } catch (IOException | RuntimeException ex) {
+            hide(owner);
+            path.retryAt=now+100;
+            LogUtils.getLogger().error("空投落点未确认，暂停展示与领取，请核查地形与账本",ex);
+        }
+        return null;
+    }
     static void update(MinecraftServer server,List<ServerPlayer> players) {
         var level=server.overworld();
         long now=level.getGameTime();
         var flights=Trips.book.flights();
+        descending.keySet().retainAll(flights.keySet());
         active.entrySet().removeIf(e->{
             var flight=flights.get(e.getKey());
             if (flight!=null && flight.id().equals(e.getValue().id)) return false;
@@ -63,22 +121,26 @@ final class DropService {
         });
         for (var entry:flights.entrySet()) {
             var owner=entry.getKey();
-            var f=entry.getValue();
+            var original=entry.getValue();
+            boolean falling=original.terrain() && original.landedAt()<0;
+            var f=falling?descend(server,level,owner,original,now):original;
+            if (f==null) continue;
             if (f.expired(now)) {
                 // 磁盘故障时限制重试，禁止继续展示或领取。
-                if (now==f.expiresAt() || now%100==0 || active.containsKey(owner)) expire(server,owner,f,now);
+                if (falling || now==f.expiresAt() || now%100==0 || active.containsKey(owner)) expire(server,owner,f,now);
                 continue;
             }
-            boolean arrival=now==f.start()+f.duration();
-            if (!arrival && now!=f.start() && now%(f.landed(now)?10:3)!=0) continue;
+            boolean arrival=f.landed(now) && (falling || now==f.landedAt());
+            if (!arrival && (now-f.start())%(f.landed(now)?10:DropPath.FRAME_TICKS)!=0) continue;
             if (arrival) {
                 var p=server.getPlayerList().getPlayer(owner);
-                if (p!=null) Trips.tell(p,"公开空投已落地 · "+f.x()+" / "+f.y()+" / "+f.z()+" · 右键开箱，5 分钟后回收。");
+                if (p!=null) Trips.tell(p,"公开空投已落地 · "+location(f)+" · 右键开箱，5 分钟后回收。");
             }
             if (!level.dimension().location().toString().equals(f.dimension()) ||
                     level.getChunkSource().getChunkNow(f.x()>>4,f.z()>>4)==null) { hide(owner); continue; }
+            double center=f.landed(now)?f.groundY():Math.min(f.y(),DropPath.bottom(f.y(),now-f.start()));
             var nearby=players.stream().filter(p->p.serverLevel()==level && p.connection.isAcceptingMessages()
-                    && p.distanceToSqr(f.x()+.5,f.y(),f.z()+.5)<RANGE*RANGE).toList();
+                    && p.distanceToSqr(f.x()+.5,center,f.z()+.5)<RANGE*RANGE).toList();
             if (nearby.isEmpty()) { hide(owner); continue; }
             try {
                 active.computeIfAbsent(owner,k->new DropView(level,f)).frame(owner,f,now,nearby);
@@ -109,14 +171,29 @@ final class DropService {
     private static String token(ServerPlayer p,UUID owner,Flight f) {
         return owner+"."+f.id()+"."+p.getStringUUID()+"."+revision(p)+"."+count(f.items())+"."+(f.landed(time(p))?"land":"air");
     }
+    private static String location(Flight f) {
+        double y=f.groundY();
+        String height=y==Math.rint(y)?Integer.toString((int)y):String.format(Locale.ROOT,"%.2f",y);
+        return f.x()+" / "+height+" / "+f.z();
+    }
     private static Page manifest(ServerPlayer p,UUID owner,Flight f,boolean opening) {
         long now=time(p);
-        String location="主世界 "+f.x()+" / "+f.y()+" / "+f.z();
-        long seconds=(f.expiresAt()-now+19)/20;
         boolean landed=f.landed(now);
-        String status=landed?String.format(Locale.ROOT,"公开领取 · %d 分 %02d 秒后回收",seconds/60,seconds%60)
-                            :"降落伞 · 约 "+((f.start()+f.duration()-now+19)/20)+" 秒后落地";
-        String note=landed?"任何人可在 4 格内领取，领空即移除。":"落地后任何人可取，5 分钟后回收余货。";
+        String location=(landed?"落点 ":"呼叫点 ")+location(f);
+        String status,note;
+        if (landed) {
+            long seconds=(f.expiresAt()-now+19)/20;
+            status=String.format(Locale.ROOT,"公开领取 · %d 分 %02d 秒后回收",seconds/60,seconds%60);
+            note="任何人可在 4 格内领取，领空即移除。";
+        } else {
+            long left=f.duration()-(now-f.start());
+            if (!f.terrain()) status="约 "+((left+19)/20)+" 秒后落地";
+            else if (p.getServer().overworld().getChunkSource().getChunkNow(f.x()>>4,f.z()>>4)==null)
+                status="等待落点区块加载";
+            else if (left>0) status="约 "+((left+19)/20)+" 秒到呼叫高度";
+            else status="已到呼叫高度，继续下降";
+            note="接触地面后才能开箱，落地 5 分钟后回收余货。";
+        }
         return new Page(opening?"public_crate":"crate",landed?"已落地":"投放中",contents(f.items()),
                 List.of(location+"  ·  "+status,note),token(p,owner,f),0);
     }
@@ -129,13 +206,13 @@ final class DropService {
             if (Trips.book.flight(owner)!=null) return error("空投余货待核，请联系服主。");
         }
         return new Page("crate","待投放",contents(Trips.book.crate(owner)),
-                List.of("在主世界露天平地呼叫，约 8 秒后落在脚下。",
-                        "落地后任何人可取，5 分钟后余货退回这里。"),pending(p),0);
+                List.of("从上方 90 格处降落，约 45 秒到呼叫高度。",
+                        "地面挖低后会继续下降，触地才可开箱。"),pending(p),0);
     }
     private static String obstacle(ServerPlayer p,Flight f) {
         var level=p.serverLevel();
         if (!level.dimension().location().toString().equals(f.dimension())) return "请返回空投所在维度。";
-        var target=new Vec3(f.x()+.5,f.y()+.5,f.z()+.5);
+        var target=new Vec3(f.x()+.5,f.groundY()+.5,f.z()+.5);
         if (p.position().distanceToSqr(target)>16) return "请回到落点 4 格内领取。";
         if (level.getChunkSource().getChunkNow(f.x()>>4,f.z()>>4)==null || level.clip(new ClipContext(p.getEyePosition(),target,
                 ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,p)).getType()!=HitResult.Type.MISS)
@@ -195,26 +272,27 @@ final class DropService {
         BlockPos pos=p.blockPosition();
         if (p.isPassenger() || p.isFallFlying() || p.isInWaterOrBubble() || !level.getWorldBorder().isWithinBounds(pos)
                 || !level.getBlockState(pos.below()).isFaceSturdy(level,pos.below(),Direction.UP)
-                || !level.isInWorldBounds(pos.above(56)) || !level.canSeeSky(pos))
+                || !level.canSeeSky(pos))
             return error("请到上空开阔的平地呼叫。货物仍在空投箱。");
-        for (int h=0;h<=55;h++) {
+        // 伞顶高出箱底不足五格，建筑高度以上只有客户端展示，不需要放置方块。
+        for (int h=0;h<=DropPath.HEIGHT+4 && pos.getY()+h<level.getMaxBuildHeight();h++) {
             var at=pos.above(h);
             var state=level.getBlockState(at);
             if (!state.getFluidState().isEmpty() || !state.getCollisionShape(level,at).isEmpty())
                 return error("投放路径有遮挡，请移至空地。");
         }
         for (var current:book.flights().values()) {
-            if (current.x()==pos.getX() && current.y()==pos.getY() && current.z()==pos.getZ())
+            if (current.x()==pos.getX() && current.z()==pos.getZ())
                 return error("这里已有空投箱，请换一处空地。");
         }
         try {
             book.dispatch(id,UUID.randomUUID(),book.state(id).account().revision(),level.dimension().location().toString(),
-                    pos.getX(),pos.getY(),pos.getZ(),level.getGameTime(),AIR_TICKS,"chute");
+                    pos.getX(),pos.getY(),pos.getZ(),level.getGameTime(),DropPath.DURATION,"terrain");
         } catch (IOException ex) {
             LogUtils.getLogger().error("投放记录未确认",ex);
             return error("投放记录未确认，请核查账本。");
         }
-        Trips.tell(p,"已呼叫降落伞箱 · "+pos.toShortString()+" · 落地后所有玩家均可右键开箱。");
+        Trips.tell(p,"已呼叫降落伞箱 · "+pos.toShortString()+" · 约 45 秒到呼叫高度，落地后所有玩家均可右键开箱。");
         tick(p.getServer());
         return personal(p);
     }

@@ -7,7 +7,7 @@ const vm = require('node:vm');
 
 const elements = new Map();
 const node = {
-  dataset:{}, setAttribute() {},classList: {add() {}, remove() {}, toggle() {}},
+  dataset:{}, setAttribute(key,value) { this[key]=value; },classList: {add() {}, remove() {}, toggle() {}},
   scrollTop: 0, addEventListener(type,handler) { this['on'+type]=handler; }, focus() {}, scrollIntoView() {},
   showModal() { this.open = true; }, close() { this.open = false; },
 };
@@ -131,7 +131,8 @@ function check() {
     handle('close');handle('sendDrop');assert(!acc.flight);
     handle('crate');handle('sendDrop');
     assert.match(sheet(),/所有玩家/);assert.match(sheet(),/id="silk"/);
-    assert.equal(acc.flight.expires-clock,308000);
+    assert.match(sheet(),/离地 90 格 · 45 秒/);assert.match(sheet(),/模拟下挖 6 格/);
+    assert.equal(acc.flight.expires,undefined);
   }
   order();
   const airborne=acc.flight;
@@ -139,7 +140,7 @@ function check() {
   assert.equal(modal,'crate');assert.equal(acc.flight,airborne);assert.equal(mqty(ak.id),0);
   handle('close');handle('tab','ammo');handle('select',ammo);handle('buy');
   assert.equal(invoice.price,8);handle('confirm');assert.equal(acc.crate[ammo],10);
-  clock+=7999;handle('crate');assert(!acc.flight.landed);assert.match(sheet(),/id="silk"/);
+  clock+=44999;handle('crate');assert(!acc.flight.landed);assert.match(sheet(),/id="silk"/);
   clock++;tickDrop();assert(acc.flight.landed);
   assert.match(sheet(),/公开领取 · 剩余 5:00/);assert.doesNotMatch(sheet(),/id="silk"/);
   assert.match(sheet(),/id="load"/);assert.match(sheet(),/下一箱 · 仅自己可见/);
@@ -153,17 +154,41 @@ function check() {
   assert.equal(mqty(ak.id),1);assert.equal(mqty(ammo),0);
   assert.equal(acc.crate[ammo],10);assert.equal(acc.flight,null);
   assert.doesNotMatch(sheet(),/id="load"|id="silk"|data-do="receive"/);
-  handle('crate');handle('sendDrop');handle('close');clock+=8000;tickDrop();
+  handle('crate');handle('sendDrop');handle('close');clock+=45000;tickDrop();
   assert.equal(modal,'');handle('crate');handle('openDrop');handle('peerPickup');handle('receive');
   assert.equal(acc.peerBag[ammo],10);assert.equal(mqty(ammo),0);
   assert.equal(acc.flight,null);assert.equal(boxCount(),0);assert.doesNotMatch(sheet(),/id="load"/);
+
+  // 中途下挖只移动地面，货箱仍按每秒 2 格下降。直到触地才收伞并开始回收倒计时。
+  order();clock+=20000;tickDrop();assert.equal($('#altitude').textContent,'离地 50 格 · 25 秒');
+  const transform=$('#load').transform;
+  handle('digDrop');assert.equal($('#load').transform,transform);
+  assert.match(sheet(),/离地 56 格 · 28 秒/);assert.match(sheet(),/全程 48 秒/);
+  assert.match(sheet(),/id="pit"/);assert.match(sheet(),/209 \/ 67 \/ 79/);
+  clock+=25000;tickDrop();assert(!acc.flight.landed);assert.equal($('#altitude').textContent,'离地 6 格 · 3 秒');
+  assert.match($('#load').transform,/translate\(160 94\)/);handle('openDrop');assert.equal(modal,'crate');
+  clock+=2999;tickDrop();assert(!acc.flight.landed);assert.equal(acc.flight.expires,undefined);
+  clock++;tickDrop();assert.match(sheet(),/公开领取 · 剩余 5:00/);
+  assert.equal(acc.flight.expires-clock,300000);assert.doesNotMatch(sheet(),/id="silk"|模拟下挖/);
+  assert.match(sheet(),/translate\(160 98\.8\)/);handle('digDrop');assert.equal(acc.flight.depth,6);
+  handle('openDrop');clock+=299999;handle('receive');assert.equal(mqty(ak.id),1);
+
+  order();handle('digDrop');clock+=47000;handle('digDrop');
+  assert.equal(acc.flight.depth,12);assert.match(sheet(),/全程 51 秒/);
+  assert.match(sheet(),/离地 8 格 · 4 秒/);assert.match(sheet(),/209 \/ 61 \/ 79/);
+  handle('close');clock+=3999;handle('crate');assert(!acc.flight.landed);
+  clock++;handle('digDrop');assert(acc.flight.landed);assert.equal(acc.flight.depth,12);
+  handle('close');clock+=299999;handle('crate');assert.match(sheet(),/剩余 0:01/);
+  handle('openDrop');clock++;handle('receive');assert.equal(mqty(ak.id),0);
+  assert.equal(acc.crate[ak.id],1);assert.equal(acc.flight,null);
+  console.log('90 格恒速空投通过。平地 45 秒、下挖 6 格 48 秒、再挖 6 格 51 秒，触地后 5 分钟回收。');
 
   // 公开领取只拿走实际装下的部分。超时与领取同刻时，剩余物品只合并一次。
   order(true);const first={...acc.flight.items};
   const [taken,left]=Object.keys(first).sort();
   handle('close');handle('buy');handle('confirm');
   assert.deepEqual(acc.crate,first);
-  clock+=8000;handle('crate');handle('openDrop');handle('peerPickup');
+  clock+=45000;handle('crate');handle('openDrop');handle('peerPickup');
   assert.deepEqual(acc.peerBag,{[taken]:first[taken]});
   assert.deepEqual(acc.flight.items,{[left]:first[left]});assert.match(sheet(),/其他玩家已领走/);
   handle('close');clock+=299999;handle('crate');handle('openDrop');
@@ -173,10 +198,10 @@ function check() {
   assert.deepEqual(acc.crate,{[taken]:first[taken],[left]:2*first[left]});
   assert.equal(mqty(taken)+mqty(left),0);
   assert.equal(acc.log.filter(row=>row.name==='空投超时退回').length,1);
-  handle('crate');handle('sendDrop');clock+=8000;tickDrop();handle('openDrop');
+  handle('crate');handle('sendDrop');clock+=45000;tickDrop();handle('openDrop');
   handle('expireDrop');handle('expireDrop');handle('receive');
   assert.equal(acc.flight,null);assert.deepEqual(acc.crate,{[taken]:first[taken],[left]:2*first[left]});
-  handle('crate');handle('sendDrop');handle('close');clock+=308001;
+  handle('crate');handle('sendDrop');handle('close');clock+=345001;
   handle('crate');assert.equal(acc.flight,null);assert.match(sheet(),/待投放 · 仅自己可见/);
   assert.deepEqual(acc.crate,{[taken]:first[taken],[left]:2*first[left]});
   assert.equal(acc.log.filter(row=>row.name==='空投超时退回').length,3);
