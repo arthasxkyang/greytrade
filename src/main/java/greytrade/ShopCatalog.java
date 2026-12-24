@@ -5,6 +5,7 @@ import java.io.UncheckedIOException;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 
 /** 客户端只读展示目录。价格、权限、库存和成交以服务端回执为准。 */
 final class ShopCatalog {
@@ -14,6 +15,18 @@ final class ShopCatalog {
                 List<String> fits, boolean available, int iron, int diamond, int permits, int unlock) {
         Item {
             fits = List.copyOf(fits);
+        }
+
+        Item priced(SupplyPrices prices) {
+            var data=prices.data();
+            var q=data.quotes().get(id);
+            var part=data.attachments().get(id);
+            if (q==null && part==null) return this;
+            var bullets=ammo.isEmpty()?null:data.quotes().get(ammo);
+            long amount=part!=null?part.credits():id.equals(Market.PERMIT)?prices.permit():q.price();
+            return new Item(id,tab,name,category,tier,amount,q==null?qty:q.count(),memory,note,source,ammo,
+                bullets==null?rounds:bullets.count(),bullets==null?pack:Math.addExact(amount,bullets.price()),
+                damage,rpm,capacity,pierce,modes,slot,fits,available,iron,diamond,permits,unlock);
         }
 
         static Item parse(String row) {
@@ -49,5 +62,55 @@ final class ShopCatalog {
     static List<Item> all() { return ITEMS; }
     static Item get(String id) { return id == null ? null : BY_ID.get(id); }
 
-    private ShopCatalog() {}
+    enum Payment {
+        MATERIAL("material","仅材料"), MIXED("mixed","材料补 G"), G("g","仅 G");
+        final String code, label;
+        Payment(String code,String label) { this.code=code; this.label=label; }
+    }
+
+    record Estimate(long credits, Map<String,Long> take, boolean enough) {}
+
+    // 每次握手单独建立一份目录。原始商品表只提供名称、图标、枪械参数等静态资料。
+    final SupplyPrices prices;
+    final List<Item> shelf;
+    private final Map<String,Item> goods;
+
+    ShopCatalog(SupplyPrices prices) {
+        this.prices=prices;
+        if (prices==null) { shelf=ITEMS; goods=BY_ID; return; }
+        var synced=new LinkedHashMap<String,Item>();
+        for (Item item:ITEMS) synced.put(item.id(),item.priced(prices));
+        shelf=List.copyOf(synced.values());
+        goods=Map.copyOf(synced);
+    }
+
+    static ShopCatalog sync(Counter.Page hello) throws IOException {
+        if (!"hello".equals(hello.type())) throw new IOException("未收到商店目录");
+        var prices=SupplyPrices.parse(hello.text(),BundledCatalog.load());
+        if (!Long.toString(prices.version()).equals(hello.title())) throw new IOException("商店报价版本不符");
+        return new ShopCatalog(prices);
+    }
+
+    Item product(String key) {
+        return goods.get(key.startsWith("kit:")?key.substring(4).replaceFirst("/",":"):key);
+    }
+
+    Estimate estimate(String key,Payment mode,Map<String,Long> inventory) {
+        var gun=product(key);
+        if (!gun.tab().equals("枪械")) throw new IllegalArgumentException("请选择枪械");
+        boolean kit=key.startsWith("kit:");
+        if (mode==Payment.G) return new Estimate(kit?gun.pack():gun.price(),Map.of(),true);
+        long credits=kit?Math.subtractExact(gun.pack(),gun.price()):0;
+        var take=new TreeMap<String,Long>();
+        boolean enough=true;
+        for (var e:prices.recipe(gun.id()).entrySet()) {
+            var id=e.getKey();
+            long n=Math.min(e.getValue(),inventory.getOrDefault(id,0L));
+            if (n>0) take.put(id,n);
+            long shortfall=e.getValue()-n;
+            if (mode==Payment.MIXED) credits=Math.addExact(credits,Math.multiplyExact(shortfall,prices.unit(id)));
+            else if (shortfall>0) enough=false;
+        }
+        return new Estimate(credits,Map.copyOf(take),enough);
+    }
 }

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data:; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>归航贸易 · 三店与空投</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="ui.css">
+</head>
+<body>
+<div id="app">
+  <header id="head"></header>
+  <main>
+    <section class="store" aria-label="商品目录">
+      <div id="portrait"></div>
+      <div class="browse">
+        <div id="filters" role="navigation" aria-label="商店分类"></div>
+        <div class="goodsPane">
+          <div id="tools"></div>
+          <div id="receipt" role="status"></div>
+          <section id="rack" tabindex="-1" aria-label="商品列表"></section>
+        </div>
+      </div>
+    </section>
+    <aside id="detail" aria-label="商品详情"></aside>
+  </main>
+  <footer id="foot"></footer>
+</div>
+<dialog id="sheet" aria-labelledby="sheetTitle"></dialog>
+<div id="toast" role="status"></div>
+<script src="catalog.js"></script>
+<script src="art.js"></script>
+<script src="weapons.js"></script>
+<script src="supply.js"></script>
+<script src="shop.js"></script>
+</body>
+</html>

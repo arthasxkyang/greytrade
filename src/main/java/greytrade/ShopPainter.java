@@ -125,6 +125,10 @@ final class ShopPainter {
         RenderSystem.disableBlend();
     }
     void icon(String file,int x,int y,int size,int tint){
+        if(file.equals("crate")){
+            if(models.draw(g,"minecraft:chest",x-2,y-2,size+4))return;
+            file="grey";
+        }
         int color=switch(file){
             case "grey","north","tech","bag","gold","saved"->WHITE;
             default->tint;

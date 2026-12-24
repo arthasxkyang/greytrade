@@ -1,0 +1,277 @@
+kind	id	count	price	materials	name
+GOODS	minecraft:iron_ingot	8	8		铁锭
+GOODS	minecraft:copper_ingot	12	12		铜锭
+GOODS	create:zinc_ingot	2	14		锌锭
+GOODS	minecraft:gold_ingot	2	32		金锭
+GOODS	minecraft:diamond	1	40		钻石
+GOODS	minecraft:lapis_lazuli	12	9		青金石
+GOODS	minecraft:redstone	16	8		红石粉
+GOODS	minecraft:amethyst_shard	8	10		紫水晶碎片
+GOODS	minecraft:coal	16	8		煤炭
+GOODS	minecraft:andesite	32	6		安山岩
+GOODS	create:andesite_alloy	8	10		安山合金
+GOODS	create:brass_ingot	4	16		黄铜锭
+GOODS	create:iron_sheet	8	10		铁板
+GOODS	create:copper_sheet	8	10		铜板
+GOODS	create:brass_sheet	4	18		黄铜板
+GOODS	create:shaft	16	7		传动杆
+GOODS	create:cogwheel	8	8		齿轮
+GOODS	create:polished_rose_quartz	2	14		磨制玫瑰石英
+GOODS	create:electron_tube	2	16		电子管
+GOODS	create:precision_mechanism	1	28		精密构件
+GOODS	create:sturdy_sheet	2	24		坚固板
+GOODS	minecraft:oak_log	16	8		橡木原木
+GOODS	minecraft:white_wool	16	10		白色羊毛
+GOODS	minecraft:glass	16	5		玻璃
+GOODS	minecraft:slime_ball	8	12		黏液球
+GOODS	minecraft:leather	8	12		皮革
+GOODS	minecraft:dried_kelp	12	6		干海带
+GOODS	create:white_sail	8	9		风帆
+GOODS	aeronautics:wooden_propeller	4	14		木制螺旋桨
+GOODS	aeronautics:propeller_bearing	1	12		螺旋桨轴承
+GOODS	create:track	32	16		列车轨道
+GOODS	minecraft:gunpowder	8	8		火药
+GOODS	minecraft:paper	32	5		纸
+GOODS	minecraft:string	16	6		线
+GOODS	createbigcannons:cast_iron_ingot	4	10		铸铁锭
+GOODS	createbigcannons:steel_ingot	4	20		钢锭
+GOODS	createbigcannons:guncotton	4	16		火棉
+GOODS	minecraft:quartz	8	12		下界石英
+GOODS	minecraft:glowstone_dust	8	12		荧石粉
+GOODS	minecraft:soul_sand	8	12		灵魂沙
+GOODS	minecraft:nether_wart	4	18		下界疣
+GOODS	minecraft:magma_cream	4	18		岩浆膏
+GOODS	minecraft:blaze_rod	1	30		烈焰棒
+GOODS	minecraft:ghast_tear	1	48		恶魂之泪
+GOODS	minecraft:ender_pearl	2	24		末影珍珠
+GOODS	minecraft:crying_obsidian	2	24		哭泣的黑曜石
+GOODS	minecraft:netherite_scrap	1	180		下界合金碎片
+GOODS	greytrade:northern_permit	1	300		北方兵器军火贸易许可
+AMMO	create_armorer:40mmhe	2	96		40mm 高爆弹
+AMMO	create_armorer:gas_pistol_ammo	30	11		气动手枪弹
+AMMO	create_armorer:gernade	4	23		气动榴弹
+AMMO	create_armorer:rbapb	10	8		凸缘钝头穿甲弹
+AMMO	create_armorer:slap	30	15		次口径脱壳穿甲弹
+AMMO	tacz:12g	12	45		12 号口径霰弹
+AMMO	tacz:22wmr	32	6		.22 温彻斯特 马格南 手枪弹
+AMMO	tacz:308	30	41		.308 温彻斯特 步枪弹
+AMMO	tacz:30_06	12	19		.30-06 春田 步枪弹
+AMMO	tacz:338	6	23		.338 拉普马格南 狙击弹
+AMMO	tacz:357mag	18	21		.357 马格南 手枪弹
+AMMO	tacz:40mm	3	38		40mm 榴弹
+AMMO	tacz:45_70	12	26		.45-70“政府”步枪弹
+AMMO	tacz:45acp	24	17		.45 ACP 手枪弹
+AMMO	tacz:500mag	8	30		.500 马格南 手枪弹
+AMMO	tacz:50ae	12	26		.50 AE 手枪弹
+AMMO	tacz:50bmg	5	68		.50 BMG 狙击弹
+AMMO	tacz:556x45	30	23		5.56x45mm 步枪弹
+AMMO	tacz:57x28	36	30		5.7x28mm 穿甲弹
+AMMO	tacz:58x42	30	26		5.8x42mm 步枪弹
+AMMO	tacz:762x39	30	28		7.62x39mm 步枪弹
+AMMO	tacz:792x57	12	13		8mm 毛瑟 步枪弹
+AMMO	tacz:9mm	30	13		9mm 手枪弹
+AMMO	tacz:rpg_rocket	2	77		RPG-7 火箭弹
+GUN	tacz:taurus943	1	-	minecraft:iron_ingot=8,createbigcannons:steel_ingot=4,create:brass_ingot=2	.22 943型 左轮手枪
+GUN	tacz:glock_17	1	-	minecraft:iron_ingot=12,createbigcannons:steel_ingot=8,create:electron_tube=1	格洛克 17 手枪
+GUN	tacz:m9a4	1	-	minecraft:iron_ingot=12,createbigcannons:steel_ingot=4,create:brass_ingot=4,create:sturdy_sheet=1	伯莱塔 M9A4 手枪
+GUN	1001:m1911	1	-	minecraft:iron_ingot=12,create:brass_ingot=8,create:cogwheel=4,create:sturdy_sheet=2	【机械动力】活塞手枪
+GUN	1001:m1911_a	1	-	minecraft:iron_ingot=8,create:brass_ingot=8,create:cogwheel=4,create:precision_mechanism=1	【安山科技】活塞手枪
+GUN	tacz:m1911	1	-	minecraft:iron_ingot=8,createbigcannons:steel_ingot=8,create:brass_ingot=3,create:sturdy_sheet=2	M1911 手枪
+GUN	create_armorer:pistol_revolver_torque	1	-	minecraft:iron_ingot=12,create:brass_ingot=6,create:cogwheel=4,create:precision_mechanism=2	“扭矩” 转轮手枪
+GUN	tacz:rhino357	1	-	minecraft:iron_ingot=12,createbigcannons:steel_ingot=12,create:brass_ingot=3,create:precision_mechanism=1,minecraft:gold_ingot=1	.357 犀牛 左轮手枪
+GUN	tacz:p320	1	-	minecraft:iron_ingot=12,createbigcannons:steel_ingot=12,create:electron_tube=2,create:precision_mechanism=2	P320 手枪
+GUN	tacz:hk_mk23	1	-	minecraft:iron_ingot=16,createbigcannons:steel_ingot=8,create:brass_ingot=4,create:precision_mechanism=3	MK23 进攻手枪
+GUN	tacz:cz75	1	-	minecraft:iron_ingot=12,createbigcannons:steel_ingot=12,create:electron_tube=5,create:precision_mechanism=2	CZ 75 自动手枪
+GUN	tacz:b93r	1	-	minecraft:iron_ingot=12,createbigcannons:steel_ingot=8,create:brass_ingot=4,create:precision_mechanism=4	B93R 冲锋手枪
+GUN	tacz:deagle_golden	1	-	minecraft:iron_ingot=8,createbigcannons:steel_ingot=8,minecraft:gold_ingot=8,create:precision_mechanism=1	.357 黄金沙漠之鹰
+GUN	tacz:deagle	1	-	minecraft:iron_ingot=16,createbigcannons:steel_ingot=16,create:precision_mechanism=3,create:sturdy_sheet=3,minecraft:diamond=1	.50 沙漠之鹰
+GUN	tacz:timeless50	1	-	minecraft:iron_ingot=12,createbigcannons:steel_ingot=16,create:electron_tube=4,create:precision_mechanism=4,minecraft:gold_ingot=3	永恒 .50 Z型
+GUN	tacz:lonetrail	1	-	minecraft:iron_ingot=12,createbigcannons:steel_ingot=8,create:precision_mechanism=4,create:sturdy_sheet=8,minecraft:diamond=1	.30-06 孤星 手炮
+GUN	create_armorer:pistol_auto_stress	1	-	minecraft:iron_ingot=16,create:brass_ingot=8,create:cogwheel=8,create:precision_mechanism=6,minecraft:gold_ingot=7	“应力” 自动手枪
+GUN	tacz:taurus500	1	-	minecraft:iron_ingot=20,createbigcannons:steel_ingot=24,create:precision_mechanism=10,create:sturdy_sheet=5,minecraft:diamond=4	金牛座 “狂暴猎手” 手炮
+GUN	tacz:db_short	1	-	minecraft:iron_ingot=16,createbigcannons:steel_ingot=8,create:brass_ingot=4,create:sturdy_sheet=2	DB-2 杜林人
+GUN	tacz:db_long	1	-	minecraft:iron_ingot=20,createbigcannons:steel_ingot=8,create:brass_ingot=8,create:sturdy_sheet=2	DB-4 乌萨斯
+GUN	create_armorer:shotgun_db_stone	1	-	minecraft:iron_ingot=16,create:brass_ingot=6,create:cogwheel=8,create:precision_mechanism=2,create:sturdy_sheet=2	“磐石” 双管霰弹枪
+GUN	create_armorer:shotgun_pump_bearing	1	-	minecraft:iron_ingot=16,create:brass_ingot=8,create:cogwheel=8,create:precision_mechanism=3,create:sturdy_sheet=3	“轴承” 泵动式霰弹枪
+GUN	tacz:m870	1	-	minecraft:iron_ingot=16,createbigcannons:steel_ingot=12,create:brass_ingot=5,create:precision_mechanism=2,create:sturdy_sheet=4	M870 霰弹枪
+GUN	tacz:m1014	1	-	minecraft:iron_ingot=16,createbigcannons:steel_ingot=16,create:electron_tube=6,create:precision_mechanism=3,create:sturdy_sheet=2	M1014 战斗霰弹枪
+GUN	1001:m870	1	-	minecraft:iron_ingot=16,create:brass_ingot=13,create:cogwheel=8,create:precision_mechanism=7,create:sturdy_sheet=8	【机械动力】石磨霰弹枪
+GUN	1001:m870_a	1	-	minecraft:iron_ingot=24,create:brass_ingot=16,create:cogwheel=8,create:precision_mechanism=8,create:sturdy_sheet=4	【安山科技】石磨霰弹枪
+GUN	tacz:aa12	1	-	minecraft:iron_ingot=20,createbigcannons:steel_ingot=24,create:brass_ingot=15,create:precision_mechanism=5,create:sturdy_sheet=5	AA12 霰弹枪
+GUN	tacz:spas_12	1	-	minecraft:iron_ingot=24,createbigcannons:steel_ingot=24,create:precision_mechanism=6,create:sturdy_sheet=8,minecraft:diamond=1	SPAS-12 多功能霰弹枪
+GUN	tacz:uzi	1	-	minecraft:iron_ingot=12,createbigcannons:steel_ingot=8,create:brass_ingot=3,create:electron_tube=4,create:precision_mechanism=2	乌兹冲锋枪
+GUN	tacz:hk_mp5a5	1	-	minecraft:iron_ingot=16,createbigcannons:steel_ingot=12,create:electron_tube=3,create:precision_mechanism=3	MP5A5 冲锋枪
+GUN	tacz:ump45	1	-	minecraft:iron_ingot=16,createbigcannons:steel_ingot=16,create:electron_tube=6,create:precision_mechanism=4	UMP45 冲锋枪
+GUN	create_armorer:smg_auto_crank	1	-	minecraft:iron_ingot=16,create:brass_ingot=12,create:cogwheel=12,create:electron_tube=6,create:precision_mechanism=7	“曲柄” 冲锋枪
+GUN	tacz:vector45	1	-	minecraft:iron_ingot=16,createbigcannons:steel_ingot=16,create:electron_tube=7,create:precision_mechanism=8,minecraft:diamond=2	维克托 冲锋枪
+GUN	tacz:p90	1	-	minecraft:iron_ingot=20,createbigcannons:steel_ingot=20,create:electron_tube=8,create:precision_mechanism=10,minecraft:diamond=1	P90 冲锋枪
+GUN	tacz:springfield1873	1	-	minecraft:iron_ingot=16,createbigcannons:steel_ingot=8,create:brass_ingot=6	春田 1873 活门步枪
+GUN	create_armorer:sniper_semi_clockwork	1	-	minecraft:iron_ingot=16,create:brass_ingot=11,create:cogwheel=8,create:precision_mechanism=2,create:polished_rose_quartz=8	“发条” 转轮狙击步枪
+GUN	create_armorer:sniper_semi_m1	1	-	minecraft:iron_ingot=16,createbigcannons:steel_ingot=8,create:brass_ingot=5,create:precision_mechanism=3,create:polished_rose_quartz=8	“经典 M1” 半自动步枪
+GUN	tacz:kar98	1	-	minecraft:iron_ingot=20,createbigcannons:steel_ingot=16,create:precision_mechanism=4,create:polished_rose_quartz=8,minecraft:gold_ingot=2	毛瑟 KAR98K 制式步枪
+GUN	tacz:m700	1	-	minecraft:iron_ingot=24,createbigcannons:steel_ingot=16,create:precision_mechanism=5,create:polished_rose_quartz=8,create:sturdy_sheet=3	M700 狙击步枪
+GUN	1001:ai_awp	1	-	minecraft:iron_ingot=24,create:cogwheel=16,create:precision_mechanism=12,create:polished_rose_quartz=8,create:sturdy_sheet=14	【机械动力】锻锤狙击步枪
+GUN	1001:ai_awp_a	1	-	minecraft:iron_ingot=24,create:cogwheel=24,create:precision_mechanism=10,create:polished_rose_quartz=16,minecraft:diamond=4	【安山科技】锻锤狙击步枪
+GUN	tacz:ai_awp	1	-	minecraft:iron_ingot=24,createbigcannons:steel_ingot=24,create:precision_mechanism=10,create:polished_rose_quartz=8,minecraft:diamond=3	精密国际 AWM 狙击步枪
+GUN	tacz:m95	1	-	minecraft:iron_ingot=32,createbigcannons:steel_ingot=32,create:precision_mechanism=18,create:sturdy_sheet=12,minecraft:netherite_scrap=2	M95 .50口径反器材步枪
+GUN	tacz:m107	1	-	minecraft:iron_ingot=32,createbigcannons:steel_ingot=40,create:precision_mechanism=20,create:sturdy_sheet=14,minecraft:netherite_scrap=2	M107 .50口径反器材步枪
+GUN	tacz:sks_tactical	1	-	minecraft:iron_ingot=16,createbigcannons:steel_ingot=12,create:brass_ingot=6,create:precision_mechanism=2,create:sturdy_sheet=1	SKS 战术步枪
+GUN	tacz:m16a4	1	-	minecraft:iron_ingot=16,createbigcannons:steel_ingot=16,create:brass_ingot=7,create:precision_mechanism=3	M16A4 制式步枪
+GUN	tacz:m4a1	1	-	minecraft:iron_ingot=16,createbigcannons:steel_ingot=16,create:brass_ingot=4,create:precision_mechanism=4	M4A1 卡宾枪
+GUN	1001:scar_l	1	-	minecraft:iron_ingot=16,create:brass_ingot=12,create:cogwheel=8,create:precision_mechanism=6	【机械动力】铁路轻型突击步枪
+GUN	1001:scar_l_a	1	-	minecraft:iron_ingot=20,create:brass_ingot=8,create:cogwheel=12,create:precision_mechanism=5,create:sturdy_sheet=3	【安山科技】铁路轻型突击步枪
+GUN	tacz:scar_l	1	-	minecraft:iron_ingot=20,createbigcannons:steel_ingot=16,create:brass_ingot=7,create:precision_mechanism=4	SCAR-L 突击步枪
+GUN	tacz:type_81	1	-	minecraft:iron_ingot=20,createbigcannons:steel_ingot=16,create:brass_ingot=6,create:precision_mechanism=4,create:sturdy_sheet=1	81-1式 制式步枪
+GUN	tacz:aug	1	-	minecraft:iron_ingot=16,createbigcannons:steel_ingot=16,create:electron_tube=3,create:precision_mechanism=5	AUG 突击步枪
+GUN	1001:mk18	1	-	minecraft:iron_ingot=16,create:brass_ingot=11,create:cogwheel=12,create:precision_mechanism=6,create:electron_tube=7	【机械动力】游骑兵-18突击步枪
+GUN	1001:mk18_a	1	-	minecraft:iron_ingot=24,create:brass_ingot=10,create:cogwheel=8,create:precision_mechanism=5,create:sturdy_sheet=7	【安山科技】游骑兵-18突击步枪
+GUN	tacz:ak47	1	-	minecraft:iron_ingot=24,createbigcannons:steel_ingot=16,create:brass_ingot=8,create:precision_mechanism=4,minecraft:gold_ingot=3	AKM 突击步枪
+GUN	tacz:g36k	1	-	minecraft:iron_ingot=16,createbigcannons:steel_ingot=16,create:electron_tube=4,create:precision_mechanism=5,minecraft:diamond=1	G36K 突击步枪
+GUN	tacz:m16a1	1	-	minecraft:iron_ingot=24,createbigcannons:steel_ingot=20,create:brass_ingot=8,create:precision_mechanism=6	M16A1 制式步枪
+GUN	create_armorer:rifle_assult_crane	1	-	minecraft:iron_ingot=16,create:brass_ingot=10,create:cogwheel=12,create:precision_mechanism=7,create:sturdy_sheet=6	“起重机” 突击步枪
+GUN	create_armorer:rifle_assult_roller	1	-	minecraft:iron_ingot=20,create:brass_ingot=8,create:cogwheel=16,create:precision_mechanism=8,create:sturdy_sheet=5	“辊压机” 突击步枪
+GUN	tacz:qbz_95	1	-	minecraft:iron_ingot=24,createbigcannons:steel_ingot=16,create:electron_tube=7,create:precision_mechanism=6,minecraft:gold_ingot=3	95式 “长弓” 突击步枪
+GUN	tacz:hk416d	1	-	minecraft:iron_ingot=24,createbigcannons:steel_ingot=16,create:electron_tube=4,create:precision_mechanism=8,minecraft:diamond=1	HK-416A5 突击步枪
+GUN	tacz:qbz_191	1	-	minecraft:iron_ingot=24,createbigcannons:steel_ingot=20,create:electron_tube=6,create:precision_mechanism=8,minecraft:diamond=2	191式 突击步枪
+GUN	tacz:spr15hb	1	-	minecraft:iron_ingot=24,createbigcannons:steel_ingot=24,create:precision_mechanism=8,create:polished_rose_quartz=8,minecraft:diamond=2	SPR-15 HB “射手座” 反狙击步枪
+GUN	tacz:fn_fal	1	-	minecraft:iron_ingot=24,createbigcannons:steel_ingot=24,create:brass_ingot=12,create:precision_mechanism=10,minecraft:gold_ingot=4	FN FAL 战斗步枪
+GUN	tacz:hk_g3	1	-	minecraft:iron_ingot=24,createbigcannons:steel_ingot=24,create:precision_mechanism=10,create:sturdy_sheet=8,minecraft:diamond=1	G3 战斗步枪
+GUN	1001:scar_h	1	-	minecraft:iron_ingot=24,create:brass_ingot=12,create:cogwheel=12,create:precision_mechanism=15,create:sturdy_sheet=8	【机械动力】列车头战斗步枪
+GUN	1001:scar_h_a	1	-	minecraft:iron_ingot=24,create:brass_ingot=16,create:cogwheel=16,create:precision_mechanism=12,minecraft:diamond=4	【安山科技】列车头战斗步枪
+GUN	tacz:scar_h	1	-	minecraft:iron_ingot=24,createbigcannons:steel_ingot=24,create:precision_mechanism=12,create:sturdy_sheet=10	SCAR-H 战斗步枪
+GUN	tacz:mk14	1	-	minecraft:iron_ingot=28,createbigcannons:steel_ingot=24,create:electron_tube=8,create:precision_mechanism=8,minecraft:diamond=5	MK14 EBR 精确射手步枪
+GUN	tacz:rpk	1	-	minecraft:iron_ingot=24,createbigcannons:steel_ingot=20,create:brass_ingot=8,create:precision_mechanism=4,create:sturdy_sheet=7	RPK 轻机枪
+GUN	tacz:m249	1	-	minecraft:iron_ingot=28,createbigcannons:steel_ingot=24,create:brass_ingot=12,create:precision_mechanism=5,create:sturdy_sheet=6	M249 机枪
+GUN	create_armorer:mg_platemag_flywheel	1	-	minecraft:iron_ingot=32,create:brass_ingot=24,create:cogwheel=16,create:precision_mechanism=12,create:sturdy_sheet=12	“飞轮” 通用机枪
+GUN	tacz:fn_evolys	1	-	minecraft:iron_ingot=32,createbigcannons:steel_ingot=32,create:precision_mechanism=13,create:sturdy_sheet=10,minecraft:diamond=2	FN EVOLYS 机枪
+GUN	tacz:minigun	1	-	minecraft:iron_ingot=40,createbigcannons:steel_ingot=48,create:precision_mechanism=20,create:sturdy_sheet=15,minecraft:netherite_scrap=5	M134 转管机枪
+GUN	tacz:m320	1	-	minecraft:iron_ingot=24,createbigcannons:steel_ingot=24,create:precision_mechanism=6,create:sturdy_sheet=8,createbigcannons:guncotton=10	M320 榴弹发射器
+GUN	create_armorer:gl_revolver_devastator	1	-	minecraft:iron_ingot=28,createbigcannons:steel_ingot=32,create:precision_mechanism=10,create:sturdy_sheet=13,createbigcannons:guncotton=14	“爆裂者” 榴弹发射器
+GUN	tacz:rpg7	1	-	minecraft:iron_ingot=32,createbigcannons:steel_ingot=36,create:precision_mechanism=12,create:sturdy_sheet=14,createbigcannons:guncotton=16	RPG-7 火箭筒
+GUN	create_armorer:cannon_40mm_salamander	1	-	minecraft:iron_ingot=32,createbigcannons:steel_ingot=40,create:precision_mechanism=20,create:sturdy_sheet=24,minecraft:netherite_scrap=2	“火蜥蜴” 肩扛式 40mm 野战炮
+PART	create_armorer:sight_simple	1	16		简易机械瞄具
+PART	tacz:sight_okp7	1	16		OKP-7 反射式瞄具
+PART	1001:sight_coyote	1	20		反射红点瞄具
+PART	create_armorer:sight_standard	1	20		标准镜头
+PART	tacz:sight_coyote	1	20		Coyote 红点瞄准镜
+PART	tacz:sight_p90	1	20		P90 内置瞄具
+PART	1001:scope_create2x	1	24		光学2x瞄具
+PART	tacz:sight_deltapoint_pistol	1	24		DeltaPoint 反射式瞄具
+PART	tacz:sight_deltapoint_rifle	1	24		DeltaPoint 增高 反射式瞄具
+PART	tacz:sight_fastfire_pistol	1	24		FastFire 反射式瞄具
+PART	tacz:sight_fastfire_rifle	1	24		FastFire 增高 反射式瞄具
+PART	tacz:sight_srs_02	1	28		SRS-02 反射式瞄具
+PART	tacz:sight_t1	1	28		T1封闭式红点瞄具
+PART	tacz:sight_t2	1	28		T2封闭式红点瞄具
+PART	tacz:sight_uh1	1	28		UH-1全息瞄具
+PART	tacz:sight_552	1	32		EOTECH 552全息瞄具
+PART	tacz:sight_exp3	1	32		EXP3全息瞄具
+PART	tacz:sight_sro_dot	1	32		SRO 微型红点瞄具
+PART	create_armorer:sight_reflex	1	36		反射式瞄准镜
+PART	tacz:sight_rmr_dot	1	36		RMR迷你红点瞄具
+PART	tacz:scope_aug_default	1	40		AUG 内置瞄具
+PART	tacz:scope_retro_2x	1	40		3x 光学瞄具“复古”
+PART	tacz:scope_acog_ta31	1	48		TA31 2x 先进战斗光学瞄具
+PART	tacz:sight_acro_pistol	1	48		ACRO P-1 反射式瞄具
+PART	tacz:sight_pk06_pistol	1	48		PK06 反射式瞄具
+PART	tacz:sight_pk06_rifle	1	48		PK06 增高 反射式瞄具
+PART	tacz:scope_98k	1	52		毛瑟 4x 光学瞄具
+PART	tacz:scope_qmk152	1	52		QMK-152 3x 白光瞄准镜
+PART	tacz:sight_acro_rifle	1	52		ACRO P-1 增高 反射式瞄具
+PART	tacz:scope_contender	1	56		竞技者 4x 光学瞄具
+PART	1001:scope_create3x	1	60		标准1-4倍变倍瞄具
+PART	create_armorer:sight_medium_distance	1	60		中距镜头
+PART	tacz:scope_elcan_4x	1	68		埃尔坎 4x 光学瞄具
+PART	tacz:scope_1873_6x	1	72		老式 春田神射手瞄具
+PART	tacz:scope_hamr	1	72		HAMR 3x 组合式光学瞄具
+PART	tacz:scope_lpvo_1_6	1	96		LPVO 1-6倍瞄具
+PART	create_armorer:scope_telephoto	1	112		长焦镜头
+PART	1001:scope_create8x	1	120		标准4-8倍变倍瞄具
+PART	tacz:scope_standard_8x	1	128		斥候 4-10x 光学瞄具
+PART	tacz:scope_vudu	1	128		巫毒 1-6x 组合式精确瞄具
+PART	tacz:scope_mk5hd	1	320		Mark 5 HD 5-25x 组合式光学瞄具
+PART	tacz:bayonet_6h3	1	32		6H3 刺刀
+PART	tacz:bayonet_m9	1	36		M9 刺刀
+PART	1001:muzzle_choke_sg	1	40		扼流器 · 1001
+PART	tacz:muzzle_choke_sg	1	40		扼流器
+PART	tacz:muzzle_brake_cthulhu	1	52		克苏鲁 K7 制退器
+PART	tacz:muzzle_brake_cyclone_d2	1	56		气旋 D2 枪口制退器
+PART	tacz:muzzle_brake_trex	1	60		霸王龙 重型制退器
+PART	tacz:muzzle_silencer_mirage	1	60		幻象 手枪消音器
+PART	tacz:muzzle_brake_pioneer	1	64		先锋 A3 制退器
+PART	tacz:muzzle_compensator_trident	1	64		风暴 三叉戟 枪口补偿器
+PART	tacz:muzzle_brake_mastiff_sg	1	68		獒犬 制退器
+PART	tacz:muzzle_silencer_ptilopsis	1	68		PO-2 “白面鸮” 手枪消音器
+PART	create_armorer:muzzle_refit_energy_blade	1	72		原子分解机改装：能量刀刃
+PART	create_armorer:muzzle_refit_iron_spike	1	72		扳手改装：铁制攻击头
+PART	create_armorer:muzzle_refit_brass_retractor	1	76		“轴承”改装：黄铜收束器
+PART	tacz:muzzle_silencer_phantom_s1	1	76		幽影 S1 消音器
+PART	tacz:deagle_golden_long_barrel	1	80		.357 黄金沙漠之鹰加长枪管
+PART	tacz:muzzle_silencer_knight_qd	1	80		骑士快拆消音器
+PART	tacz:muzzle_silencer_ursus	1	80		乌萨斯制式消音器
+PART	tacz:muzzle_silencer_sg	1	128		12号口径消音器
+PART	1001:muzzle_silencer_wraith	1	136		幽灵 手枪消音器 · 1001
+PART	tacz:muzzle_silencer_wraith	1	136		幽灵 手枪消音器
+PART	create_armorer:muzzle_refit_bigger_cylinder	1	144		“飞轮”改装：大号气缸
+PART	create_armorer:muzzle_refit_lava_perfusion_bottle	1	152		“起重机”改装：岩浆灌注瓶
+PART	create_armorer:muzzle_refit_ap_grenade	1	176		“爆裂者”改装：穿甲弹头
+PART	tacz:muzzle_brake_timeless50	1	176		永恒 .50口径制退器
+PART	create_armorer:refit_blasting_protocol	1	192		“火蜥蜴”改装：爆破协议
+PART	tacz:muzzle_silencer_vulture	1	280		秃鹫.50口径消音器
+PART	tacz:grip_td	1	24		TD 骷髅斜握把
+PART	1001:grip_cobra	1	28		SI 三角阻手 · 1001
+PART	tacz:grip_cobra	1	28		SI 三角阻手
+PART	tacz:grip_magpul_afg_2	1	28		塔伦 AFG2 阻手
+PART	tacz:grip_rk0	1	32		RK-0 垂直握把
+PART	create_armorer:grip_wooden	1	36		木质握把
+PART	tacz:grip_osovets_black	1	36		P-2 战术垂直握把
+PART	tacz:grip_rk6	1	36		RK-6 轻型阻手
+PART	create_armorer:grip_shaft	1	48		传动轴斜握把
+PART	tacz:grip_vertical_talon	1	48		塔伦 SG2 前握把
+PART	tacz:grip_cqr	1	60		CQR 战术握把
+PART	tacz:grip_se_5	1	64		SE-5 斜握把
+PART	tacz:grip_vertical_military	1	68		名驹 军用制式握把
+PART	tacz:grip_rk1_b25u	1	76		RK-1 斜握把
+PART	create_armorer:grip_gantry_shaft	1	120		起重机杆握把
+PART	tacz:grip_vertical_ranger	1	120		科赫 游骑兵重型握把
+PART	tacz:stock_m4ss	1	24		M4SS 战术枪托
+PART	tacz:oem_stock_light	1	28		原厂轻型枪托
+PART	tacz:stock_carbon_bone_c5	1	28		碳骨 C5 轻型枪托
+PART	tacz:stock_moe	1	32		MOE 轻型枪托
+PART	tacz:stock_ripstock	1	36		RS 超轻型枪托
+PART	tacz:stock_sba3	1	40		SBA3 枪托
+PART	tacz:stock_ak12	1	52		伊兹玛什 战术枪托
+PART	1001:stock_tactical_spas_12	1	56		弗兰基 战术枪托 · 1001
+PART	tacz:stock_tactical_spas_12	1	56		弗兰基 战术枪托
+PART	tacz:oem_stock_tactical	1	60		原厂战术枪托
+PART	tacz:stock_hk_slim_line	1	64		KS 战术枪托
+PART	tacz:stock_tactical_ar	1	64		CTR战术枪托
+PART	tacz:oem_stock_heavy	1	72		原厂重型枪托
+PART	tacz:stock_heavy_spas_12	1	72		弗兰基 重型枪托
+PART	tacz:stock_militech_b5	1	240		军科 B5 战术枪托
+PART	tacz:laser_nightstick	1	32		夜槌 便携式激光指示器
+PART	tacz:laser_peq15	1	52		PEQ-15 激光指示器
+PART	1001:laser_compact	1	56		米利泰克 小型激光指示器 · 1001
+PART	tacz:laser_compact	1	56		米利泰克 小型激光指示器
+PART	tacz:laser_lopro	1	112		低姿战术激光指示器
+PART	tacz:laser_peq6	1	136		PEQ6 集成激光瞄准模块
+PART	tacz:light_extended_mag_1	1	28		轻型弹药扩容弹匣 · Ⅰ
+PART	create_armorer:extended_mag_ca_1	1	32		安山合金弹匣
+PART	tacz:extended_mag_1	1	32		重型弹药扩容弹匣 · Ⅰ
+PART	tacz:shotgun_extended_mag_1	1	32		霰弹弹药扩容弹匣 · Ⅰ
+PART	tacz:sniper_extended_mag_1	1	36		狙击弹药扩容弹匣 · Ⅰ
+PART	tacz:light_extended_mag_2	1	48		轻型弹药扩容弹匣 · Ⅱ
+PART	create_armorer:extended_mag_ca_2	1	56		铜制弹匣
+PART	tacz:extended_mag_2	1	56		重型弹药扩容弹匣 · Ⅱ
+PART	tacz:shotgun_extended_mag_2	1	56		霰弹弹药扩容弹匣 · Ⅱ
+PART	tacz:sniper_extended_mag_2	1	64		狙击弹药扩容弹匣 · Ⅱ
+PART	tacz:light_extended_mag_3	1	96		轻型弹药扩容弹匣 · Ⅲ
+PART	create_armorer:extended_mag_ca_3	1	104		黄铜弹匣
+PART	tacz:extended_mag_3	1	104		重型弹药扩容弹匣 · Ⅲ
+PART	tacz:shotgun_extended_mag_3	1	104		霰弹弹药扩容弹匣 · Ⅲ
+PART	tacz:sniper_extended_mag_3	1	112		狙击弹药扩容弹匣 · Ⅲ
+PART	tacz:ammo_mod_fmj	1	144		全金属被甲弹
+PART	tacz:ammo_mod_hp	1	144		空尖弹
+PART	tacz:ammo_mod_i	1	152		燃烧弹
+PART	tacz:ammo_mod_slug	1	152		独头弹
+PART	tacz:ammo_mod_he	1	360		高爆弹

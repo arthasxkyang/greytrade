@@ -57,7 +57,7 @@ public final class FindRules {
             require(credits > 0, "回收价必须为正数");
             require(COLORS.contains(color), "搜获物品质无效");
         }
-        private Memory reward(long count) {
+        Memory reward(long count) {
             return switch (color) {
                 case "紫" -> new Memory(count, 0, 0);
                 case "金" -> new Memory(0, count, 0);
@@ -225,7 +225,7 @@ public final class FindRules {
         return result;
     }
 
-    /** 撤离与阵亡都只结束行程。G 和记忆在回收时按发放记录全额入账。 */
+    /** 阵亡和历史撤离记录保留原有的待回收货单。 */
     public static Pouch settle(Pouch p, UUID player, long expectedRevision, Outcome outcome) {
         p.checkOwner(player);
         Objects.requireNonNull(outcome);
@@ -249,15 +249,27 @@ public final class FindRules {
         p.checkOwner(player);
         if (expectedRevision != p.revision || p.settled.isEmpty())
             return new Redemption(p, 0, Memory.ZERO);
+        var next = new Pouch(p.owner, Math.incrementExact(p.revision), p.pending, Map.of(), p.discovered);
+        return payout(next, p.settled);
+    }
+
+    /** 本趟交货按获得时的价格和品质一次付清。旧货即便与本趟同名也留在原货单。 */
+    public static Redemption deliver(Pouch p, UUID player, long expectedRevision) {
+        p.checkOwner(player);
+        require(expectedRevision == p.revision && !p.pending.isEmpty(), "货单已变化或没有待交货物");
+        var next = new Pouch(p.owner, Math.incrementExact(p.revision), Map.of(), p.settled, p.discovered);
+        return payout(next, p.pending);
+    }
+
+    private static Redemption payout(Pouch next, Map<Find,Long> stock) {
         long delta = 0;
         Memory memory = Memory.ZERO;
-        for (var entry : p.settled.entrySet()) {
+        for (var entry : stock.entrySet()) {
             Find item = entry.getKey();
             long count = entry.getValue();
             delta = Math.addExact(delta, Math.multiplyExact(count, item.credits));
             memory = memory.plus(item.reward(count));
         }
-        var next = new Pouch(p.owner, Math.incrementExact(p.revision), p.pending, Map.of(), p.discovered);
         return new Redemption(next, delta, memory);
     }
 }

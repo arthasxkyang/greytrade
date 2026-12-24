@@ -119,15 +119,36 @@ final class Journal {
         return a.credits() + "," + m.purple() + "," + m.gold() + "," + m.red();
     }
 
-    static String encode(Receipt r) {
+    // 每次换价的首单携带完整快照。回滚、导出和修复仍使用同一套双日志与提交摘要。
+    static SupplyPrices prices(String row, BundledCatalog base) throws IOException {
+        var fields = row.split("\t",-1);
+        check(fields.length==17 && fields[3].equals("supply"));
+        var wire = new String(Base64.getDecoder().decode(fields[10]), UTF_8);
+        return SupplyPrices.parse(wire,base);
+    }
+
+    static String encode(Receipt r, SupplyPrices firstUse) {
         var o = r.order();
         String action = switch (o.action()) {
             case Reserve(Box b, boolean witnessed) -> String.join("\t", witnessed ? "opened" : "reserve", b.dimension(), join(b.ids()), join(b.positions()),
                     b.source().table(), b.source().structure(), "" + b.roll());
             case Confirm(UUID ref) -> "confirm\t" + ref;
             case Finish(Outcome outcome) -> "finish\t" + outcome.name();
-            case Market.Trade t -> String.join("\t","trade",""+t.intent().price(),t.intent().key(),
-                    ""+t.intent().quantity(),t.before(),t.after());
+            case Deliver() -> "deliver";
+            case Dispatch d -> String.join("\t","dispatch",d.dimension(),""+d.x(),""+d.y(),""+d.z(),
+                    ""+d.start(),""+d.duration(),d.style());
+            case Land l -> "land\t"+l.flightId()+"\t"+l.actualY()+"\t"+l.touchdownTick();
+            case Recall recall -> "recall\t"+recall.flightId()+"\t"+recall.now();
+            case Collect c -> String.join("\t","collect",c.flightId().toString(),c.before(),c.after());
+            case Pickup p -> String.join("\t","pickup",p.owner().toString(),p.flightId().toString(),
+                    ""+p.now(),p.before(),p.after());
+            case Expire e -> "expire\t"+e.flightId()+"\t"+e.now();
+            case Market.Trade t -> t.intent().price()==Market.PRICE
+                    ? String.join("\t","trade",""+t.intent().price(),t.intent().key(),
+                            ""+t.intent().quantity(),t.before(),t.after())
+                    : String.join("\t","supply",""+t.intent().price(),t.intent().key(),
+                            ""+t.intent().quantity(),t.before(),t.after(),t.intent().payment(),
+                            firstUse==null ? "-" : Base64.getEncoder().encodeToString(firstUse.wire().getBytes(UTF_8)));
             case Market.Resolve(UUID ref, Market.Result result) -> "resolve\t"+ref+"\t"+result;
             case Sell(Optional<Find> one) -> "sell\t" + item(one.orElse(null));
         };
@@ -144,7 +165,16 @@ final class Journal {
                     new Source(f[7], f[8]), Integer.parseInt(f[9])), f[3].equals("opened"));
             case "confirm" -> new Confirm(UUID.fromString(f[4]));
             case "finish" -> new Finish(Outcome.valueOf(f[4]));
+            case "deliver" -> new Deliver();
+            case "dispatch" -> new Dispatch(f[4],Integer.parseInt(f[5]),Integer.parseInt(f[6]),Integer.parseInt(f[7]),
+                    Long.parseLong(f[8]),Integer.parseInt(f[9]),f[10]);
+            case "land" -> new Land(UUID.fromString(f[4]),Double.parseDouble(f[5]),Long.parseLong(f[6]));
+            case "recall" -> new Recall(UUID.fromString(f[4]),Long.parseLong(f[5]));
+            case "collect" -> new Collect(UUID.fromString(f[4]),f[5],f[6]);
+            case "pickup" -> new Pickup(UUID.fromString(f[4]),UUID.fromString(f[5]),Long.parseLong(f[6]),f[7],f[8]);
+            case "expire" -> new Expire(UUID.fromString(f[4]),Long.parseLong(f[5]));
             case "trade" -> new Market.Trade(new Market.Intent(Long.parseLong(f[4]),f[5],Integer.parseInt(f[6])),f[7],f[8]);
+            case "supply" -> new Market.Trade(new Market.Intent(Long.parseLong(f[4]),f[5],Integer.parseInt(f[6]),f[9]),f[7],f[8]);
             case "resolve" -> new Market.Resolve(UUID.fromString(f[4]),Market.Result.valueOf(f[5]));
             case "sell" -> {
                 String[] v = f[4].split(",");
