@@ -21,6 +21,10 @@ final class North {
     }
 
     static ItemStack make(ServerPlayer p, String key, BundledCatalog.Quote q) {
+        return make(p.registryAccess(),key,q);
+    }
+
+    static ItemStack make(net.minecraft.core.RegistryAccess registries, String key, BundledCatalog.Quote q) {
         var id = ResourceLocation.parse(key);
         if (q.kind()==BundledCatalog.Kind.AMMO) {
             int limit = TimelessAPI.getCommonAmmoIndex(id).orElseThrow().getStackSize();
@@ -33,9 +37,9 @@ final class North {
         var data = index.getGunData();
         var mode = data.getFireModeSet().getFirst();
         check(data.getAmmoId().toString().equals(q.ammo()) && index.getType().equalsIgnoreCase(q.level().type().name()));
-        var ammo = make(p,q.ammo(),Market.NORTH.get(q.ammo()));
+        var ammo = make(registries,q.ammo(),Market.NORTH.get(q.ammo()));
         var stack = GunItemBuilder.create().setId(id).setCount(1).setAmmoCount(0).setAmmoInBarrel(false)
-                .setFireMode(mode).setHeatData(data.hasHeatData()).build(p.registryAccess());
+                .setFireMode(mode).setHeatData(data.hasHeatData()).build(registries);
         var gun = IGun.getIGunOrNull(stack);
         // r7 的 build 路径未写入热量标签。
         if (data.hasHeatData()) {

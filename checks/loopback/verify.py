@@ -39,8 +39,9 @@ def verify(folder):
 
     client, server, restart = map(log, ("client", "server", "restart"))
     require("Server VM 25." in client, "客户端 Java 版本")
+    version = candidate.JAR.removeprefix("greytrade-").removesuffix(".jar")
     for data in (client, server, restart):
-        for mod in ("0.4.0 (voxy)", "0.3.5-neoforge-1.21.1 (vss)", "0.4.0-dev.8 (greytrade)"):
+        for mod in ("0.4.0 (voxy)", "0.3.5-neoforge-1.21.1 (vss)", f"{version} (greytrade)"):
             require(mod in data, mod)
         require("ModMismatchDisconnectedScreen" not in data and "may not be sent to the client!" not in data,
                 "模组通道协商失败")
@@ -80,6 +81,8 @@ def verify(folder):
     jar = folder / "server/mods" / candidate.JAR
     require(digest(jar) == candidate.SHA, "服务端候选摘要")
     with ZipFile(jar) as prod, ZipFile(folder / "client/mods" / candidate.JAR) as lab:
+        if "greytrade/ShopView.class" in prod.namelist():
+            require(client.count("NATIVE_UI_OK") == 1, "缺少原生三店检查结果")
         require(lab.namelist() == prod.namelist() + ["greytrade/Lab.class"] and
                 all(prod.read(k) == lab.read(k) for k in prod.namelist()), "客户端候选副本内容")
     print("三店、跨店、复开、断线重连、VSS 与 Sable 双次会话通过")

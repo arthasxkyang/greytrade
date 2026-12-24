@@ -1,9 +1,104 @@
-"""客户端编译依赖留在本机，包内只写入自制图标、按钮和商品说明。"""
+"""从现有报价与配置表生成客户端目录。物品模型由游戏提供。"""
+import csv
 import json
 import os
 import struct
 import zlib
 from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+RES = ROOT / "src/main/resources"
+TABLES = ROOT / "outputs/steam-181/grey-trade"
+
+
+def shop_catalog(model):
+    """界面独立呈现档位、适配和起装信息，成交仍须取得服务端报价。"""
+    types = model["types"]
+    modes = {"auto": "全自动", "semi": "半自动", "burst": "点射"}
+    status = {"OPEN": "", "HIDDEN": "隐藏配件，暂停供应", "SPECIAL": "暂无适配的北方枪械",
+              "EXPLOSIVE": "爆炸类配件，暂停供应"}
+    columns = ("id tab name category tier price qty memory note source ammo rounds pack damage rpm "
+               "capacity pierce modes slot fits available iron diamond permits unlock").split()
+    entries = {}
+
+    def add(tab, item, **details):
+        key = item["id"]
+        if key in entries or details.keys() - set(columns):
+            raise ValueError("三店商品重复或字段错误 " + key)
+        row = dict.fromkeys(columns, "")
+        row.update(id=key, tab=tab, name=item["name"], category=item.get("category", types.get(item.get("type"))),
+                   tier=f'T{item["tier"]}' if "tier" in item else "", price=item.get("price", 0),
+                   qty=item.get("count", 1), memory=item.get("memory", ""), note=item.get("note", ""),
+                   rounds=0, pack=0, available=1, iron=0, diamond=0, permits=0, unlock=0)
+        row.update(details)
+        if not row["category"] or any(any(c in str(v) for c in "\t\r\n") for v in row.values()):
+            raise ValueError("三店商品缺少分类或含换行 " + key)
+        entries[key] = row
+
+    for item in model["finds"]:
+        add("图鉴", item, tier=item["color"], source=item["best"], note=item["desc"])
+    for item in model["goods"]:
+        add("供货", item)
+    bullets = {a["id"]: a for a in model["ammo"]}
+    guns = model["guns"]
+    for gun in guns:
+        ammo = bullets[gun["ammo"]]
+        mode = " / ".join(modes[m] for m in gun["modes"])
+        if gun["pellets"] > 1:
+            mode += f' · 每发 {gun["pellets"]} 枚弹丸'
+        # 目录中的近伤已按一整发计算，不能再乘一次弹丸数。
+        add("枪械", gun, ammo=ammo["id"], rounds=ammo["count"], pack=gun["price"] + ammo["price"],
+            damage=gun["near_damage"], rpm=gun["rpm"], capacity=gun["capacity"] or "背包",
+            pierce=f'{gun["armor_ignore"]:.0%}', modes=mode)
+    for ammo in bullets.values():
+        fits = [g for g in guns if g["ammo"] == ammo["id"]]
+        tiers = {}
+        for g in fits:
+            line = types[g["type"]]
+            tiers[line] = max(tiers.get(line, 0), g["tier"])
+        note = "、".join(f"{line} T{tier}" for line, tier in tiers.items()) + "，满足任一即可"
+        add("弹药", ammo, category="弹药", fits=",".join(g["id"] for g in fits), note=note)
+    for cost in model["levels"]:
+        line, tier = cost["type"], cost["tier"]
+        unlock = sum(g["type"] == line and g["tier"] == tier for g in guns)
+        member = dict(cost, id=f"{line.upper()}:{tier}", name=f"{types[line]} T{tier}")
+        add("会员", member, iron=cost["iron"], diamond=cost["diamond"], permits=cost["permits"],
+            unlock=unlock, note=f"解锁 {unlock} 款枪械")
+    for item in model["extended"]:
+        add("扩展", item, available=0, note="扩展装备暂停供应")
+    with (RES / "tech.tsv").open(encoding="utf8", newline="") as f:
+        stock = {key: state for key, _, _, _, state in csv.reader(f, delimiter="\t")}
+    for item in model["attachments"]:
+        state = stock[item["id"]]
+        add("配件", item, available=int(state == "OPEN"), slot=item["slot"], fits=",".join(item["guns"]),
+            note=status[state] or item["effect"])
+
+    # 与玩家可见的 CSV 逐件核对，尤其检查起装总价与同名配件的命名空间。
+    unchecked = set(entries)
+    with (TABLES / "03-北方会员.csv").open(encoding="utf-8-sig", newline="") as f:
+        members = [row for row in entries.values() if row["tab"] == "会员"]
+        for row, ref in zip(members, csv.DictReader(f), strict=True):
+            if (row["category"], row["tier"], row["iron"], row["diamond"], row["permits"], row["unlock"]) != (
+                    ref["枪种"], ref["档位"], int(ref["铁锭"]), int(ref["钻石"]), int(ref["许可"]), int(ref["新增枪数"])):
+                raise ValueError("北方会员条件不符 " + row["id"])
+            unchecked.remove(row["id"])
+    for number, key, name, price in [(2, "ID", "商品", "整批G价"), (4, "GunId", "商品", "裸枪G"),
+                                     (5, "AmmoId", "弹药", "整批G价"), (6, "ID", "商品", "G价"),
+                                     (7, "AttachmentId", "改装件", "单件G价")]:
+        with next(TABLES.glob(f"0{number}-*.csv")).open(encoding="utf-8-sig", newline="") as f:
+            for ref in csv.DictReader(f):
+                row = entries[ref[key]]
+                unchecked.remove(ref[key])
+                if (row["name"], row["price"]) != (ref[name], int(ref[price])):
+                    raise ValueError("三店名称或报价不符 " + ref[key])
+                if number == 4 and (row["pack"], row["rounds"], row["ammo"]) != (
+                        int(ref["枪加一批G"]), int(ref["一批发数"]), ref["AmmoId"]):
+                    raise ValueError("起装报价不符 " + ref[key])
+                if number == 7 and row["fits"] != ref["适配GunId"].replace("、", ","):
+                    raise ValueError("配件适配表不符 " + ref[key])
+    if unchecked:
+        raise ValueError("缺少商品明细 " + min(unchecked))
+    return "\n".join("\t".join(map(str, row.values())) for row in entries.values()).encode("utf8")
 
 
 def client_path(root):
@@ -57,4 +152,7 @@ def resources(model):
                 info += " 适配 " + " ".join(q["guns"])
             rows.append("\t".join([q["id"], q["name"], " ".join(info.split())]))
     files["greytrade/catalog/display.tsv"] = "\n".join(rows).encode()
+    files["greytrade/catalog/shop.tsv"] = shop_catalog(model)
+    for path in sorted((RES / "assets/greytrade/textures").rglob("*.png")):
+        files[path.relative_to(RES).as_posix()] = path.read_bytes()
     return files
