@@ -16,6 +16,8 @@ import tomllib
 import zlib
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
+from runtimes import JAVA_HASH, client_java, server_java
+
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "outputs/steam-181/grey-trade/data"
 OUT = ROOT / "outputs/steam-181/greytrade-mod"
@@ -24,7 +26,6 @@ MODS = ROOT / "src/main/resources/META-INF/neoforge.mods.toml"
 VERSION = tomllib.loads(MODS.read_text("utf8"))["mods"][0]["version"]
 WIN_ARGS = "libraries/net/neoforged/neoforge/21.1.264/win_args.txt"
 SERVER_HASH = "15c8de0a7ff21aa1a704f68f1dbb0a7e83f7ee87e0264ce1c2c30202273d37b2"
-JAVA_HASH = "888995f738298e22c34c3e4bf72230573360e4b63a19455ec76c0bf59235a972"
 
 
 def require(ok, reason):
@@ -65,10 +66,8 @@ def digest(path):
 
 def prepare(server, runtime, stage, smoke):
     require(digest(server) == SERVER_HASH, "服务端归档与新蒸程 V1.8 基准不符")
-    require(digest(runtime) == JAVA_HASH, "测试运行时与 Zulu 21 基准不符")
-    with ZipFile(runtime) as z:
-        z.extractall(stage / "jre")
-    java, = (stage / "jre").glob("*/bin/java.exe")
+    java = server_java(runtime)
+    print("专服与单元测试", java, flush=True)
     with ZipFile(server) as z:
         names = {n.partition("/")[2]: n for n in z.namelist() if not n.endswith("/")}
         args = archive_data(z, names[WIN_ARGS]).decode("utf8")
@@ -140,8 +139,13 @@ def resources():
     return files
 
 
+def javac_args():
+    return [client_java().with_name("javac.exe"), "--release", "21", "-encoding", "UTF-8", "-proc:none",
+            "-Xlint:all,-classfile", "-Werror"]
+
+
 def compile_jar(stage, java, cp):
-    javac = ["javac", "--release", "21", "-encoding", "UTF-8", "-proc:none", "-Xlint:all,-classfile", "-Werror"]
+    javac = javac_args()
     from interface import client_path
     cp = client_path(ROOT) + os.pathsep + cp
     sources = sorted((ROOT / "src/main/java").rglob("*.java"))

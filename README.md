@@ -1,6 +1,6 @@
 # 归航贸易
 
-《你好，新蒸程！》的个人搜获物、行程结算和三商店模组。目标环境为 Minecraft 1.21.1、NeoForge 21.1.264 和 Java 21。
+《你好，新蒸程！》的个人搜获物、行程结算和三商店模组。目标环境为 Minecraft 1.21.1 和 NeoForge 21.1.264。本机客户端使用 Java 25，专服与模组编译目标为 Java 21。
 
 本仓库只在本机管理归航贸易。每一阶段从最新的 `develop` 建立任务分支和独立工作树。完成测试和审计后先合入本地 `develop`，验证集成结果再合入本地 `main`。仓库不设远程。整合包、运行库、实际存档、玩家信息、构建缓存与发布包均留在版本库之外。
 
@@ -58,13 +58,22 @@
 
 ## 编译与检查
 
-在本仓库根目录或任务工作树根目录使用 Windows PowerShell。需要 Python 3.11 以上、支持 `--release 21` 的 JDK、原始新蒸程 V1.8 服务端归档和 Windows x64 的 Zulu 21.0.13.1 运行时 ZIP。脚本默认读取用户下载目录的原包和上层工作区的朋友包运行时，可用 `--server` 及 `--runtime` 指定两份归档。二者均按固定 SHA-256 校验。服务端归档按 ZIP 读取，不运行自解压程序。
+在本仓库根目录或任务工作树根目录使用 Windows PowerShell 和 Python 3.11 以上版本。编译器和联机验收客户端固定使用 `%APPDATA%\PrismLauncher\java\java-runtime-epsilon` 下的 x64 JDK 25。主程序、单测和探针都用 `javac --release 21` 编译。
+
+专服和单测共用上层工作区 `local-only/greytrade-dev/runtimes/` 下的 Zulu 21.0.13.1。首次构建从朋友包的运行时 ZIP 安装，此后复用同一路径，每次核验归档与安装目录。若文件不符，保留现场，核实来源并移出异常目录后再安装。服务器、客户端和世界仍按次隔离。构建默认读取下载目录的新蒸程 V1.8 服务端归档，可用 `--server` 及 `--runtime` 指定两份归档。二者均按固定 SHA-256 校验。服务端归档按 ZIP 读取，不运行自解压程序。
 
 ```powershell
 python -X utf8 -B build.py
 python -X utf8 -B build.py --smoke
 python -X utf8 -B build.py --probe
+python -X utf8 -B checks/runtime_check.py -v
 ```
+
+### 联机版隔离验收
+
+先执行 `python -X utf8 -B build.py --probe --smoke`，再执行 `python -X utf8 -B checks/loopback/run.py`。联机验收会打开游戏窗口。使用已安装的本机联机版、[R2000 初始副本与专服部署记录](docs/greytrade-plan.md#联机版复测)、新蒸程原始专服文件及本机保存的 Neo-Voxy。客户端最大堆 12 GiB，专服最大堆 16 GiB，建议避免与其他高负载程序同时运行。
+
+专服仅绑定 `127.0.0.1:39421`，使用合成账号白名单。每次在 `build/` 新建独立目录，保留运行日志、临时游戏和账本副本。用 `python -X utf8 -B checks/loopback/verify.py build/目录名` 可复核证据。测试类只追加到隔离客户端的 JAR 副本。请勿分发测试目录或将测试配置用于公网。
 
 客户端编译从用户下载目录下的 `.minecraft/libraries` 读取同版 NeoForge 客户端补丁及 Minecraft 重映射库，从上层 `local-only/zjvma-181/multiplayer/mods` 读取 FTB Library 2101.1.37 和 Architectury 13.0.11。构建不打包这些依赖。
 

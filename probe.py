@@ -5,7 +5,7 @@ import json
 import shutil
 import subprocess
 from zipfile import ZipFile
-from build import ROOT, DEV, WIN_ARGS, archive_data, require
+from build import ROOT, DEV, WIN_ARGS, archive_data, javac_args, require
 
 
 def compare(stage, java, cp, jar, server, *, equipment=False, north_only=False, tech=False):
@@ -13,8 +13,7 @@ def compare(stage, java, cp, jar, server, *, equipment=False, north_only=False, 
     mods = stage / "mods"
     mods.mkdir()
     shutil.copyfile(stage / "lootr.jar", mods / "lootr.jar")
-    subprocess.run(["javac", "--release", "21", "-encoding", "UTF-8", "-proc:none",
-                    "-Xlint:all,-classfile", "-Werror", "-cp", cp, "-d", "probe",
+    subprocess.run([*javac_args(), "-cp", cp, "-d", "probe",
                     ROOT / "src/probe/Probe.java", ROOT / "src/probe/TechProbe.java"], cwd=stage, check=True)
     fixtures = {"data/nova_structures/item_modifier/loot_modifier.json",
                 "data/nova_structures/loot_table/chests/dungeon_2.json",

@@ -1,6 +1,6 @@
 # 归航贸易 · 新蒸程 V1.8 三商店设计
 
-**玩法与结算 0.4　｜　Minecraft 1.21.1 · NeoForge 21.1.264 · Java 21　｜　未安装**
+**玩法与结算 0.4　｜　Minecraft 1.21.1 · NeoForge 21.1.264 · 联机客户端 Java 25 · 专服 Java 21　｜　未安装到现役服**
 
 [打开三店试算](../outputs/steam-181/grey-trade/三店试用.html)　·　[泰克改枪店 126 件配件](../outputs/steam-181/grey-trade/07-泰克改枪店.csv)　·　[外部记忆供给](../outputs/steam-181/grey-trade/08-外部记忆供给.csv)
 
@@ -390,7 +390,7 @@ T0 留给有显著特点的四种选择。B5 同时降低两轴后坐，代价�
 
 ### 复核方法
 
-在模组仓库根目录运行。使用 Python 3.11 以上、NumPy、Node.js 22 以上和支持 Java 21 的 JDK。离线经济复核读取已核对的原包汇总，不需要现役存档。若更换地图或升级整合包，需先重新提取原表、结构归属、枪包与配件定义。
+在模组仓库根目录运行。使用 Python 3.11 以上、NumPy、Node.js 22 以上、PrismLauncher JDK 25 和 Zulu 21，详见[编译与检查](../README.md#编译与检查)。离线经济复核读取已核对的原包汇总，不需要现役存档。若更换地图或升级整合包，需先重新提取原表、结构归属、枪包与配件定义。
 
 ```powershell
 python -B checks/grey_trade_v2/release.py
