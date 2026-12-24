@@ -328,7 +328,7 @@ public final class Lab {
             }
             System.out.println("NATIVE_UI_OK");
         }
-        if (hasShopField("flight")) press(screen, 86, 23, -1, "返回背包");
+        if (SIDEBAR || hasShopField("flight")) press(screen, 86, 23, -1, "返回背包");
         else press(screen, 52, 24, 0, "背包");
         return true;
     }

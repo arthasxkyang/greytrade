@@ -8,7 +8,7 @@ const vm = require('node:vm');
 const elements = new Map();
 const node = {
   dataset:{}, setAttribute() {},classList: {add() {}, remove() {}, toggle() {}},
-  scrollTop: 0, addEventListener() {}, focus() {}, scrollIntoView() {},
+  scrollTop: 0, addEventListener(type,handler) { this['on'+type]=handler; }, focus() {}, scrollIntoView() {},
   showModal() { this.open = true; }, close() { this.open = false; },
 };
 const context = vm.createContext({
@@ -119,16 +119,68 @@ function check() {
     assert.equal(acc.crate[gun.id],1);
     for(const id of Object.keys(gun.materials))assert.equal(mqty(id),0);
   }
-  for (const style of ['chute','plane','beacon']){
-    handle('restore');handle('select',ak.id);handle('buy');assert.equal(invoice.price,128);
-    handle('confirm');handle('crate');handle('dropStyle',style);handle('sendDrop');
-    handle('sendDrop');handle('receive');assert.equal(mqty(ak.id),0);
-    handle('close');handle('tab','ammo');handle('select','create_armorer:rbapb');handle('buy');
-    assert.equal(invoice.price,8);handle('confirm');assert.equal(acc.crate['create_armorer:rbapb'],10);
-    handle('crate');acc.flight.start-=drops[style].time;tickDrop();handle('receive');handle('receive');
-    assert.equal(mqty(ak.id),1);assert.equal(mqty('create_armorer:rbapb'),0);
-    assert.equal(acc.crate['create_armorer:rbapb'],10);handle('close');
+  const sheet=()=>$('#sheet').innerHTML;
+  const ammo='create_armorer:rbapb';
+  function order(kit=false){
+    handle('restore');handle('select',ak.id);
+    if(kit)handle('kit','yes');
+    handle('buy');assert.equal(invoice.price,kit?156:128);
+    handle('confirm');handle('crate');
+    assert.match(sheet(),/仅自己可见/);
+    assert.doesNotMatch(sheet(),/运输机|轻量货箱|dropStyle|id="load"/);
+    handle('close');handle('sendDrop');assert(!acc.flight);
+    handle('crate');handle('sendDrop');
+    assert.match(sheet(),/所有玩家/);assert.match(sheet(),/id="silk"/);
+    assert.equal(acc.flight.expires-clock,308000);
   }
+  order();
+  const airborne=acc.flight;
+  handle('sendDrop');handle('openDrop');handle('receive');handle('peerPickup');handle('expireDrop');
+  assert.equal(modal,'crate');assert.equal(acc.flight,airborne);assert.equal(mqty(ak.id),0);
+  handle('close');handle('tab','ammo');handle('select',ammo);handle('buy');
+  assert.equal(invoice.price,8);handle('confirm');assert.equal(acc.crate[ammo],10);
+  clock+=7999;handle('crate');assert(!acc.flight.landed);assert.match(sheet(),/id="silk"/);
+  clock++;tickDrop();assert(acc.flight.landed);
+  assert.match(sheet(),/公开领取 · 剩余 5:00/);assert.doesNotMatch(sheet(),/id="silk"/);
+  assert.match(sheet(),/id="load"/);assert.match(sheet(),/下一箱 · 仅自己可见/);
+  handle('close');clock+=15000;handle('crate');
+  assert.match(sheet(),/剩余 4:45/);assert.match(sheet(),/landedBox/);
+  let rightClick=false;
+  $('#sheet').oncontextmenu({target:{closest:q=>q==='button.landedBox'},preventDefault(){rightClick=true}});
+  assert(rightClick);assert.equal(modal,'ground');assert(!sheet().includes(find(ammo).name));
+  assert.doesNotMatch(sheet(),/下一箱|仅自己可见/);
+  handle('receive');handle('receive');handle('peerPickup');tickDrop();
+  assert.equal(mqty(ak.id),1);assert.equal(mqty(ammo),0);
+  assert.equal(acc.crate[ammo],10);assert.equal(acc.flight,null);
+  assert.doesNotMatch(sheet(),/id="load"|id="silk"|data-do="receive"/);
+  handle('crate');handle('sendDrop');handle('close');clock+=8000;tickDrop();
+  assert.equal(modal,'');handle('crate');handle('openDrop');handle('peerPickup');handle('receive');
+  assert.equal(acc.peerBag[ammo],10);assert.equal(mqty(ammo),0);
+  assert.equal(acc.flight,null);assert.equal(boxCount(),0);assert.doesNotMatch(sheet(),/id="load"/);
+
+  // 公开领取只拿走实际装下的部分。超时与领取同刻时，剩余物品只合并一次。
+  order(true);const first={...acc.flight.items};
+  const [taken,left]=Object.keys(first).sort();
+  handle('close');handle('buy');handle('confirm');
+  assert.deepEqual(acc.crate,first);
+  clock+=8000;handle('crate');handle('openDrop');handle('peerPickup');
+  assert.deepEqual(acc.peerBag,{[taken]:first[taken]});
+  assert.deepEqual(acc.flight.items,{[left]:first[left]});assert.match(sheet(),/其他玩家已领走/);
+  handle('close');clock+=299999;handle('crate');handle('openDrop');
+  assert.match(sheet(),/剩余 0:01/);
+  clock++;handle('receive');handle('expireDrop');tickDrop();tickDrop();
+  assert.equal(acc.flight,null);assert.match(sheet(),/超时消失/);assert.doesNotMatch(sheet(),/id="load"/);
+  assert.deepEqual(acc.crate,{[taken]:first[taken],[left]:2*first[left]});
+  assert.equal(mqty(taken)+mqty(left),0);
+  assert.equal(acc.log.filter(row=>row.name==='空投超时退回').length,1);
+  handle('crate');handle('sendDrop');clock+=8000;tickDrop();handle('openDrop');
+  handle('expireDrop');handle('expireDrop');handle('receive');
+  assert.equal(acc.flight,null);assert.deepEqual(acc.crate,{[taken]:first[taken],[left]:2*first[left]});
+  handle('crate');handle('sendDrop');handle('close');clock+=308001;
+  handle('crate');assert.equal(acc.flight,null);assert.match(sheet(),/待投放 · 仅自己可见/);
+  assert.deepEqual(acc.crate,{[taken]:first[taken],[left]:2*first[left]});
+  assert.equal(acc.log.filter(row=>row.name==='空投超时退回').length,3);
+  handle('close');
 
   handle('restore');
   handle('tab', 'members');
@@ -204,6 +256,6 @@ function check() {
   const mods = view.filter(i => i.category === '弹药改装');
   assert.equal(mods.length, 5);
   for (const mod of mods) assert.match(listing(mod), /安装槽位.*?弹匣</);
-  console.log('78 枪材料与混付、三种投放、二次签收拒绝、在途分箱通过。三店自检通过，342 项图标、318 项交易、23 项禁售、起装筛选、跨店返回、霰弹伤害与改装槽位。');
+  console.log('78 枪材料与混付、空投撤伞、公开右键开箱、在途分箱、分次领取、领空消失和超时退回合并通过。三店自检通过，342 项图标、318 项交易、23 项禁售、起装筛选、跨店返回、霰弹伤害与改装槽位。');
 }
 vm.runInContext('(' + check.toString() + ')()', context, {filename: __filename, lineOffset: 32});

@@ -18,8 +18,8 @@ final class WorldLedger {
             check(roll >= 0 && roll < PPM);
         }
     }
-    sealed interface Action permits Reserve, Confirm, Finish, Deliver, Sell, Dispatch, InventoryChange, Market.Resolve {}
-    sealed interface InventoryChange extends Action permits Market.Trade, Collect {
+    sealed interface Action permits Reserve, Confirm, Finish, Deliver, Sell, Dispatch, Expire, InventoryChange, Market.Resolve {}
+    sealed interface InventoryChange extends Action permits Market.Trade, PickupAction {
         String before();
         String after();
     }
@@ -37,21 +37,21 @@ final class WorldLedger {
             check(Set.of("chute","plane","beacon").contains(style));
         }
     }
-    record Collect(UUID flightId,String before,String after) implements InventoryChange {}
+    record Expire(UUID flightId,long now) implements Action {}
+    /** 旧 collect 行只记录购买者本人的背包。新 pickup 行另存购买者和实际领取时刻。 */
+    record Collect(UUID flightId,String before,String after) implements PickupAction {}
+    record Pickup(UUID owner,UUID flightId,long now,String before,String after) implements PickupAction {}
+    sealed interface PickupAction extends InventoryChange permits Collect, Pickup {
+        UUID flightId();
+        default UUID buyer(UUID actor) { return this instanceof Pickup p ? p.owner : actor; }
 
-    /** 创建投放后，后续购买使用另一份清单。交付量只取自两次背包快照的增量。 */
-    record Flight(UUID id,String dimension,int x,int y,int z,long start,int duration,String style,Map<String,Long> items) {
-        Flight {
-            check(!items.isEmpty());
-            items=Map.copyOf(items);
-        }
-        Flight remainder(Collect claim) {
-            check(id.equals(claim.flightId) && !claim.before.equals(claim.after));
+        default Map<String,Long> received() {
+            check(!before().equals(after()));
             // 先逐槽验证物品 ID、组件摘要、数量及堆叠上限，包括没有发生变化的槽。
-            Market.counts(claim.before);
-            Market.counts(claim.after);
-            String[] from=claim.before.split(","), to=claim.after.split(",");
-            var left=new HashMap<>(items);
+            Market.counts(before());
+            Market.counts(after());
+            String[] from=before().split(","), to=after().split(",");
+            var moved=new HashMap<String,Long>();
             for (int i=0;i<36;i++) {
                 if (from[i].equals(to[i])) continue;
                 check(to[i].startsWith("@"));
@@ -59,12 +59,32 @@ final class WorldLedger {
                 int split=to[i].indexOf('=')+1;
                 check(from[i].equals("-") || from[i].startsWith(to[i].substring(0,split)));
                 int previous=from[i].equals("-") ? 0 : Integer.parseInt(from[i].substring(split));
-                int added=Integer.parseInt(to[i].substring(split))-previous;
+                long added=Long.parseLong(to[i].substring(split))-previous;
+                check(added>0);
+                moved.merge(key,added,Math::addExact);
+            }
+            return Map.copyOf(moved);
+        }
+    }
+
+    /** 投放中、已落地和已过期均以世界游戏刻为准。 */
+    record Flight(UUID id,String dimension,int x,int y,int z,long start,int duration,String style,Map<String,Long> items) {
+        Flight {
+            check(!items.isEmpty());
+            items=Map.copyOf(items);
+        }
+        boolean landed(long now) { return now>=start+duration; }
+        long expiresAt() { return Math.min(start+duration,Long.MAX_VALUE-6000)+6000; }
+        boolean expired(long now) { return now>=expiresAt(); }
+        Flight remainder(PickupAction claim) {
+            check(id.equals(claim.flightId()));
+            var left=new HashMap<>(items);
+            claim.received().forEach((key,added)->{
                 long available=left.getOrDefault(key,0L);
-                check(added>0 && added<=available);
+                check(added<=available);
                 if (added==available) left.remove(key);
                 else left.put(key,available-added);
-            }
+            });
             return left.isEmpty() ? null : new Flight(id,dimension,x,y,z,start,duration,style,left);
         }
     }
@@ -100,8 +120,19 @@ final class WorldLedger {
     private final Map<UUID,Map<String,Long>> cargoHeld = new HashMap<>();
     private final Map<UUID,Map<String,Long>> crates = new HashMap<>();
     private final Map<UUID,Flight> flights = new HashMap<>();
+    // 锁按原箱的购买者索引，值是领取者的存档订单。同一人可同时有自有箱和另一箱的领取单。
+    private final Map<UUID,Ticket> pickupLocks = new HashMap<>();
+    private final Set<Ticket> expiredPickups = new HashSet<>();
     synchronized Map<String,Long> crate(UUID id) { return crates.getOrDefault(id,Map.of()); }
     synchronized Flight flight(UUID player) { return flights.get(player); }
+    synchronized Map<UUID,Flight> flights() { return Map.copyOf(flights); }
+    synchronized boolean flightLocked(UUID owner) { return pickupLocks.containsKey(owner); }
+    synchronized boolean expire(UUID owner,UUID flightId,long now) throws IOException {
+        var current=flight(owner);
+        if (current==null || !current.id.equals(flightId) || !current.expired(now)) return false;
+        submit(new Order(owner,UUID.randomUUID(),state(owner).account.revision(),new Expire(flightId,now)));
+        return true;
+    }
     synchronized Receipt dispatch(UUID player,UUID request,long revision,String dimension,
                                   int x,int y,int z,long start,int duration,String style) throws IOException {
         return submit(new Order(player,request,revision,new Dispatch(dimension,x,y,z,start,duration,style)));
@@ -209,7 +240,10 @@ final class WorldLedger {
         Account market = null;
         Edition firstUse = null;
         Map<String,Long> incoming = Map.of();
-        Flight flight = flights.get(player);
+        UUID owner=player;
+        Flight flight = flights.get(owner);
+        boolean unlock=false;
+        Ticket carryOver=null;
         boolean save = false;
         switch (order.action) {
             case Reserve(Box box, boolean witnessed) -> {
@@ -254,8 +288,28 @@ final class WorldLedger {
                 check(!orders.containsKey(player) && flight==null);
                 flight=new Flight(order.request,d.dimension,d.x,d.y,d.z,d.start,d.duration,d.style,crate(player));
             }
-            case Collect claim -> {
-                check(!orders.containsKey(player) && flight!=null && a.revision()<Long.MAX_VALUE-1);
+            case Expire e -> {
+                check(flight!=null && flight.id.equals(e.flightId) && flight.expired(e.now));
+                var locked=pickupLocks.get(owner);
+                if (locked!=null) {
+                    var held=orders.get(locked.player);
+                    check(held!=null && held.order.request.equals(locked.request));
+                    var pending=(PickupAction)held.order.action;
+                    check(owner.equals(pending.buyer(locked.player)));
+                    // 只退无争议余货。尚未核实的背包增量等领取者重登，冲突单继续冻结。
+                    flight=flight.remainder(pending);
+                    if (!results.containsKey(locked)) carryOver=locked;
+                    unlock=true;
+                }
+                if (flight!=null) incoming=flight.items;
+                flight=null;
+            }
+            case PickupAction claim -> {
+                owner=claim.buyer(player);
+                flight=flights.get(owner);
+                check(!orders.containsKey(player) && flight!=null && !flightLocked(owner) && a.revision()<Long.MAX_VALUE-1);
+                if (claim instanceof Pickup p) check(flight.landed(p.now) && !flight.expired(p.now));
+                else check(replay!=null);
                 flight.remainder(claim);
                 save=true;
             }
@@ -277,9 +331,18 @@ final class WorldLedger {
             case Market.Resolve(UUID ref, Market.Result result) -> {
                 var held = orders.get(player);
                 check(held!=null && held.order.request.equals(ref) && !results.containsKey(new Ticket(player,ref)));
-                if (held.order.action instanceof Collect claim) {
-                    check(flight!=null && flight.id.equals(claim.flightId));
-                    if (result==Market.Result.COMMIT) flight=flight.remainder(claim);
+                if (held.order.action instanceof PickupAction claim) {
+                    owner=claim.buyer(player);
+                    flight=flights.get(owner);
+                    var key=new Ticket(player,ref);
+                    if (expiredPickups.contains(key)) {
+                        // 旧箱已消失，不能再动购买者新呼叫的箱子。撤销才补退原扣留部分。
+                        if (result==Market.Result.CANCEL) incoming=claim.received();
+                    } else {
+                        check(key.equals(pickupLocks.get(owner)) && flight!=null && flight.id.equals(claim.flightId()));
+                        if (result==Market.Result.COMMIT) flight=flight.remainder(claim);
+                        unlock=result!=Market.Result.CONFLICT;
+                    }
                 } else {
                     market = Market.resolve(a,held,result);
                     if (result==Market.Result.COMMIT) incoming = cargoHeld.getOrDefault(player,Map.of());
@@ -298,7 +361,7 @@ final class WorldLedger {
         var receipt = new Receipt(order, a, next, old.trip, award);
         Map<String,Long> nextCrate = null;
         if (!save && !incoming.isEmpty()) {
-            var merged = new HashMap<>(crate(player));
+            var merged = new HashMap<>(crate(owner));
             incoming.forEach((key,n)->merged.merge(key,n,Math::addExact));
             nextCrate = Map.copyOf(merged);
         }
@@ -334,16 +397,21 @@ final class WorldLedger {
         }
         if (firstUse!=null) history.put(firstUse.shop.version(),firstUse);
         if (order.action instanceof Dispatch) crates.remove(player);
-        if (flight==null) flights.remove(player);
-        else flights.put(player,flight);
-        if (nextCrate!=null) crates.put(player,nextCrate);
+        if (flight==null) flights.remove(owner);
+        else flights.put(owner,flight);
+        if (nextCrate!=null) crates.put(owner,nextCrate);
+        if (unlock) pickupLocks.remove(owner);
+        if (carryOver!=null) expiredPickups.add(carryOver);
         if (save) {
             orders.put(player,receipt);
+            if (order.action instanceof PickupAction) pickupLocks.put(owner,ticket);
             if (!incoming.isEmpty()) cargoHeld.put(player,incoming);
         }
         if (order.action instanceof Market.Resolve(UUID ref, Market.Result result)) {
             cargoHeld.remove(player);
-            results.put(new Ticket(player,ref),receipt);
+            var key=new Ticket(player,ref);
+            expiredPickups.remove(key);
+            results.put(key,receipt);
             if (result!=Market.Result.CONFLICT) orders.remove(player);
         }
         players.put(player, new State(next, pouch, trip));

@@ -293,58 +293,103 @@ public final class ShopLinkTest {
         assert client.crate.isEmpty() && calls.stream().noneMatch(s->s.startsWith("confirm|"));
     }
     private void deliveries() {
-        String flight=UUID.randomUUID().toString(),cargo="tacz:ak47=1\ntacz:762x39=10";
+        String token=UUID.randomUUID()+"."+UUID.randomUUID()+"_storage-"+Long.MAX_VALUE;
+        String cargo="tacz:ak47=1\ntacz:762x39=10";
         var waiting=new Page("crate","待投放",cargo,List.of("在当前位置呼叫投放"),"21",0);
-        var flying=new Page("crate","投放中",cargo,List.of("209 73 79 · 剩余 8 秒","下一批 0 种"),flight+".22",0);
-        var arrived=new Page("crate","已落地",cargo,List.of("靠近后领取"),flight+".23",0);
-        var partial=new Page("crate","已落地","tacz:762x39=10",List.of("背包已满"),flight+".24",0);
-        var empty=new Page("crate","待投放","",List.of("已领取"),"25",0);
-        for(var mode:ShopLink.Flight.values()){
-            var calls=new ArrayList<String>();
-            var client=new ShopLink((tag,body)->{id=tag; calls.add(body);},new ShopLink.Pacer(()->now));
-            client.showCrate();
-            assert calls.equals(List.of("crate"));
-            client.accept(id,waiting);
-            now+=125;client.collect();client.dispatch(mode);client.dispatch(mode);client.dismiss();
-            assert calls.equals(List.of("crate","dispatch|21|"+mode.code)) && client.busy;
-            long sent=id;
-            client.accept(id,flying);
-            now+=999;client.tick();client.dispatch(mode);client.collect();
-            assert client.dialog==flying && calls.size()==2;
-            now++;client.tick();client.showCrate();
-            assert calls.size()==3 && calls.getLast().equals("crate") && client.checkingCrate() && !client.busy;
-            client.accept(sent,waiting);
-            assert client.dialog==flying && client.checkingCrate();
-            client.accept(id,arrived);
-            now+=1600;client.tick();client.dispatch(mode);
-            assert calls.size()==3 && client.dialog==arrived && client.canAct("已落地");
-            client.collect();client.collect();
-            assert calls.size()==4 && calls.getLast().equals("collect|"+flight+".23");
-            client.accept(id,partial);
-            now+=200;client.collect();
-            assert calls.size()==4 && client.crate.equals(Map.of("tacz:762x39",10L));
-            now+=600;client.collect();
-            assert calls.size()==5 && calls.getLast().equals("collect|"+flight+".24");
-            client.accept(id,empty);
-            now+=1200;client.tick();client.dispatch(mode);
-            assert calls.size()==5 && client.crate.isEmpty();
-            client.showCrate();client.accept(id,flying);
-            now+=1000;client.tick();
-            long old=id;
-            client.dismiss();
-            now+=1200;client.tick();
-            assert client.dialog==null && calls.size()==7;
-            client.showCrate();client.accept(old,arrived);
-            assert client.dialog==null && client.busy;
-            client.accept(id,waiting);
-            now+=125;client.dispatch(mode);
-            now+=6100;client.tick();client.accept(id,flying);
-            now+=1200;client.tick();client.dispatch(mode);
-            assert calls.size()==9 && client.dialog.type().equals("error");
-            client.dismiss();client.showCrate();
-            client.accept(id,new Page("crate","待投放",cargo,List.of(),"0|plane",0));
-            client.dispatch(mode);
-            assert client.dialog.type().equals("error") && calls.size()==10;
+        var flying=new Page("crate","投放中",cargo,List.of("209 73 79 · 剩余 8 秒","下一批 0 种"),token+".22",0);
+        var arrived=new Page("crate","已落地",cargo,List.of("209 73 79 · 300 秒","任何人可领取"),token+".23",0);
+        var opened=new Page("public_crate",arrived.title(),cargo,arrived.labels(),arrived.token(),0);
+        var partial=new Page("crate","已落地","tacz:762x39=10",List.of("已领取部分物品"),token+".24",0);
+        var empty=Page.note("info","本箱已领空，货箱已移除。");
+        var calls=new ArrayList<String>();
+        var client=new ShopLink((tag,body)->{id=tag;calls.add(body);},new ShopLink.Pacer(()->now));
+        client.showCrate();
+        assert calls.equals(List.of("crate"));
+        client.accept(id,waiting);
+        now+=125;client.collect();client.dispatch();client.dispatch();client.dismiss();
+        assert calls.equals(List.of("crate","dispatch|21|chute")) && client.busy;
+        long sent=id;
+        client.accept(id,flying);
+        now+=999;client.tick();client.dispatch();client.collect();
+        assert client.dialog==flying && calls.size()==2;
+        now++;client.tick();client.showCrate();
+        assert calls.size()==3 && calls.getLast().equals("crate") && client.checkingCrate() && !client.busy;
+        client.accept(sent,waiting);
+        assert client.dialog==flying && client.checkingCrate();
+        client.accept(id,arrived);
+        now+=1000;client.tick();client.dispatch();client.collect();
+        assert calls.size()==4 && calls.getLast().equals("inspect|"+arrived.token());
+        client.accept(id,arrived);
+        now+=125;client.collect();client.collect();
+        assert calls.size()==5 && calls.getLast().equals("collect|"+arrived.token());
+        client.accept(id,partial);
+        now+=200;client.collect();
+        assert calls.size()==5 && client.crate.equals(Map.of("tacz:762x39",10L));
+        now+=600;client.collect();
+        assert calls.size()==6 && calls.getLast().equals("collect|"+partial.token());
+        client.accept(id,empty);
+        now+=1200;client.tick();client.dispatch();
+        assert calls.size()==6 && client.crate.isEmpty() && client.dialog==empty;
+        client.dismiss();client.showCrate();client.accept(id,flying);
+        now+=1000;client.tick();
+        long old=id;
+        client.dismiss();
+        now+=1200;client.tick();
+        assert client.dialog==null && calls.size()==8;
+        client.showCrate();client.accept(old,arrived);
+        assert client.dialog==null && client.busy;
+        client.accept(id,waiting);
+        now+=125;client.dispatch();
+        now+=6100;client.tick();client.accept(id,flying);
+        now+=1200;client.tick();client.dispatch();
+        assert calls.size()==10 && client.dialog.type().equals("error") && client.crate.isEmpty();
+        client.dismiss();client.showCrate();
+        client.accept(id,new Page("crate","待投放",cargo,List.of(),"0|chute",0));
+        client.dispatch();
+        assert client.dialog.type().equals("error") && calls.size()==11;
+
+        // 右键公开箱不查询自己的待投放清单，也不能使用过期凭据领取。
+        calls.clear();
+        var guest=new ShopLink((tag,body)->{id=tag;calls.add(body);},new ShopLink.Pacer(()->now));
+        guest.openPublic(opened);guest.refresh();guest.dispatch();guest.accept(0,Page.note("delivery","交货中断"));
+        assert guest.publicOnly() && guest.inCrate() && guest.crate.size()==2 && calls.isEmpty();
+        now+=1000;guest.tick();
+        long previous=id;
+        assert calls.equals(List.of("inspect|"+arrived.token()));
+        guest.accept(id,partial);
+        guest.openPublic(opened);
+        assert guest.crate.equals(Map.of("tacz:762x39",10L));
+        now+=125;guest.showCrate();
+        assert calls.getLast().equals("inspect|"+partial.token());
+        guest.accept(previous,arrived);
+        assert guest.dialog==partial && guest.checkingCrate();
+        guest.accept(id,partial);
+        now+=125;guest.collect();
+        assert calls.getLast().equals("collect|"+partial.token());
+        long collect=id;
+        guest.accept(id,empty);guest.accept(collect,arrived);
+        now+=1200;guest.tick();guest.collect();guest.showCrate();
+        assert calls.size()==3 && guest.crate.isEmpty() && guest.dialog==empty;
+        for(int result=0;result<4;result++){
+            var watching=new ShopLink((tag,body)->{id=tag;calls.add(body);},new ShopLink.Pacer(()->now));
+            watching.openPublic(opened);
+            now+=1000;watching.tick();
+            int size=calls.size();
+            switch(result){
+                case 0 -> watching.accept(id,Page.note("error","空投箱已过期。"));
+                case 1 -> watching.accept(id,waiting);
+                case 2 -> {now+=6100;watching.tick();watching.accept(id,arrived);}
+                case 3 -> watching.accept(id,empty);
+            }
+            now+=1100;watching.tick();watching.collect();watching.dispatch();
+            assert calls.size()==size && watching.crate.isEmpty();
+            assert watching.dialog.type().equals(result==3?"info":"error");
+        }
+        for(String invalid:List.of("", "a".repeat(150),"a|b","a\nb")){
+            var broken=new ShopLink((tag,body)->{throw new AssertionError(body);});
+            broken.openPublic(new Page("public_crate","已落地",cargo,List.of(),invalid,0));
+            broken.collect();broken.tick();
+            assert broken.dialog.type().equals("error");
         }
     }
     public static void main(String[] args) throws Exception {
@@ -352,6 +397,6 @@ public final class ShopLinkTest {
         new ShopLinkTest().deliveryPush();
         new ShopLinkTest().supply();
         new ShopLinkTest().deliveries();
-        System.out.println("三店货单、会员、同步调价、枪械支付、三种空投、分批领取及迟到回执检查通过");
+        System.out.println("三店货单、会员、同步调价、枪械支付、公共空投箱、分批领取及迟到回执检查通过");
     }
 }

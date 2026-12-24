@@ -79,6 +79,7 @@ final class ShopLink {
     private Page offer;
     private String action="";
     private boolean submitted;
+    private boolean publicOnly;
 
     ShopLink(BiConsumer<Long,String> send) { this(send,LIVE); }
     ShopLink(BiConsumer<Long,String> send,Pacer pacer) {
@@ -127,6 +128,7 @@ final class ShopLink {
     }
     private void stop(String message) {
         jobs.clear(); current=null; pending=0; request=null; checkingTrip=false;
+        if(action.equals("空投箱"))crate=Map.of();
         show(Page.note("error",message));
     }
     private void show(Page next) {
@@ -135,7 +137,7 @@ final class ShopLink {
         busy=false; submitted=false; syncing=false; revision++;
     }
     private void resume() {
-        if (busy || request!=null || offer!=null || inCrate()) return;
+        if (publicOnly || busy || request!=null || offer!=null || inCrate()) return;
         current=null;
         if(refreshTrip){
             current=this::syncTrip;
@@ -151,7 +153,7 @@ final class ShopLink {
     void tick() {
         long now=pacer.now();
         if (pending!=0) {
-            if (now-sentAt>=6000) stop(submitted&&action.equals("空投箱")?"未收到回执，请重新打开空投箱，核对清单和背包。":
+            if (now-sentAt>=6000) stop(action.equals("空投箱")?"未收到回执，请重新打开空投箱，核对清单和背包。":
                 submitted?"未收到回执，请先核对账户和聊天记录，勿重复下单。":"响应超时，请刷新。");
             return;
         }
@@ -160,8 +162,8 @@ final class ShopLink {
             collectAt=0;
             refreshTrip=true;
         }
-        if (inCrate() && dialog.title().equals("投放中") && now>=pollAt && request==null)
-            ask("crate",this::crateReply);
+        if (inCrate() && !dialog.title().equals("待投放") && now>=pollAt && request==null)
+            inspectCrate();
         resume();
         if (request==null || now<pacer.next) return;
         if (request.body.startsWith("confirm|") && now>=validUntil) {
@@ -176,6 +178,7 @@ final class ShopLink {
     }
     void accept(long id,Page p) {
         if(id==0 && "delivery".equals(p.type())){
+            if(publicOnly)return;
             deliveryNumber++;
             collectAt=0;
             refreshTrip=true;
@@ -202,11 +205,12 @@ final class ShopLink {
             callback.accept(p);
             resume();
         } catch (RuntimeException ex) {
-            stop(submitted?"回执异常，请先核对账户和聊天记录。":"服务端资料已变化，请刷新后再试。");
+            stop(action.equals("空投箱")?"空投箱信息已变化，请核对背包并重新开箱。":
+                submitted?"回执异常，请先核对账户和聊天记录。":"服务端资料已变化，请刷新后再试。");
         }
     }
     void refresh() {
-        if (busy || offer!=null || syncing) return;
+        if (publicOnly || busy || offer!=null || syncing) return;
         dialog=null;
         jobs.clear();
         jobs.add(this::cargo);
@@ -448,10 +452,17 @@ final class ShopLink {
             .map(ShopLink::readable).forEach(body::add);
         return body.add("").add("请在 30 秒内确认。").toString();
     }
-    enum Flight {
-        CHUTE("chute","降落伞箱"), PLANE("plane","运输机"), BEACON("beacon","轻量货箱");
-        final String code,label;
-        Flight(String code,String label) { this.code=code; this.label=label; }
+    boolean publicOnly(){return publicOnly;}
+    void openPublic(Page p){
+        if(publicOnly || busy || request!=null || dialog!=null || offer!=null)return;
+        publicOnly=true;
+        action="空投箱";
+        try{
+            check("public_crate".equals(p.type()) && "已落地".equals(p.title()));
+            crateReply(new Page("crate",p.title(),p.text(),p.labels(),p.token(),0),true);
+        }catch(RuntimeException ex){
+            stop("无法读取空投箱，请重新开箱。");
+        }
     }
     boolean inCrate() { return dialog!=null && "crate".equals(dialog.type()); }
     boolean checkingCrate() { return inCrate() && request!=null; }
@@ -459,9 +470,17 @@ final class ShopLink {
         return !busy && inCrate() && !checkingCrate() && dialog.title().equals(state) &&
                 !crate.isEmpty() && pacer.now()>=allowCrateActionAt;
     }
-    private void crateReply(Page p) {
+    private void crateReply(Page p,boolean landed) {
+        if(landed && "info".equals(p.type())){
+            crate=Map.of();
+            show(p);
+            return;
+        }
         check("crate".equals(p.type()) && Set.of("待投放","投放中","已落地").contains(p.title()));
-        check(p.token().matches("[0-9a-f.-]{1,70}") && p.labels()!=null);
+        check(!(landed||publicOnly) || p.title().equals("已落地"));
+        check(!p.token().isBlank() && p.token().length()<150 && !p.token().contains("|")
+                && p.token().chars().noneMatch(Character::isISOControl));
+        check(p.labels()!=null && p.labels().size()<=2 && p.labels().stream().noneMatch(Objects::isNull));
         var items=counts(p.text().lines().toList());
         check(!items.isEmpty() || p.title().equals("待投放"));
         crate=items;
@@ -472,19 +491,25 @@ final class ShopLink {
     }
     void showCrate() {
         if (busy || offer!=null || checkingCrate()) return;
+        if (publicOnly && !inCrate())return;
         if (!inCrate()) begin("空投箱");
-        ask("crate",this::crateReply);
+        inspectCrate();
         tick();
     }
-    // 确认动作只由点击触发。更新清单时保留弹窗，投放期间只轮询只读请求。
-    void dispatch(Flight flight) { crateAction("待投放","dispatch","|"+flight.code); }
+    private void inspectCrate(){
+        boolean landed=inCrate() && dialog.title().equals("已落地");
+        check(!publicOnly || landed);
+        ask(landed?"inspect|"+dialog.token():"crate",p->crateReply(p,landed));
+    }
+    // 投放和领取只由点击触发，已落地的箱子始终按本箱凭据查询。
+    void dispatch() { if(!publicOnly)crateAction("待投放","dispatch","|chute"); }
     void collect() { crateAction("已落地","collect",""); }
     private void crateAction(String state,String verb,String option) {
         if (!canAct(state)) return;
         String token=dialog.token();
         begin("空投箱");
         submitted=true;
-        ask(verb+"|"+token+option,this::crateReply);
+        ask(verb+"|"+token+option,p->crateReply(p,verb.equals("collect")));
         tick();
     }
     void confirm() {

@@ -4,6 +4,8 @@ import java.util.*;
 import net.minecraft.nbt.*;
 import net.minecraft.network.protocol.game.*;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.network.protocol.Packet;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.block.Block;
@@ -11,17 +13,20 @@ import net.minecraft.world.phys.Vec3;
 import static net.minecraft.world.level.block.Blocks.*;
 import greytrade.WorldLedger.Flight;
 
-/** 展示件只发送给购买者，不加入实体表、不放置方块，也不持有物品。 */
+/** 每次空投只维护一份可见模型。展示包只发给附近玩家，展示件不进入世界实体表。 */
 final class DropView {
-    final ServerPlayer owner;
     final UUID id;
-    private final List<Piece> box=new ArrayList<>(),silk=new ArrayList<>(),plane=new ArrayList<>();
+    private final ServerLevel level;
+    private final Set<ServerPlayer> viewers=Collections.newSetFromMap(new IdentityHashMap<>());
+    private final List<Piece> box=new ArrayList<>(),silk=new ArrayList<>();
+    private DropTarget target;
     private boolean landed;
     private long previous=Long.MIN_VALUE;
 
-    DropView(ServerPlayer owner,UUID id) {
-        this.owner=owner;
-        this.id=id;
+    DropView(ServerLevel level,Flight flight) {
+        this.level=level;
+        id=flight.id();
+        crate();
     }
 
     private static ListTag floats(float... values) {
@@ -31,10 +36,9 @@ final class DropView {
     }
     private static final class Piece extends Display.BlockDisplay {
         final double dx,dy,dz;
-        boolean shown;
-        Piece(ServerPlayer owner,Block block,double dx,double dy,double dz,
+        Piece(ServerLevel level,Block block,double dx,double dy,double dz,
                 double w,double h,double d,float rx,float ry,float rz,float rw) {
-            super(EntityType.BLOCK_DISPLAY,owner.serverLevel());
+            super(EntityType.BLOCK_DISPLAY,level);
             this.dx=dx;this.dy=dy;this.dz=dz;
             var tag=new CompoundTag();
             tag.put("block_state",NbtUtils.writeBlockState(block.defaultBlockState()));
@@ -48,19 +52,15 @@ final class DropView {
             tag.putFloat("view_range",2.5f);
             readAdditionalSaveData(tag);
         }
-        void display(ServerPlayer owner,double x,double y,double z) {
-            setPos(x+dx,y+dy,z+dz);
-            if (!shown) {
-                owner.connection.send(new ClientboundAddEntityPacket(getId(),getUUID(),getX(),getY(),getZ(),
-                        0,0,EntityType.BLOCK_DISPLAY,0,Vec3.ZERO,0));
-                shown=true;
-                var data=getEntityData().getNonDefaultValues();
-                if (data!=null) owner.connection.send(new ClientboundSetEntityDataPacket(getId(),data));
-            } else owner.connection.send(new ClientboundTeleportEntityPacket(this));
+        void spawn(List<Packet<? super ClientGamePacketListener>> packets) {
+            packets.add(new ClientboundAddEntityPacket(getId(),getUUID(),getX(),getY(),getZ(),
+                    0,0,EntityType.BLOCK_DISPLAY,0,Vec3.ZERO,0));
+            var data=getEntityData().getNonDefaultValues();
+            if (data!=null) packets.add(new ClientboundSetEntityDataPacket(getId(),data));
         }
     }
     private void part(List<Piece> group,Block block,double x,double y,double z,double w,double h,double d) {
-        group.add(new Piece(owner,block,x-w/2,y,z-d/2,w,h,d,0,0,0,1));
+        group.add(new Piece(level,block,x-w/2,y,z-d/2,w,h,d,0,0,0,1));
     }
     private void crate() {
         part(box,BARREL,0,0,0,1,.95,1);
@@ -90,61 +90,73 @@ final class DropView {
     private void strap(double x,double z,double endX,double endY,double endZ) {
         double dx=endX-x,dy=endY-.9,dz=endZ-z,len=Math.sqrt(dx*dx+dy*dy+dz*dz);
         double k=Math.sqrt(2*(1+dy/len));
-        silk.add(new Piece(owner,LIGHT_GRAY_CONCRETE,x,.9,z,.032,len,.032,
+        silk.add(new Piece(level,LIGHT_GRAY_CONCRETE,x,.9,z,.032,len,.032,
                 (float)(dz/len/k),0,(float)(-dx/len/k),(float)(k/2)));
     }
-    private void aircraft() {
-        part(plane,GRAY_CONCRETE,0,0,0,9,1.45,1.9);
-        part(plane,LIGHT_GRAY_CONCRETE,0,1.38,0,7,.38,1.75);
-        part(plane,GRAY_CONCRETE,4.8,.1,0,1.3,.98,1.55);
-        part(plane,CYAN_TERRACOTTA,4.1,1.07,0,1.15,.54,1.78);
-        part(plane,GRAY_CONCRETE,0,.73,0,2.1,.39,13);
-        part(plane,ORANGE_CONCRETE,-3.7,1.28,0,1.36,2.2,.35);
-        part(plane,GRAY_CONCRETE,-3.8,1.1,0,1.65,.24,5.3);
-        for (int i:new int[]{-1,1}) {
-            part(plane,ORANGE_CONCRETE,0,.72,6.31*i,2.13,.43,.49);
-            part(plane,BLACK_CONCRETE,.55,.08,2.8*i,2.35,.89,.95);
-            part(plane,LIGHT_GRAY_CONCRETE,.4,.11,2.8*i,2.3,.9,.97);
+    private void broadcast(Packet<? super ClientGamePacketListener> packet) {
+        for (var p:viewers) if (p.connection.isAcceptingMessages()) p.connection.send(packet);
+    }
+    private static int[] ids(List<Piece> group) {
+        return group.stream().mapToInt(Piece::getId).toArray();
+    }
+    private int[] visibleIds() {
+        return java.util.stream.Stream.concat(box.stream(),silk.stream()).mapToInt(Piece::getId).toArray();
+    }
+    private void move(List<Piece> group,double x,double y,double z,List<Packet<? super ClientGamePacketListener>> changes) {
+        for (var p:group) {
+            p.setPos(x+p.dx,y+p.dy,z+p.dz);
+            if (!viewers.isEmpty()) changes.add(new ClientboundTeleportEntityPacket(p));
         }
     }
-    private void move(List<Piece> parts,double x,double y,double z) {
-        for (var p:parts) p.display(owner,x,y,z);
+    void remove(ServerPlayer p) {
+        if (viewers.remove(p) && p.connection.isAcceptingMessages())
+            p.connection.send(new ClientboundRemoveEntitiesPacket(visibleIds()));
     }
-    private void hide(List<Piece> parts) {
-        if (parts.isEmpty()) return;
-        int[] keys=parts.stream().filter(p->p.shown).mapToInt(Piece::getId).toArray();
-        parts.clear();
-        if (keys.length!=0 && owner.connection.isAcceptingMessages())
-            owner.connection.send(new ClientboundRemoveEntitiesPacket(keys));
-    }
-    void frame(Flight flight,long now) {
-        if (landed || now==previous) return;
-        previous=now;
-        long age=Math.max(0,now-flight.start());
-        double x=flight.x()+.5,z=flight.z()+.5;
-        int lead=flight.style().equals("plane")?80:0;
-        if (lead>0 && age<160) {
-            if (plane.isEmpty()) aircraft();
-            move(plane,x+(age-80)*.68,flight.y()+49,z);
-        } else hide(plane);
-        if (age<lead) return;
-        if (box.isEmpty()) crate();
-        double t=Math.min(1,(double)(age-lead)/(flight.duration()-lead));
-        boolean canopy=!flight.style().equals("beacon");
-        double sway=canopy?Math.sin(t*3.6*Math.PI)*(1-t)*.65:0;
-        double y=flight.y()+48*(1-t);
-        move(box,x+sway,y,z);
-        if (t>=1) {
-            hide(silk);
-            landed=true;
-            Trips.tell(owner,"空投已落地 · "+flight.x()+" / "+flight.y()+" / "+flight.z()+" · 靠近后在商店的空投箱中领取。");
-        } else {
-            if (silk.isEmpty()) {
-                if (canopy) parachute();
-                else part(silk,YELLOW_STAINED_GLASS,0,1,0,.1,5,.1);
+    boolean empty() { return viewers.isEmpty(); }
+    void frame(UUID owner,Flight f,long now,List<ServerPlayer> nearby) {
+        for (var p:List.copyOf(viewers)) if (!nearby.contains(p)) remove(p);
+        boolean onGround=f.landed(now);
+        double x=f.x()+.5,z=f.z()+.5;
+        if (!landed && (onGround || previous==Long.MIN_VALUE || now-previous>=3)) {
+            previous=now;
+            double t=Math.clamp((now-f.start())/(double)f.duration(),0,1);
+            double sway=Math.sin(t*3.6*Math.PI)*(1-t)*.65;
+            double y=f.y()+48*(1-t);
+            var changes=new ArrayList<Packet<? super ClientGamePacketListener>>();
+            move(box,x+sway,y,z,changes);
+            if (onGround) {
+                if (!silk.isEmpty()) {
+                    changes.add(new ClientboundRemoveEntitiesPacket(ids(silk)));
+                    silk.clear();
+                }
+                landed=true;
+            } else {
+                if (silk.isEmpty()) parachute();
+                move(silk,x+sway,y,z,changes);
             }
-            move(silk,x+sway,y,z);
+            if (!changes.isEmpty()) broadcast(new ClientboundBundlePacket(changes));
+        }
+        if (landed && (target==null || target.isRemoved())) {
+            var hit=new DropTarget(level,owner,f);
+            if (!level.addFreshEntity(hit)) throw new IllegalStateException("无法创建开箱交互点");
+            target=hit;
+        }
+        ClientboundBundlePacket spawn=null;
+        for (var p:nearby) if (viewers.add(p)) {
+            if (spawn==null) {
+                var packets=new ArrayList<Packet<? super ClientGamePacketListener>>();
+                for (var piece:box) piece.spawn(packets);
+                for (var piece:silk) piece.spawn(packets);
+                spawn=new ClientboundBundlePacket(packets);
+            }
+            p.connection.send(spawn);
         }
     }
-    void close() { hide(box);hide(silk);hide(plane); }
+    void close() {
+        if (target!=null) { target.discard(); target=null; }
+        if (!viewers.isEmpty()) broadcast(new ClientboundRemoveEntitiesPacket(visibleIds()));
+        viewers.clear();
+        box.clear();
+        silk.clear();
+    }
 }

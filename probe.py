@@ -187,32 +187,43 @@ def compare(stage, java, cp, jar, server, *, equipment=False, north_only=False, 
     require([r.split("\t")[3] for r in rows[-4:]]==["supply","supply","supply","resolve"]
             and rows[-1].split("\t")[5]=="COMMIT", "混合支付提交")
     # 保留原北方世界用于缺包、重登和补回执测试。投放副本使用完整枪包。
-    def flight(world, style, duration):
+    def flight(world, timeout):
         shutil.copytree(stage / "north", stage / world)
-        launch(world,world,extra=("-Dnorthern=flight","-Dstyle="+style))
+        flag = "-Dtimeout=" + str(timeout).lower()
+        launch(world,world,extra=("-Dnorthern=flight",flag))
         delivered = orders(world)
         require(delivered[:len(rows)]==rows, "投放覆盖原订单")
         events = [r.split("\t") for r in delivered[len(rows):]]
-        require([r[3] for r in events]==["dispatch","collect","resolve","collect","resolve"],
-                "投放、部分领取和全部领取流水")
-        drop, first, partial, final, complete = events
-        require(drop[4:8]==["minecraft:overworld","120","80","120"] and drop[9:11]==[str(duration),style],
+        require([r[3] for r in events]==["dispatch","pickup","resolve"]+
+                (["expire"] if timeout else ["pickup","resolve"]), "投放、分取和回收流水")
+        drop, first, partial = events[:3]
+        require(drop[4:8]==["minecraft:overworld","120","80","120"] and drop[9:11]==["160","chute"],
                 "投放位置、时长或样式不符")
-        require(all(r[0]==trades[0][0] and r[-2]==r[-1]==trades[-1][-1] for r in events), "投放身份或余额异常")
-        for claim, result in ((first, partial), (final, complete)):
-            require(claim[4]==drop[1] and result[4:6]==[claim[1],"COMMIT"], "领取未关联本次投放或回执缺失")
-        require(first[6].split(",")[2].startswith("@tacz:22wmr~") and first[6].split(",")[2].endswith("=64")
-                and all(final[6].split(",")[i].startswith("@tacz:taurus943~") for i in (3,4)),
-                "分次领取枪弹或数量不符")
-        print(f"{style} 空投 {duration} 刻落地，地形、战斗、距离、归属、满包、分取和重发检查通过")
-        return delivered
-
-    delivered = flight("flight","chute",160)
-    launch("flight","landed",extra=("-Dnorthern=landed",))
-    require(orders("flight")==delivered, "领完重启后出现额外流水")
+        require(all(r[0]==trades[0][0] and r[-2]==r[-1]==trades[-1][-1] for r in events[:3]),
+                "投放身份或余额异常")
+        def pickup(claim, result):
+            require(claim[4:6]==[drop[0],drop[1]] and result[4:6]==[claim[1],"COMMIT"]
+                    and result[0]==claim[0] and int(drop[8])+160<=int(claim[6])<int(drop[8])+6160,
+                    "实际领取者、原箱、时刻或回执异常")
+        pickup(first,partial)
+        require(first[8].split(",")[2].startswith("@tacz:22wmr~") and first[8].split(",")[2].endswith("=64"),
+                "购买者领取弹药数量不符")
+        if timeout:
+            expired=events[3]
+            require(expired[0]==drop[0] and expired[4]==drop[1] and int(expired[5])==int(drop[8])+6160
+                    and expired[-2]==expired[-1]==drop[-1],"超时余货退回身份、金额或时间错误")
+        else:
+            final,complete=events[3:]
+            pickup(final,complete)
+            require(final[0]!=drop[0] and final[-2]==final[-1]==complete[-1]==complete[-2]
+                    and sum(slot.startswith("@tacz:taurus943~") for slot in final[8].split(","))==2,
+                    "其他玩家领取枪支或余额异常")
+        launch(world,"returned" if timeout else "landed",extra=("-Dnorthern=landed",flag))
+        require(orders(world)==delivered, "重启后出现额外空投流水")
+        print("空投落地撤伞、离场清理和重建、分批领取、重启核对通过", "超时退回" if timeout else "跨玩家领空")
+    flight("flight",False)
     if north_only:
-        flight("plane","plane",240)
-        flight("beacon","beacon",120)
+        flight("timeout",True)
     pack, = (stage / "tacz").glob("Create Armorer*.zip")
     pack.rename(stage / pack.name)
     if north_only:

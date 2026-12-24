@@ -175,30 +175,33 @@ final class Checkout {
         return result==Result.COMMIT ? 1 : 0;
     }
 
-    private static void landed(WorldLedger book,ServerPlayer p,UUID flightId) {
-        var flight=book.flight(p.getUUID());
+    private static Flight landed(WorldLedger book,ServerPlayer p,UUID owner,UUID flightId) {
+        var flight=book.flight(owner);
         var level=p.serverLevel();
         if (flight==null || !flight.id().equals(flightId))
             throw new IllegalArgumentException("空投箱已变更，请刷新清单");
-        if (!level.dimension().location().toString().equals(flight.dimension()) ||
-                level.getGameTime()<flight.start()+flight.duration())
+        long now=level.getGameTime();
+        if (flight.expired(now)) throw new IllegalArgumentException("空投箱已过期");
+        if (book.flightLocked(owner)) throw new IllegalArgumentException("该空投箱有待核实的领取记录");
+        if (!level.dimension().location().toString().equals(flight.dimension()) || !flight.landed(now))
             throw new IllegalArgumentException("请在空投箱落地后前往投放点领取");
+        return flight;
     }
 
-    static int collect(WorldLedger book,ServerPlayer p,UUID flightId) {
+    static int collect(WorldLedger book,ServerPlayer p,UUID owner,UUID flightId) {
         UUID id=p.getUUID();
         if (!busy.add(id)) return 0;
         try {
             if (!Trips.trading(p)) { tell(p,"请脱战并关闭容器后再领取"); return 0; }
             if (book.outstanding(id)!=null) { tell(p,"有未决交易，请重登核对"); return 0; }
-            landed(book,p,flightId);
+            var flight=landed(book,p,owner,flightId);
             long rev=book.state(id).account().revision();
-            var ref=UUID.nameUUIDFromBytes(("collect/"+id+"/"+flightId+"/"+rev).getBytes(UTF_8));
+            var ref=UUID.nameUUIDFromBytes(("pickup/"+id+"/"+owner+"/"+flightId+"/"+rev).getBytes(UTF_8));
             var slots=copy(p);
             var before=snapshot(p,slots);
             boolean unavailable=false;
             long granted=0;
-            for (var entry:new TreeMap<>(book.flight(id).items()).entrySet()) {
+            for (var entry:new TreeMap<>(flight.items()).entrySet()) {
                 ItemStack stack;
                 try { stack=product(p,entry.getKey()); }
                 catch (IllegalArgumentException ex) {
@@ -214,9 +217,9 @@ final class Checkout {
                         : "背包空间不足，货物仍在箱中。");
                 return 0;
             }
-            var claim=new Collect(flightId,before,snapshot(p,slots));
+            var claim=new Pickup(owner,flightId,p.serverLevel().getGameTime(),before,snapshot(p,slots));
             int done=transfer(book,p,new Order(id,ref,rev,claim),slots);
-            if (done==1) tell(p,"已领取 "+granted+" 件，"+(book.flight(id)==null ? "本箱已领完。" : "剩余货物保留在原箱中。"));
+            if (done==1) tell(p,"已领取 "+granted+" 件，"+(book.flight(owner)==null ? "本箱已领完。" : "剩余货物保留在原箱中。"));
             return done;
         } catch (IOException | RuntimeException ex) {
             if (ex instanceof IllegalArgumentException && book.outstanding(id)==null) tell(p,"未领取 · "+ex.getMessage());
@@ -238,7 +241,7 @@ final class Checkout {
         if (!Trips.trading(p) || !action.before().equals(snapshot(p,copy(p)))) {
             tell(p,"背包或交易状态变化"); return 0;
         }
-        if (action instanceof Collect claim) landed(book,p,claim.flightId());
+        if (action instanceof Pickup claim) landed(book,p,claim.owner(),claim.flightId());
         book.submit(order);
         var live = p.getInventory().items;
         var originals = new HashMap<Integer,ItemStack>();

@@ -15,7 +15,7 @@ const appearance={north:'guns',grey:'sell',tech:'parts'};
 const initPage=shop=>({tab:appearance[shop],cat:shop==='north'?'步枪':'全部',q:'',sort:'默认',fav:false,afford:false,fit:'',sel:'',kit:false,payment:"mixed",qty:1,pin:'',top:0});
 const cargo=sample=>Object.fromEntries(Object.entries(sample).map(([id,n])=>['greytrade:find/'+id,n]));
 function demo(){
- return {balance:2680,mem:{紫:8,金:4,红:2},tiers:{手枪:2,步枪:2,冲锋枪:3,狙击枪:3,霰弹枪:3},bag:{[iron]:384,[diamond]:18,[permit]:1,'createbigcannons:steel_ingot':8,'create:brass_ingot':8,'create:precision_mechanism':2,'minecraft:gold_ingot':1},crate:{},flight:null,drop:'chute',log:[],fav:new Set(),
+ return {balance:2680,mem:{紫:8,金:4,红:2},tiers:{手枪:2,步枪:2,冲锋枪:3,狙击枪:3,霰弹枪:3},bag:{[iron]:384,[diamond]:18,[permit]:1,'createbigcannons:steel_ingot':8,'create:brass_ingot':8,'create:precision_mechanism':2,'minecraft:gold_ingot':1},crate:{},flight:null,dropNotice:'',peerBag:{},log:[],fav:new Set(),
   sell:cargo({recorder:1,gears:3,binoculars:1,core:1,gold_watch:1,radio:2,spindle:1,sight:2,gyro:1}),
   trip:cargo({dossier:1,flask:2,gauge:1,board:2}),
   seen:new Set(),pages:Object.fromEntries(Object.keys(stores).map(s=>[s,initPage(s)]))}
@@ -450,9 +450,11 @@ function handle(a,v){
   case 'recipe':recipe();return;
   case 'restock':dismiss();cross('grey','supply',v,find(v).category);return;
   case 'crate':cratePage();return;
-  case 'dropStyle':if(!acc.flight&&Object.hasOwn(drops,v))acc.drop=v;cratePage();return;
   case 'sendDrop':launchDrop();return;
+  case 'openDrop':if(modal==='crate'&&acc.flight?.landed)cratePage(true);return;
   case 'receive':collectDrop();return;
+  case 'peerPickup':collectDrop(true);return;
+  case 'expireDrop':if(modal==='ground'&&acc.flight?.landed){acc.flight.expires=performance.now();tickDrop()}return;
   case 'shopNorth':dismiss();navigate('north');resetPage('guns');s.cat='步枪';returnTo=null;document.body.classList.remove('focused');break;
   case 'quantity':s.qty=Math.min(64,Math.max(1,s.qty+Number(v)));renderDetail();return;
   case 'members':
@@ -497,6 +499,10 @@ document.addEventListener('click',e=>{
  }
 });
 $('#sheet').addEventListener('cancel',e=>{e.preventDefault();dismiss()});
+$('#sheet').addEventListener('contextmenu',e=>{
+ if(!e.target.closest('button.landedBox'))return;
+ e.preventDefault();handle('openDrop');
+});
 document.addEventListener('input',e=>{
  if(e.target.id==='q'){s.q=e.target.value;s.top=0;draw(true,true)}
  if(e.target.id==='findGun')gunRows(e.target.value)

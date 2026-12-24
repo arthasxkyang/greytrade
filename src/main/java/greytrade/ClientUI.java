@@ -48,6 +48,10 @@ public final class ClientUI {
                 }
             } else if (id==0 && page.type().equals("error")) {
                 mc.gui.getChat().addMessage(Component.literal("归航贸易 · "+page.text()));
+            } else if (connected() && id==0 && page.type().equals("public_crate")) {
+                // 右键箱子后玩家可能已经切入别的界面，迟到的开箱通知不能覆盖现有操作。
+                if (mc.screen==null && mc.level!=null && mc.player!=null && mc.player.isAlive())
+                    mc.setScreen(new ShopScreen(page));
             }
             else if (connected() && page.type().equals("award")) {
                 award=page.text();
@@ -58,7 +62,7 @@ public final class ClientUI {
                 if(mc.screen instanceof ShopScreen shop)shop.accept(id,page);
             } else if (connected() && mc.screen instanceof ShopScreen shop) shop.accept(id,page);
         };
-        PacketDistributor.sendToServer(new Channel.Ask(0,"hello|9"));
+        PacketDistributor.sendToServer(new Channel.Ask(0,"hello|10"));
     }
     @SubscribeEvent
     public static void overlay(ScreenEvent.Render.Post e) {

@@ -40,6 +40,19 @@ public class Probe {
     }
 
     private static final Map<Class<?>,Integer> flightPackets=new HashMap<>();
+    private static final Map<Integer,Set<Integer>> displays=new HashMap<>();
+    private static void record(int id,net.minecraft.network.protocol.Packet<?> packet) {
+        if (packet instanceof net.minecraft.network.protocol.game.ClientboundBundlePacket bundle) {
+            for (var sub:bundle.subPackets()) record(id,sub);
+            return;
+        }
+        if (id==3) flightPackets.merge(packet.getClass(),1,Integer::sum);
+        var seen=displays.computeIfAbsent(id,k->new HashSet<>());
+        if (packet instanceof ClientboundAddEntityPacket add && add.getType()==net.minecraft.world.entity.EntityType.BLOCK_DISPLAY)
+            seen.add(add.getId());
+        if (packet instanceof ClientboundRemoveEntitiesPacket remove)
+            for (int key:remove.getEntityIds().toIntArray()) seen.remove(key);
+    }
 
     @SuppressWarnings("unchecked")
     static ServerPlayer player(MinecraftServer server, int id) throws Exception {
@@ -52,8 +65,7 @@ public class Probe {
         p.connection = new ServerGamePacketListenerImpl(server, network, p, CommonListenerCookie.createInitial(profile, false)) {
             @Override public boolean isAcceptingMessages() { return true; }
             @Override public void send(net.minecraft.network.protocol.Packet<?> packet) {
-                if (id==3 && "flight".equals(System.getProperty("northern")))
-                    flightPackets.merge(packet.getClass(),1,Integer::sum);
+                if ("flight".equals(System.getProperty("northern"))) record(id,packet);
             }
         };
         var field = PlayerList.class.getDeclaredField("playersByUUID");
@@ -123,11 +135,12 @@ public class Probe {
             send("confirm|fake","error");
             send("hello|8|3","error");
             send("hello|8|4","error");
-            var hello=send("hello|9","hello");
+            send("hello|9","error");
+            var hello=send("hello|10","hello");
             if (!hello.title().equals(System.getProperty("supplyVersion"))
                     || !hello.text().equals(java.nio.file.Files.readString(java.nio.file.Path.of("supply.tsv"))))
                 throw new AssertionError("价格表同步内容或版本不一致");
-            send("hello|9","error");
+            send("hello|10","error");
         }
 
         Reply send(String body,String expected) throws Exception {
@@ -390,6 +403,13 @@ public class Probe {
         System.out.println(mode.toUpperCase(Locale.ROOT)+"_OK");
     }
 
+    private static void checkTargets(ServerLevel level,BlockPos pos,int expected) {
+        var targets=level.getEntitiesOfClass(net.minecraft.world.entity.Interaction.class,new AABB(pos));
+        if (targets.size()!=expected || targets.stream().anyMatch(net.minecraft.world.entity.Entity::shouldBeSaved))
+            throw new AssertionError("空投交互区数量或持久化异常，预期 "+expected+" 个临时交互区，实际 "+targets);
+        if (!level.getBlockState(pos).isAir()) throw new AssertionError("空投修改了地面");
+    }
+
     private static final String CARGO = "tacz:22wmr=64\ntacz:taurus943=2";
 
     private static void flight(MinecraftServer server,ServerPlayer p,ItemStack named,
@@ -399,12 +419,11 @@ public class Probe {
         var slots=p.getInventory().items;
         var w=new Wire(p,"crate");
         class Check {
-            void bag(boolean rounds,int guns) {
+            void bag(boolean rounds) {
                 for (int i=0;i<36;i++) {
                     var expected=switch (i) {
                         case 1 -> named;
                         case 2 -> rounds ? ammo.copyWithCount(64) : ItemStack.EMPTY;
-                        case 3,4 -> i<3+guns ? gun : ItemStack.EMPTY;
                         default -> new ItemStack(Items.STONE,64);
                     };
                     if (!ItemStack.matches(slots.get(i),expected))
@@ -413,29 +432,28 @@ public class Probe {
             }
         }
         var check=new Check();
+        boolean timeout=Boolean.getBoolean("timeout");
         if (restart) {
-            String empty=w.crate("待投放","");
+            var guest=player(server,4);
+            server.getPlayerList().load(guest);
+            NeoForge.EVENT_BUS.post(new PlayerEvent.PlayerLoggedInEvent(guest));
+            String empty=w.crate("待投放",timeout?"tacz:taurus943=2":"");
             w.send("collect|"+empty,"error");
-            w.send("dispatch|"+empty+"|chute","error");
-            check.bag(true,2);
-            System.out.println("LANDED_OK 2 guns, 64 rounds");
+            check.bag(true);
+            long guns=guest.getInventory().items.stream().filter(stack->ItemStack.matches(stack,gun)).count();
+            if (guns!=(timeout?0:2)) throw new AssertionError("重启后领取者背包异常 "+guns);
+            checkTargets(server.overworld(),new BlockPos(120,80,120),0);
+            System.out.println((timeout?"RETURNED":"LANDED")+"_OK 2 guns, 64 rounds");
             return;
         }
 
-        slots.set(3,ItemStack.EMPTY);
-        slots.set(4,ItemStack.EMPTY);
-        check.bag(false,0);
+        check.bag(false);
         var pos=new BlockPos(120,80,120);
         var level=server.overworld();
         p.setPos(120.5,80,120.5);
-        String style=System.getProperty("style","chute");
-        int duration=switch (style) {
-            case "chute" -> 160;
-            case "plane" -> 240;
-            case "beacon" -> 120;
-            default -> throw new AssertionError(style);
-        };
-        String request="dispatch|"+w.crate("待投放",CARGO)+"|"+style;
+        int duration=160;
+        String dispatch="dispatch|"+w.crate("待投放",CARGO)+"|";
+        String request=dispatch+"chute";
         level.setBlockAndUpdate(pos.below(),Blocks.AIR.defaultBlockState());
         w.send(request,"error");
         for (int x=-3;x<=8;x++) for (int z=-3;z<=3;z++)
@@ -451,41 +469,60 @@ public class Probe {
         w.send(request,"error");
         p.getPersistentData().remove("greytradeCombatUntil");
         w.crate("待投放",CARGO);
-        check.bag(false,0);
+        check.bag(false);
 
         var service=Class.forName("greytrade.DropService");
-        var tick=service.getDeclaredMethod("tickPlayer",ServerPlayer.class);
-        tick.setAccessible(true);
-        flightPackets.clear();
+        var update=service.getDeclaredMethod("update",MinecraftServer.class,List.class);
+        var open=service.getDeclaredMethod("open",ServerPlayer.class,UUID.class,UUID.class);
+        update.setAccessible(true);
+        open.setAccessible(true);
+        var other=player(server,4);
+        other.setPos(122.5,80,120.5);
+        var foreign=new Wire(other,"crate");
+        var viewers=List.of(p,other);
+        displays.clear();flightPackets.clear();
+        w.send(dispatch+"plane","error");
+        w.send(dispatch+"beacon","error");
         w.send(request,"crate");
+        update.invoke(null,server,viewers);
         if (flightPackets.getOrDefault(ClientboundAddEntityPacket.class,0)<2
-                || !flightPackets.containsKey(ClientboundSetEntityDataPacket.class))
-            throw new AssertionError("空投首帧未生成");
+                || !flightPackets.containsKey(ClientboundSetEntityDataPacket.class)
+                || !displays.get(3).equals(displays.get(4)) || displays.get(4).size()!=31)
+            throw new AssertionError("公开空投首帧未同步 "+displays);
         w.send(request,"error");
         String airborne=w.crate("投放中",CARGO);
         w.send("dispatch|"+airborne+"|chute","error");
         w.send("collect|"+airborne,"error");
         for (int elapsed=1;elapsed<=duration;elapsed++) {
             server.getWorldData().overworldData().setGameTime(start+elapsed);
-            if (elapsed%3==0 || elapsed==duration) {
-                int before=flightPackets.getOrDefault(ClientboundTeleportEntityPacket.class,0);
-                tick.invoke(null,p);
-                if (flightPackets.getOrDefault(ClientboundTeleportEntityPacket.class,0)<=before)
-                    throw new AssertionError("空投展示中断 "+elapsed);
+            update.invoke(null,server,viewers);
+            if (elapsed==duration-1) {
+                w.send("collect|"+w.crate("投放中",CARGO),"error");
+                checkTargets(level,pos,0);
             }
-            if (elapsed==duration-1) w.send("collect|"+w.crate("投放中",CARGO),"error");
         }
-        w.crate("已落地",CARGO);
-        int removals=flightPackets.getOrDefault(ClientboundRemoveEntitiesPacket.class,0);
-        if (removals<(style.equals("plane")?2:1)) throw new AssertionError("落地后未清理空中展示");
-        server.getWorldData().overworldData().setGameTime(start+900);
-        tick.invoke(null,p);
+        int moves=flightPackets.getOrDefault(ClientboundTeleportEntityPacket.class,0);
+        if (moves<1000 || !displays.get(3).equals(displays.get(4)) || displays.get(3).size()!=8)
+            throw new AssertionError("落地未同步清理伞面和伞绳 "+moves+" "+displays);
+        checkTargets(level,pos,1);
+        for (long t=start+duration+1;t<=start+900;t++) {
+            server.getWorldData().overworldData().setGameTime(t);
+            update.invoke(null,server,viewers);
+        }
+        if (moves!=flightPackets.getOrDefault(ClientboundTeleportEntityPacket.class,0))
+            throw new AssertionError("落地后仍在发送动画");
         String first="collect|"+w.crate("已落地",CARGO);
-        var other=player(server,4);
-        other.setPos(120.5,80,120.5);
-        var foreign=new Wire(other,"crate");
         foreign.send(first,"error");
         foreign.crate("待投放","");
+        UUID fid=UUID.fromString(first.split("\\.")[1]);
+        Object page=open.invoke(null,other,p.getUUID(),fid);
+        if (!foreign.kind.invoke(page).equals("public_crate") || !foreign.text.invoke(page).equals(CARGO))
+            throw new AssertionError("其他玩家无法查看落地空投 "+page);
+        String guestToken=(String)foreign.token.invoke(page);
+        other.setPos(130.5,80,120.5);
+        foreign.send("inspect|"+guestToken,"error");
+        foreign.send("collect|"+guestToken,"error");
+        other.setPos(120.5,80,120.5);
         p.setPos(126.5,80,120.5);
         w.send(first,"error");
         p.setPos(122.5,80,120.5);
@@ -494,7 +531,7 @@ public class Probe {
         w.send(first,"error");
         p.setPos(120.5,80,120.5);
         w.crate("已落地",CARGO);
-        check.bag(false,0);
+        check.bag(false);
         for (int i=2;i<=4;i++) slots.set(i,new ItemStack(Items.STONE,64));
         w.send(first,"error");
         w.crate("已落地",CARGO);
@@ -503,18 +540,46 @@ public class Probe {
         slots.set(2,ItemStack.EMPTY);
         w.send(first,"crate");
         String rest="collect|"+w.crate("已落地","tacz:taurus943=2");
-        slots.set(3,ItemStack.EMPTY);
-        slots.set(4,ItemStack.EMPTY);
         w.send(first,"error");
-        check.bag(true,0);
-        w.send(rest,"crate");
+        foreign.send("collect|"+guestToken,"error");
+        check.bag(true);
+        var fresh=foreign.send("inspect|"+guestToken,"crate");
+        if (!fresh.text().equals("tacz:taurus943=2")) throw new AssertionError("余货未同步");
+        long expires=start+duration+6000;
+        // 落地后每 10 刻更新一次可见范围。跨重启的起始时刻不一定是整十刻。
+        for (long t=expires-21;t<expires-11;t++) {
+            server.getWorldData().overworldData().setGameTime(t);
+            update.invoke(null,server,List.of());
+        }
+        checkTargets(level,pos,0);
+        if (displays.values().stream().anyMatch(set->!set.isEmpty())) throw new AssertionError("无人时展示残留");
+        for (long t=expires-11;t<expires-1;t++) {
+            server.getWorldData().overworldData().setGameTime(t);
+            update.invoke(null,server,List.of(other));
+        }
+        if (displays.get(4).size()!=8 || !displays.get(3).isEmpty()) throw new AssertionError("买家离开后显示异常");
+        checkTargets(level,pos,1);
+        var hit=level.getEntitiesOfClass(net.minecraft.world.entity.Interaction.class,new AABB(pos)).getFirst();
+        if (!hit.interact(other,InteractionHand.MAIN_HAND).consumesAction()) throw new AssertionError("右键未响应");
+        String take="collect|"+fresh.token();
+        server.getWorldData().overworldData().setGameTime(expires-1);
+        foreign.send("inspect|"+fresh.token(),"crate");
+        if (!timeout) {
+            foreign.send(take,"info");
+            checkTargets(level,pos,0);
+            if (other.getInventory().items.stream().filter(stack->ItemStack.matches(stack,gun)).count()!=2)
+                throw new AssertionError("枪未交给实际领取者");
+        }
+        server.getWorldData().overworldData().setGameTime(expires);
+        update.invoke(null,server,List.of());
+        checkTargets(level,pos,0);
+        foreign.send(take,"error");
         w.send(rest,"error");
-        w.crate("待投放","");
-        check.bag(true,2);
-        if (flightPackets.get(ClientboundRemoveEntitiesPacket.class)<=removals)
-            throw new AssertionError("领完仍保留展示");
-        String label=style.equals("chute")?"FLIGHT":style.toUpperCase(Locale.ROOT);
-        System.out.println(label+"_OK "+duration+" ticks, 2 collections, 2 guns, 64 rounds");
+        foreign.crate("待投放","");
+        w.crate("待投放",timeout?"tacz:taurus943=2":"");
+        check.bag(true);
+        if (displays.values().stream().anyMatch(set->!set.isEmpty())) throw new AssertionError("空投结束后展示残留");
+        System.out.println((timeout?"TIMEOUT":"FLIGHT")+"_OK 160 ticks, public drop, 2 guns, 64 rounds");
     }
 
     static void north(MinecraftServer server) throws Exception {

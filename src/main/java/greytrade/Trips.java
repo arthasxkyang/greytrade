@@ -278,6 +278,13 @@ public final class Trips {
     static void register(RegisterCommandsEvent event, BundledCatalog catalog) {
         var cmd = Commands.literal("cargo").requires(src -> src.getEntity() instanceof ServerPlayer p && online(p));
         cmd.executes(c -> show(c.getSource().getPlayerOrException()));
+        cmd.then(Commands.literal("pickup").then(Commands.argument("ticket",StringArgumentType.word()).executes(c -> {
+            var p=c.getSource().getPlayerOrException();
+            if (book==null) return 0;
+            var result=DropService.handle(p,new String[]{"collect",StringArgumentType.getString(c,"ticket")});
+            if (!result.type().equals("crate")) tell(p,result.text());
+            return result.type().equals("error")?0:1;
+        })));
         cmd.then(Commands.literal("deliver").executes(c -> deliver(c.getSource().getPlayerOrException())));
         cmd.then(Commands.literal("album").executes(c -> {
             var p = c.getSource().getPlayerOrException();

@@ -138,6 +138,9 @@ final class Journal {
             case Dispatch d -> String.join("\t","dispatch",d.dimension(),""+d.x(),""+d.y(),""+d.z(),
                     ""+d.start(),""+d.duration(),d.style());
             case Collect c -> String.join("\t","collect",c.flightId().toString(),c.before(),c.after());
+            case Pickup p -> String.join("\t","pickup",p.owner().toString(),p.flightId().toString(),
+                    ""+p.now(),p.before(),p.after());
+            case Expire e -> "expire\t"+e.flightId()+"\t"+e.now();
             case Market.Trade t -> t.intent().price()==Market.PRICE
                     ? String.join("\t","trade",""+t.intent().price(),t.intent().key(),
                             ""+t.intent().quantity(),t.before(),t.after())
@@ -164,6 +167,8 @@ final class Journal {
             case "dispatch" -> new Dispatch(f[4],Integer.parseInt(f[5]),Integer.parseInt(f[6]),Integer.parseInt(f[7]),
                     Long.parseLong(f[8]),Integer.parseInt(f[9]),f[10]);
             case "collect" -> new Collect(UUID.fromString(f[4]),f[5],f[6]);
+            case "pickup" -> new Pickup(UUID.fromString(f[4]),UUID.fromString(f[5]),Long.parseLong(f[6]),f[7],f[8]);
+            case "expire" -> new Expire(UUID.fromString(f[4]),Long.parseLong(f[5]));
             case "trade" -> new Market.Trade(new Market.Intent(Long.parseLong(f[4]),f[5],Integer.parseInt(f[6])),f[7],f[8]);
             case "supply" -> new Market.Trade(new Market.Intent(Long.parseLong(f[4]),f[5],Integer.parseInt(f[6]),f[9]),f[7],f[8]);
             case "resolve" -> new Market.Resolve(UUID.fromString(f[4]),Market.Result.valueOf(f[5]));

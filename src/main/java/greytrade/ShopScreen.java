@@ -28,7 +28,6 @@ final class ShopScreen extends Screen {
     private final int columns=ShopLayout.COLUMNS;
     private int modalScroll,modalMax,dragging=-1;
     private String modal="",pickQuery="";
-    private ShopLink.Flight flight=ShopLink.Flight.CHUTE;
     private boolean responding,started,skipSlash;
     private long noticeUntil;
     private String notice="";
@@ -36,6 +35,10 @@ final class ShopScreen extends Screen {
     ShopScreen(Screen parent,int shop){
         super(Component.literal("归航贸易"));
         this.parent=parent;view=new ShopView(link,shop);details=new ShopDetails(this);
+    }
+    ShopScreen(Counter.Page crate){
+        this(null,0);
+        link.openPublic(crate);
     }
     public boolean isPauseScreen(){return false;}
     protected void init(){
@@ -54,7 +57,7 @@ final class ShopScreen extends Screen {
             else{view.s.query=t;view.filter();}
         });
         resetBox();
-        if(!started){started=true;syncInventory();link.refresh();}
+        if(!started&&!link.publicOnly()){started=true;syncInventory();link.refresh();}
     }
     private void resetBox(){
         responding=true;
@@ -63,8 +66,10 @@ final class ShopScreen extends Screen {
     }
     public void tick(){
         if(!ClientUI.connected()||link.catalog!=ClientUI.catalog()){minecraft.setScreen(null);return;}
-        syncInventory();
+        if(!link.publicOnly())syncInventory();
+        var before=link.dialog;
         link.tick();
+        if(before!=link.dialog){actions.clear();modalScroll=0;}
         if(view.revision!=link.revision)view.update();
     }
     // 与服务端订单快照一致，材料只取主背包及快捷栏内没有额外组件的普通物品。
@@ -96,7 +101,11 @@ final class ShopScreen extends Screen {
     private boolean overlay(){return link.busy||link.dialog!=null||!modal.isEmpty();}
     void open(String title){modal=title;modalScroll=0;pickQuery="";resetBox();}
     void toast(String t){notice=t;noticeUntil=System.currentTimeMillis()+2600;}
-    private void closeDialog(){link.dismiss();open("");}
+    private void closeDialog(){
+        link.dismiss();
+        if(link.publicOnly())leave();
+        else open("");
+    }
     void jump(int store,int tab,String id,String cat,String fit,String q){
         open("");view.jump(store,tab,id,cat,fit,q);resetBox();reveal();
     }
@@ -374,7 +383,7 @@ final class ShopScreen extends Screen {
         var page=link.dialog;
         boolean waiting=page.title().equals("待投放"),landed=page.title().equals("已落地");
         p.text(page.title()+"  ·  "+queue.size()+" 种",x,y+3,landed?MINT:TEXT,1.07f);
-        p.right("北方兵器 / 泰克改枪店",x+width,y+4,SOFT,.96f);
+        p.right(landed?"公开领取 · 领空即移除":"降落伞投放",x+width,y+4,SOFT,.96f);
         int head=y+22;
         for(String label:page.labels()){
             if(head>y+54)break;
@@ -382,7 +391,7 @@ final class ShopScreen extends Screen {
             head+=16;
         }
         head+=6;
-        int space=y+height-head-(waiting?76:41);
+        int space=y+height-head-(waiting?84:41);
         p.slot(x,head-3,width,space+6,0xff605f63);
         modalMax=Math.max(0,queue.size()*37-space);
         modalScroll=Math.clamp(modalScroll,0,modalMax);
@@ -408,16 +417,13 @@ final class ShopScreen extends Screen {
         p.unclip();scrollbar(x+width-6,head,space);
         int foot=y+height-28;
         if(waiting){
-            for(var option:ShopLink.Flight.values()){
-                int n=option.ordinal(),left=(width+6)*n/3,end=(width+6)*(n+1)/3;
-                boolean selected=option==flight;
-                button(option.label,selected?"tick":"",x+left,foot-33,end-left-6,26,selected,true,()->flight=option);
-            }
+            p.text("落地即收伞。任何玩家都能开箱取走物品，领空后货箱消失。",x,foot-39,RED,1);
+            p.text("落地 5 分钟（6000 游戏刻）后，剩余物品退回呼叫者的待投放清单。",x,foot-21,SOFT,.96f);
         }
-        button("返回商店","back",x,foot,96,28,false,true,this::closeDialog);
+        button(link.publicOnly()?"返回游戏":"返回商店","back",x,foot,96,28,false,true,this::closeDialog);
         button(link.checkingCrate()?"刷新中":"刷新清单","reset",x+102,foot,92,28,false,!link.checkingCrate(),link::showCrate);
-        if(waiting)button("呼叫投放 · "+flight.label,"crate",x+200,foot,width-200,28,true,link.canAct("待投放"),()->link.dispatch(flight));
-        else if(landed)button("开箱领取","crate",x+200,foot,width-200,28,true,link.canAct("已落地"),link::collect);
+        if(waiting)button("呼叫降落伞空投","crate",x+200,foot,width-200,28,true,link.canAct("待投放"),link::dispatch);
+        else if(landed)button("领取箱内物品","crate",x+200,foot,width-200,28,true,link.canAct("已落地"),link::collect);
         else button("投放中 · 自动刷新","",x+200,foot,width-200,28,false,false,()->{});
     }
     private void modalContent(int x,int y,int width,int height,float delta){
@@ -495,7 +501,7 @@ final class ShopScreen extends Screen {
         if(confirm){
             button("取消","",x,y+height-28,96,28,false,true,this::closeDialog);
             button("确认成交","tick",x+104,y+height-28,width-104,28,true,true,link::confirm);
-        }else button("返回商店","back",x,y+height-28,width,28,false,true,this::closeDialog);
+        }else button(link.publicOnly()?"返回游戏":"返回商店","back",x,y+height-28,width,28,false,true,this::closeDialog);
     }
     private void scrollbar(int x,int y,int space){
         if(modalMax>0){
@@ -514,7 +520,8 @@ final class ShopScreen extends Screen {
         p.fill(0,0,w,h,0xb0070b12);
         p.frame(x,y,width,height);
         String title=link.busy?"归航贸易":link.dialog==null?modal:switch(link.dialog.type()){
-            case "view"->"确认交易";case "crate"->"空投箱";case "error"->"未能完成";case "result"->"服务器回执";default->"交易条件";};
+            case "view"->"确认交易";case "crate"->link.dialog.title().equals("已落地")?"公共空投箱":"空投箱";case "error"->"未能完成";
+            case "result"->"服务器回执";default->link.publicOnly()||link.dialog.text().contains("本箱已领空")?"空投箱":"交易条件";};
         p.text(title,x+16,y+14,TEXT,1.25f);
         if(!link.busy)iconButton("close",x+width-33,y+8,22,false,"关闭",this::closeDialog);
         p.rule(x+4,y+37,width-8);
@@ -522,13 +529,18 @@ final class ShopScreen extends Screen {
     }
     public void render(GuiGraphics g,int mouseX,int mouseY,float delta){
         int mx=(int)(mouseX/scale),my=(int)(mouseY/scale);
-        g.fill(0,0,width,height,INK);
+        if(!link.publicOnly())g.fill(0,0,width,height,INK);
         var pose=g.pose();
         pose.pushPose();pose.scale(scale,scale,1);
         actions.clear();
         boolean block=overlay();
         p=new ShopPainter(g,font,models,view.s.shop,block?-1:mx,block?-1:my,scale);
         try{
+            if(link.publicOnly()){
+                p=new ShopPainter(g,font,models,view.s.shop,mx,my,scale);
+                dialog(delta);
+                return;
+            }
             p.backdrop(w,h);
             header();
             p.frame(l-8,top-8,gridWidth+16,bottom-top+16);

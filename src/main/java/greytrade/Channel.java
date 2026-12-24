@@ -4,6 +4,8 @@ import java.util.*;
 import java.util.function.BiConsumer;
 import com.google.gson.Gson;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
@@ -34,7 +36,7 @@ final class Channel {
     static void register(net.neoforged.bus.api.IEventBus bus) throws java.io.IOException {
         names=descriptions();
         bus.addListener((RegisterPayloadHandlersEvent event)->{
-            var r=event.registrar("9").optional();
+            var r=event.registrar("10").optional();
             r.playToServer(Ask.TYPE,Ask.CODEC,(msg,ctx)->{
                 var p=(ServerPlayer)ctx.player();
                 if (!net.neoforged.neoforge.network.registration.NetworkRegistry.hasChannel(p.connection,Reply.TYPE.id()) || !Trips.online(p) || Trips.book==null || !p.connection.isAcceptingMessages()) return;
@@ -55,6 +57,26 @@ final class Channel {
             if (e.getEntity() instanceof ServerPlayer p) sessions.remove(p.connection);
         });
     }
+    static void openDrop(ServerPlayer p,UUID owner,UUID flightId) {
+        var session=sessions.computeIfAbsent(p.connection,k->new Counter());
+        if (!session.allow(System.nanoTime()/1000000)) return;
+        var page=DropService.open(p,owner,flightId);
+        if (!session.ready) {
+            // 没有商店界面的连接仍可近距离查看、确认领取同一箱货物。
+            if (page.type().equals("error")) { Trips.tell(p,page.text()); return; }
+            var lines=new StringJoiner("、");
+            page.text().lines().forEach(line->{
+                int split=line.lastIndexOf('=');
+                String key=line.substring(0,split);
+                lines.add((names.containsKey(key)?names.get(key)[1]:key)+" ×"+line.substring(split+1));
+            });
+            Trips.tell(p,page.labels().getFirst()+"\n"+lines);
+            p.sendSystemMessage(Component.literal("【领取公开空投】").withStyle(style->style.withColor(0x71f2c3)
+                    .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND,"/cargo pickup "+page.token()))));
+            return;
+        }
+        PacketDistributor.sendToPlayer(p,new Reply(0,JSON.toJson(page)));
+    }
     static void delivery(ServerPlayer p,String message) {
         var c=sessions.get(p.connection);
         if (c!=null && c.ready && p.connection.isAcceptingMessages())
@@ -68,12 +90,12 @@ final class Channel {
     static Page handle(Counter c,ServerPlayer p,String body,long now) {
         var prices=Trips.book.prices;
         var data=prices.data();
-        if (body.equals("hello|9") && !c.ready) {
+        if (body.equals("hello|10") && !c.ready) {
             c.ready=true;
             return new Page("hello",Long.toString(prices.version()),prices.wire(),List.of(),"",0);
         }
         if (!c.ready) return Page.note("error","请重新连接以同步目录");
-        if (body.equals("crate") || body.startsWith("dispatch|") || body.startsWith("collect|"))
+        if (body.equals("crate") || body.startsWith("dispatch|") || body.startsWith("collect|") || body.startsWith("inspect|"))
             return DropService.handle(p,body.split("\\|",-1));
         var s=Trips.book.state(p.getUUID());
         var a=s.account();

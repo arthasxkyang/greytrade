@@ -372,9 +372,9 @@ progress{accent-color:#468925;width:100%;height:1rem}
 .gunDetail .stats b{font-size:1.3rem}
 .gunDetail .kv{min-height:1.8rem}
 .gunDetail .jump{min-height:2.3rem;margin-top:.22rem}
-.pickPay,.dropStyles{display:grid;grid-template-columns:repeat(3,1fr);gap:.35rem}
-.pickPay button,.dropStyles button{padding:.1rem .2rem;min-height:2.25rem}
-.pickPay .on,.dropStyles .on{outline:2px solid var(--accent);outline-offset:-4px}
+.pickPay{display:grid;grid-template-columns:repeat(3,1fr);gap:.35rem}
+.pickPay button{padding:.1rem .2rem;min-height:2.25rem}
+.pickPay .on{outline:2px solid var(--accent);outline-offset:-4px}
 .materialBar,.mats,.calculation{display:flex;align-items:center;justify-content:space-between;gap:.24rem}
 .materialBar{margin:.12rem 0}
 .mats{flex:1;min-width:0;max-width:21rem;justify-content:flex-start}
@@ -394,15 +394,23 @@ progress{accent-color:#468925;width:100%;height:1rem}
 .component .money .coin{display:none}
 .component+.kv{margin-top:.7rem}
 dialog[data-dialog=recipe]{width:min(36rem,96vw)}
-dialog[data-dialog=crate]{width:min(65rem,96vw)}
+dialog:is([data-dialog=crate],[data-dialog=ground]){width:min(65rem,96vw)}
 .dropGrid{display:grid;grid-template-columns:1.35fr 1fr;gap:1.4rem}
 .dropGrid section{min-width:0}
-.horizon{position:relative;isolation:isolate;overflow:hidden;padding:3px;background:#707073;box-shadow:var(--recess)}
+.horizon{position:relative;display:block;width:100%;isolation:isolate;overflow:hidden;padding:3px;background:#707073;box-shadow:var(--recess)}
 .scene{width:100%;height:auto;aspect-ratio:320/147}
-#altitude{position:absolute;top:.65rem;left:.65rem;background:#142431c9;text-shadow:var(--letter);padding:.22rem .6rem;color:white}
-.dropStyles{margin:.6rem 0 .18rem}
+#altitude,.openHint{position:absolute;background:#142431e3;text-shadow:var(--letter);padding:.22rem .6rem;color:white}
+#altitude{top:.65rem;left:.65rem}
+.openHint{bottom:24%;left:50%;transform:translateX(-50%);color:var(--gold)}
+.openHint:after{content:"";position:absolute;top:100%;left:calc(50% - .3rem);border:.3rem solid transparent;border-top-color:#142431e3}
+.landedBox:is(:hover,:focus-visible) .openHint{outline:2px solid var(--gold)}
+.dropHint{border-top:2px solid var(--edge);padding-top:.65rem}
+.dropNotice{color:var(--shade);padding:.65rem .8rem;background:#e9e5dc;box-shadow:var(--recess);margin-bottom:.7rem}
+.trial{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;padding-top:.8rem}
+.trial p{grid-column:1/-1;color:var(--soft);font-size:.94rem}
 .manifest{display:flex;flex-direction:column}
 .manifest h3{margin:.15rem 0 .3rem;padding-bottom:.44rem;border-bottom:2px solid var(--edge)}
+.loads h3{margin-top:.7rem}
 .loads{max-height:34dvh;overflow:auto}
 .dispatchArea{margin-top:auto}
 .manifest .bagrow{gap:.52rem}
