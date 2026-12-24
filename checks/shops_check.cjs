@@ -14,7 +14,7 @@ const node = {
 const context = vm.createContext({
   assert, console, location: {hash: ''}, history: {replaceState() {}},
   matchMedia: () => ({matches: false}), addEventListener() {},
-  performance:{now:()=>1000},setTimeout() {}, clearTimeout() {}, setInterval(){}, clearInterval() {},
+  clock:1000,performance:{now:()=>context.clock},setTimeout() {}, clearTimeout() {}, setInterval(fn){return fn}, clearInterval() {},
   document: {
     body: {dataset: {}, classList: node.classList},
     addEventListener() {}, querySelectorAll: () => [],
@@ -49,7 +49,8 @@ function check() {
       resetPage(section);s.payment='g';
       if (group === 'finds') acc.sell = {[id]: 1};
       if (group === 'members' && item.previous !== '默认') acc.tiers[category] = Number(tier[1]) + 1;
-      handle('select', id);
+      if(group==='finds')draw(true);
+      handle('select',group==='finds'?'sell|'+id:id);
       const before = mqty(id), memories = {...acc.mem};
       handle('buy', 'one');
       if (!item.available || item.previous === '默认') {
@@ -154,6 +155,42 @@ function check() {
   assert.equal(selection.id, 'tacz:deagle');
   assert.equal(s.cat, '手枪');
 
+  handle('store','grey');handle('restore');
+  assert.deepEqual(Object.keys(stores.grey.tabs),['sell','supply','album']);
+  assert.equal(selection.batch,'trip');
+  assert.match($('#detail').innerHTML,/交货并回收 · 5 秒/);
+  assert.doesNotMatch($('#tools').innerHTML,/待交货/);
+  const old={...acc.sell};
+  handle('deliver');
+  const aborted=deliveryTimer;
+  clock+=4999;aborted();
+  assert.equal(acc.balance,2680);handle('close');clock++;aborted();
+  assert.equal(total(acc.trip).qty,6);assert.equal(acc.log.length,0);
+  handle('deliver');const paid=deliveryTimer;handle('deliver');
+  assert.equal(deliveryTimer,paid);
+  clock+=5000;aborted();assert.equal(acc.balance,2680);
+  paid();paid();handle('deliver');assert.equal(modal,'');
+  assert.equal(acc.balance,3488);assert.deepEqual(acc.mem,{紫:8,金:4,红:3});
+  assert.equal(acc.log.length,1);assert.equal(acc.log[0].change,808);
+  assert.equal(acc.log[0].mem.红,1);
+  assert.equal(total(acc.trip).qty,0);assert.deepEqual(acc.sell,old);
+  assert.match($('#rack').innerHTML,/6 件已到账/);assert.equal(selection.batch,'sell');
+  handle('restore');
+  const same='greytrade:find/dossier';
+  acc.sell={[same]:2};s.q='档案';draw(true);
+  assert.equal(view.length,2);assert.equal(selection.batch,'trip');
+  handle('select','sell|'+same);assert.equal(selection.units,2);handle('deliver');assert.equal(modal,'');
+  handle('buy','one');handle('confirm');assert.equal(acc.sell[same],1);
+  assert.equal(acc.trip[same],1);handle('select','trip|'+same);
+  handle('buy','all');assert(!invoice);handle('deliver');assert.equal(modal,'');
+  assert.match($('#detail').innerHTML,/查看本趟全部货物/);
+  handle('allStock');assert.equal(s.q,'');assert.equal(selection.batch,'trip');
+  handle('deliver');clock+=5000;deliveryTimer();
+  assert.equal(acc.sell[same],1);assert.equal(acc.balance,2680+720+808);
+  handle('buy','all');handle('confirm');assert.equal(view.length,0);
+  assert.equal(acc.balance,2680+1440+808);assert.equal(acc.mem.红,5);
+  assert.match($('#rack').innerHTML,/货物已结清/);
+  console.log('同页分组、交货中断、整趟到账 808 G 和红色记忆 1、同名往期货物隔离及旧回调拒绝通过。');
   const shotgun = performanceStats(find('tacz:m870'));
   assert.match(shotgun, /整发伤害.*?36</);
   assert.match(shotgun, /每发 9 枚弹丸/);

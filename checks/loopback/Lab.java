@@ -29,6 +29,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 @EventBusSubscriber(modid="greytrade", value=Dist.CLIENT)
 public final class Lab {
     private static final int PORT = Integer.getInteger("greytrade.testPort", -1);
+    private static final boolean AUTO_PAY = Lab.class.getResource("/greytrade/WorldLedger$Deliver.class") != null;
     private static final BlockPos CHEST = new BlockPos(209, 69, 78);
     private static final List<String> messages = new ArrayList<>();
     private static int stage, ticks, step;
@@ -184,7 +185,7 @@ public final class Lab {
                     press(screen, 0, 25, 0, "购买军火贸易许可");
                 }
                 case 7 -> {
-                    check(shop == 0 && tab == 2 && items.size() == 1 && key.equals("greytrade:northern_permit"),
+                    check(shop == 0 && tab == (AUTO_PAY ? 1 : 2) && items.size() == 1 && key.equals("greytrade:northern_permit"),
                             "格雷许可筛选错误");
                     press(screen, 0, (int)field(screen, "cardH"), 0, "军火贸易许可");
                 }
@@ -209,7 +210,7 @@ public final class Lab {
                     press(screen, 0, 28, 0, "返回商店");
                 }
                 case 11 -> {
-                    check(shop == 0 && tab == 2 && key.equals("greytrade:northern_permit"), "回执关闭后未还原许可");
+                    check(shop == 0 && tab == (AUTO_PAY ? 1 : 2) && key.equals("greytrade:northern_permit"), "回执关闭后未还原许可");
                     press(screen, 0, 25, 0, "查看会员升级");
                 }
                 case 12 -> {
@@ -337,7 +338,7 @@ public final class Lab {
             case 14 -> mc.player.connection.sendCommand("cargo deliver");
             case 15 -> {
                 if (started == 0 || System.nanoTime() - started < 2_000_000_000L) return;
-                check(!received("行程 1 已结束"), "断线前已交货");
+                check(!received("行程 1 已结束") && !received("交货完成"), "断线前已交货");
                 System.out.println("INTERRUPT_MS " + (System.nanoTime() - started) / 1_000_000);
                 mc.level.disconnect();
                 mc.disconnect();
@@ -351,7 +352,14 @@ public final class Lab {
                 mc.player.connection.sendCommand("cargo deliver");
             }
             case 20 -> {
-                if (!received("交货中，请停留 5 秒") || !received("行程 1 已结束，货物全价可回收")) return;
+                if (!received("交货中，请停留 5 秒")) return;
+                if (AUTO_PAY) {
+                    if (!received("交货完成 · +" + value)) return;
+                    mc.player.connection.sendCommand("cargo");
+                    stage = 22;
+                    return;
+                }
+                if (!received("行程 1 已结束，货物全价可回收")) return;
                 mc.player.connection.sendCommand("cargo sell 3 all");
             }
             case 21 -> {
@@ -359,7 +367,7 @@ public final class Lab {
                 mc.player.connection.sendCommand("cargo");
             }
             case 22 -> {
-                if (!received("行程 2 · 修订 4 · " + value + " ·")) return;
+                if (!received("行程 2 · 修订 " + (AUTO_PAY ? 3 : 4) + " · " + value + " ·")) return;
                 System.out.println("LAB_OK " + award);
                 mc.stop();
                 stage = -1;

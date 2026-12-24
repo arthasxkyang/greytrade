@@ -52,6 +52,10 @@ public final class ClientUI {
             else if (connected() && page.type().equals("award")) {
                 award=page.text();
                 until=System.currentTimeMillis()+8000;
+            } else if (connected() && id==0 && page.type().equals("delivery")) {
+                award=page.text();
+                until=System.currentTimeMillis()+6000;
+                if(mc.screen instanceof ShopScreen shop)shop.accept(id,page);
             } else if (connected() && mc.screen instanceof ShopScreen shop) shop.accept(id,page);
         };
         PacketDistributor.sendToServer(new Channel.Ask(0,"hello|9"));

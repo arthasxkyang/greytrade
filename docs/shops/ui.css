@@ -103,6 +103,32 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:1.38
 .applied{margin-left:auto}
 .result{flex:none;padding-right:.35rem}
 #rack{--cols:3;flex:1 1 auto;min-height:0;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:.55rem;grid-auto-rows:max-content;overflow-y:auto;overscroll-behavior:contain;align-content:start;padding-right:.42rem;margin-right:-.1rem;outline:none;scroll-padding-block:.4rem}
+/* 同一份回收清单中按行程分组，金额始终对应整组。 */
+.batch,.paidTrip{grid-column:1/-1;display:flex;align-items:center;gap:.66rem;margin:0;min-height:2rem}
+.batch{color:var(--ink);padding-inline:.3rem}
+.batch.trip{color:var(--shade)}
+.batch>.ico{width:1.34rem;height:1.34rem}
+.batch small,.batchNote{font-size:.95rem;color:var(--soft)}
+.batchNote{border-left:2px solid var(--edge);padding-left:.65rem}
+.batch i{flex:1;height:4px;background:#97979a;box-shadow:inset 0 -2px #ececec}
+.batch .money{font-size:.97rem}
+.paidTrip{padding:.62rem .87rem;flex-wrap:wrap;background:var(--shade);box-shadow:var(--groove);color:var(--accent);text-shadow:var(--letter)}
+.paidTrip>span{display:inline-flex;align-items:center;gap:.58rem;color:var(--gold)}
+.paidTrip button{margin-left:auto;color:#fff;padding:.14rem .27rem}
+.paidTrip button:hover{text-decoration:underline}
+#sheet[data-dialog=delivery] progress{margin-block:.48rem .78rem;display:block;accent-color:var(--shade)}
+@media(min-width:1081px){
+ #rack.sell{--cols:4}
+ #rack.sell .card{height:clamp(8.1rem,20.6vh,11.9rem)}
+ #rack.sell .pick{height:100%}
+}
+@media(max-width:650px){
+ .batch{gap:.4rem;font-size:1rem;padding:0}
+ .batch small,.batch .money{font-size:.91rem}
+ .batchNote{display:none}
+ .paidTrip{font-size:.92rem;gap:.45rem}
+ .paidTrip button{padding:0}
+}
 /* 物品槽 */
 .card{position:relative;isolation:isolate;min-width:0;container-type:inline-size}
 .pick{width:100%;display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;gap:0;height:clamp(8.9rem,56cqw,11.6rem);position:relative;overflow:hidden;background:#77767a;color:white;text-shadow:var(--letter);text-align:left;box-shadow:var(--recess)}

@@ -72,6 +72,9 @@ final class ShopLink {
     private record Request(String body,Consumer<Page> reply) {}
     private Request request;
     private long pending, sentAt, validUntil, collectAt, pollAt;
+    private long deliveryNumber;
+    private boolean refreshTrip,checkingTrip;
+    boolean delivering(){return collectAt!=0 || refreshTrip || checkingTrip;}
     private long allowCrateActionAt=Long.MIN_VALUE;
     private Page offer;
     private String action="";
@@ -123,7 +126,7 @@ final class ShopLink {
         });
     }
     private void stop(String message) {
-        jobs.clear(); current=null; pending=0; request=null;
+        jobs.clear(); current=null; pending=0; request=null; checkingTrip=false;
         show(Page.note("error",message));
     }
     private void show(Page next) {
@@ -134,6 +137,10 @@ final class ShopLink {
     private void resume() {
         if (busy || request!=null || offer!=null || inCrate()) return;
         current=null;
+        if(refreshTrip){
+            current=this::syncTrip;
+            current.run();
+        }
         while (request==null && !jobs.isEmpty()) {
             current=jobs.removeFirst();
             current.run();
@@ -149,9 +156,9 @@ final class ShopLink {
             return;
         }
         if (offer!=null && now>=validUntil) show(Page.note("error","报价已过期，请重新查看。"));
-        if (collectAt!=0 && now>=collectAt && !busy && offer==null) {
+        if (collectAt!=0 && now>=collectAt) {
             collectAt=0;
-            jobs.addFirst(this::cargo);
+            refreshTrip=true;
         }
         if (inCrate() && dialog.title().equals("投放中") && now>=pollAt && request==null)
             ask("crate",this::crateReply);
@@ -168,6 +175,25 @@ final class ShopLink {
         catch (RuntimeException ex) { stop("连接中断，请先核对账户和聊天记录。"); }
     }
     void accept(long id,Page p) {
+        if(id==0 && "delivery".equals(p.type())){
+            deliveryNumber++;
+            collectAt=0;
+            refreshTrip=true;
+            log.addFirst(p.text());
+            if(log.size()>50)log.removeLast();
+            revision++;
+            // 直接交货的最终通知有时先于受理回执。只结束本次交货请求，其他操作继续等待各自的回复。
+            if(busy && submitted && action.equals("待撤")){
+                pending=0;request=null;
+                show(null);
+            }
+            if(!busy && offer==null && !inCrate() && current!=null){
+                jobs.addFirst(current);
+                current=null;request=null;pending=0;
+            }
+            resume();
+            return;
+        }
         if (id==0 || id!=pending || request==null) return;
         var callback=request.reply;
         pending=0; request=null;
@@ -208,7 +234,20 @@ final class ShopLink {
         check(i>=0);
         return p.text().substring(i+key.length()+2);
     }
-    private void cargo() { settled(0,new LinkedHashMap<>(),-1); }
+    private void cargo() {
+        pendingGoods(0,new LinkedHashMap<>(),items->{
+            replace(trip,items);
+            settled(0,new LinkedHashMap<>(),-1);
+        });
+    }
+    private void syncTrip(){
+        refreshTrip=false;
+        checkingTrip=true;
+        pendingGoods(0,new LinkedHashMap<>(),items->{
+            replace(trip,items);
+            checkingTrip=false;
+        });
+    }
     private void settled(int index,Map<String,Long> items,long expected) {
         page("回收",index,"",p->{
             var labels=p.labels();
@@ -224,7 +263,6 @@ final class ShopLink {
                 check(items.values().stream().reduce(0L,Math::addExact)==n);
                 replace(sell,items);
                 if (pendingValue==0) replace(trip,Map.of());
-                else pendingGoods(0,new LinkedHashMap<>());
             });
         });
     }
@@ -233,7 +271,7 @@ final class ShopLink {
             target.clear(); target.putAll(items); revision++;
         }
     }
-    private void pendingGoods(int index,Map<String,Long> items) {
+    private void pendingGoods(int index,Map<String,Long> items,Consumer<Map<String,Long>> complete) {
         page("待撤",index,"",p->{
             for (String title:p.labels()) {
                 int at=title.lastIndexOf(" ×");
@@ -241,10 +279,10 @@ final class ShopLink {
                 long n=Long.parseLong(title.substring(at+2));
                 check(n>0 && key!=null && items.put(key,n)==null);
             }
-            if (index+1<p.pages()) pendingGoods(index+1,items);
+            if (index+1<p.pages()) pendingGoods(index+1,items,complete);
             else {
                 check(value(items)==pendingValue);
-                replace(trip,items);
+                complete.accept(items);
             }
         });
     }
@@ -401,7 +439,8 @@ final class ShopLink {
     }
     String summary(Page page) {
         var body=new StringJoiner("\n");
-        if (estimate==null) body.add(page.title());
+        if (action.equals("回收")) body.add("仅回收往期存货 · "+page.title());
+        else if (estimate==null) body.add(page.title());
         else body.add(ShopView.name(catalog.product(gunKey))+" · "+(gunKey.startsWith("kit:")?"起装":"裸枪")+" · "+payment.label);
         body.add("");
         page.text().lines().filter(line->line.startsWith("变动 ")||line.startsWith("结余 ")||
@@ -469,20 +508,20 @@ final class ShopLink {
         tick();
     }
     void deliver() {
-        if (busy || offer!=null || collectAt!=0) return;
+        if (busy || offer!=null || delivering() || trip.isEmpty()) return;
         begin("待撤");
-        page(action,0,"",p->{
-            if (pendingValue==0) {
-                replace(trip,Map.of());
-                show(Page.note("info","当前没有待交货物。"));
+        long before=deliveryNumber;
+        pendingGoods(0,new LinkedHashMap<>(),items->{
+            if (before!=deliveryNumber || !items.equals(trip)) {
+                replace(trip,items);
+                show(before!=deliveryNumber?null:Page.note("info","本趟货单已变化，请核对后再交货。"));
                 return;
             }
             submitted=true;
             ask("deliver",result->{
-                check("result".equals(result.type()));
-                if (result.text().startsWith("已受理交货"))
-                    collectAt=pacer.now()+(route.contains("停留 5 秒")?5600:100);
-                show(result);
+                check("result".equals(result.type()) && result.text().startsWith("已受理交货"));
+                if (before==deliveryNumber) collectAt=pacer.now()+(route.contains("停留 5 秒")?6800:1000);
+                show(null);
             });
         });
         tick();

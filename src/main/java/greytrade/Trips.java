@@ -125,9 +125,19 @@ public final class Trips {
     static void tell(ServerPlayer p, String msg) { p.sendSystemMessage(Component.literal(msg)); }
     static String label(Find f) { return f.id().substring(f.id().lastIndexOf('/')+1)+" "+f.color()+" "+f.credits()+" G"; }
 
+    private static void deliveryNotice(ServerPlayer p,String text) {
+        if (!p.connection.isAcceptingMessages()) return;
+        try {
+            tell(p,text);
+            Channel.delivery(p,text);
+        } catch (RuntimeException e) {
+            LogUtils.getLogger().warn("交货通知未送达，请以账本为准",e);
+        }
+    }
+
     private static void cancel(ServerPlayer p) {
         var r = active.get(p.getUUID());
-        if (r != null && r.player==p && active.remove(p.getUUID(),r)) tell(p,"交货中断，货物保留");
+        if (r != null && r.player==p && active.remove(p.getUUID(),r)) deliveryNotice(p,"交货中断，货物保留");
     }
 
     public static void death(ServerPlayer p) {
@@ -141,15 +151,25 @@ public final class Trips {
     }
 
     private static int finish(ServerPlayer p, long rev, Outcome outcome) {
+        boolean deliver = outcome == Outcome.EXTRACTED;
+        Receipt r;
         try {
-            var r = book.submit(new Order(p.getUUID(), UUID.randomUUID(),rev,new Finish(outcome)));
-            tell(p,"行程 "+r.trip()+" 已结束，货物全价可回收 · /cargo");
-            return 1;
+            r = book.submit(new Order(p.getUUID(), UUID.randomUUID(),rev,deliver ? new Deliver() : new Finish(outcome)));
         } catch (IOException | RuntimeException ex) {
             LogUtils.getLogger().error("行程结算失败",ex);
-            tell(p,"结算失败，请核对账本");
+            if (deliver) deliveryNotice(p,"交货未确认，请核对账本与余额");
+            else tell(p,"结算失败，请核对账本");
             return 0;
         }
+        if (deliver) {
+            var gain = r.after().memory().minus(r.before().memory());
+            var text = "交货完成 · +"+(r.after().credits()-r.before().credits())+" G";
+            if (gain.purple()>0) text += " · 紫色记忆 +"+gain.purple();
+            if (gain.gold()>0) text += " · 金色记忆 +"+gain.gold();
+            if (gain.red()>0) text += " · 红色记忆 +"+gain.red();
+            deliveryNotice(p,text);
+        } else tell(p,"行程 "+r.trip()+" 已结束，货物全价可回收 · /cargo");
+        return 1;
     }
 
     private static Zone nearest(ServerPlayer p) {
@@ -174,20 +194,27 @@ public final class Trips {
     }
 
     static int deliver(ServerPlayer p) {
-        if (!ready(p) || book.state(p.getUUID()).pouch().pending().isEmpty()) {
-            tell(p,"需在主世界生存模式携带待撤货物并脱战 15 秒");
-            return 0;
-        }
+        var result = requestDelivery(p);
+        if (result.type().equals("result")) return 1;
+        tell(p,result.text());
+        return 0;
+    }
+
+    static Counter.Page requestDelivery(ServerPlayer p) {
+        if (!ready(p)) return Counter.Page.note("error","请在主世界生存模式下脱战 15 秒后再交货。");
+        var state=book.state(p.getUUID());
+        if (state.pouch().pending().isEmpty()) return Counter.Page.note("error","本趟没有可交的货物。");
         var z = nearest(p);
-        long rev = book.state(p.getUUID()).account().revision();
+        long rev = state.account().revision();
         if (z==null) {
-            tell(p,modeText());
-            return finish(p,rev,Outcome.EXTRACTED);
+            if (finish(p,rev,Outcome.EXTRACTED)!=1) return Counter.Page.note("error","交货未确认，请核对账本与余额。");
+            return Counter.Page.note("result","已受理交货，收益已入账。");
         }
-        if (!z.contains(p)) { show(p); return 0; }
-        if (active.putIfAbsent(p.getUUID(),new Reading(p,z,rev,ticks+100))!=null) return 0;
+        if (!z.contains(p)) return Counter.Page.note("error","请前往交货区。"+route(p));
+        if (active.putIfAbsent(p.getUUID(),new Reading(p,z,rev,ticks+100))!=null)
+            return Counter.Page.note("error","正在交货，请留在交货区。");
         tell(p,"交货中，请停留 5 秒");
-        return 1;
+        return Counter.Page.note("result","已受理交货，请在交货区停留 5 秒，完成后自动入账。");
     }
 
     private static void advance(Reading r) {

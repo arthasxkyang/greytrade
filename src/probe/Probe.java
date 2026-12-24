@@ -179,10 +179,50 @@ public class Probe {
         new Wire(p,"crate").crate("待投放",contents);
     }
 
+    private static final String SELL_PAGE="page|回收|0|5|0|";
+
+    private static void paid(ServerPlayer p,int revision,String item) throws Exception {
+        cmd(p," deliver",0);
+        cmd(p," sell "+revision+" "+item,0);
+        cmd(p," sell "+revision+" all",0);
+        var wire=new Wire(p,SELL_PAGE);
+        var page=wire.send(SELL_PAGE,"page");
+        if (!page.title().endsWith("待撤 0 G") || page.labels().size()!=1
+                || !page.labels().getFirst().toString().endsWith(" · 0 件"))
+            throw new AssertionError("交货后仍有可回收货物 "+page);
+        wire.send("view|0","info");
+        wire.send("deliver","error");
+        cmd(p," album",1);
+    }
+
+    private static void savedCargo(MinecraftServer server,String mode) throws Exception {
+        var p=player(server,7);
+        if (mode.equals("colored")) {
+            cmd(p," deliver",1);
+            paid(p,7,"spindle");
+        } else {
+            // 旧版已撤离、未手动回收的货单应保留。本趟新货自动结算后，仍可按旧流程核销。
+            cmd(p," deliver",0);
+            var pos=new BlockPos(101,80,100);
+            place(server.overworld(),pos,"chest","minecraft:chests/simple_dungeon");
+            click(p,pos);
+            cmd(p," deliver",1);
+            cmd(p," deliver",0);
+            cmd(p," sell 10 spindle",1);
+            cmd(p," sell 10 spindle",1);
+            cmd(p," sell 10 all",0);
+            interfaceOrder(p,SELL_PAGE);
+            cmd(p," sell 11 all",1);
+            paid(p,12,"spindle");
+        }
+        System.out.println(mode.toUpperCase(Locale.ROOT)+"_OK PROBE_DONE");
+    }
+
     static void travel(MinecraftServer server, ServerPlayer a, ServerPlayer b) throws Exception {
         var level = server.overworld();
         a.setPos(209.5,69,76.5);
         cmd(a,"",1);
+        var original=new Wire(a,SELL_PAGE).send(SELL_PAGE,"page").title();
         cmd(a," deliver",1);
         ticks(server,99);
         a.setPos(222,69,76.5);
@@ -208,17 +248,19 @@ public class Probe {
         if (!mob.hurt(a.damageSources().playerAttack(a),2)) throw new IllegalStateException("no attack");
         cmd(a," deliver",0);
         server.getWorldData().overworldData().setGameTime(level.getGameTime()+300);
-        cmd(a," deliver",1);
+        var wire=new Wire(a,SELL_PAGE);
+        if (!wire.send(SELL_PAGE,"page").title().equals(original)) throw new AssertionError("中断后钱包或货单变化");
+        if (!wire.send("deliver","result").text().startsWith("已受理交货")) throw new AssertionError("未受理交货");
+        cmd(a," deliver",0);
         ticks(server,99);
+        if (!wire.send(SELL_PAGE,"page").title().equals(original)) throw new AssertionError("第 99 刻提前结算");
+        cmd(a," sell 16 all",0);
         cmd(a," sell 17 all",0);
         ticks(server,1);
-        String item = System.getProperty("firstItem");
-        cmd(a," sell 17 "+item,1);
-        cmd(a," sell 17 "+item,1);
+        wire.send("deliver","error");
+        paid(a,17,System.getProperty("firstItem"));
+        ticks(server,105);
         cmd(a," sell 17 all",0);
-        interfaceOrder(a,"page|回收|0|5|0|");
-        cmd(a," sell 18 all",1);
-        cmd(a," album",1);
         b.setPos(209.5,69,76.5);
         cmd(b," deliver",1);
         System.out.println("TRAVEL_OK");
@@ -649,6 +691,10 @@ public class Probe {
             System.out.println("PROBE_DONE");
             return;
         }
+        if (System.getProperty("savedCargo")!=null) {
+            savedCargo(server,System.getProperty("savedCargo"));
+            return;
+        }
         var a = player(server, 1);
         var b = player(server, 2);
         var pos = new BlockPos(101, 80, 100);
@@ -658,21 +704,24 @@ public class Probe {
             click(a, pos.east(3));
             if (Boolean.getBoolean("direct")) {
                 cmd(a," deliver",1);
-                cmd(a," sell 17 all",1);
+                paid(a,17,System.getProperty("firstItem"));
                 System.out.println("DIRECT_OK");
             }
             if (Boolean.getBoolean("travel")) travel(server,a,b);
             if (Boolean.getBoolean("death")) {
                 ticks(server,105);
-                cmd(a," sell 18 all",1);
+                paid(a,17,System.getProperty("firstItem"));
+                cmd(b," sell 2 all",0);
                 cmd(b," sell 3 all",0);
                 b.hurt(b.damageSources().genericKill(),Float.MAX_VALUE);
                 if (b.isAlive()) throw new IllegalStateException("survived");
                 b = player(server,2);
                 b.hurt(b.damageSources().genericKill(),Float.MAX_VALUE);
                 b = player(server,2);
+                cmd(b," deliver",0);
                 cmd(b," sell 3 all",1);
                 cmd(b," sell 3 all",1);
+                cmd(b," sell 4 all",0);
                 System.out.println("DEATH_OK");
             }
             System.out.println("PROBE_RESTART");

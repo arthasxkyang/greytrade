@@ -84,13 +84,16 @@ final class ShopScreen extends Screen {
     void accept(long id,Counter.Page page){
         var before=link.dialog;
         link.accept(id,page);
+        if(id==0&&page.type().equals("delivery")){
+            toast(page.text());noticeUntil=System.currentTimeMillis()+6000;
+        }
         if(before!=link.dialog){
             actions.clear();
             if(before==null||!before.type().equals("crate")||!link.inCrate()||!before.token().equals(link.dialog.token()))
                 modalScroll=0;
             modal="";resetBox();
         }
-        if(link.revision!=view.revision)view.update();
+        if(link.revision!=view.revision){actions.clear();view.update();}
     }
     private boolean picker(){return modal.equals("选择枪型")||modal.equals("适配枪械");}
     private boolean overlay(){return link.busy||link.dialog!=null||!modal.isEmpty();}
@@ -102,12 +105,18 @@ final class ShopScreen extends Screen {
     }
     private void reveal(){
         if(view.selected==null)return;
-        int row=view.items.indexOf(view.selected)/columns,unit=cardH+8;
+        if(view.cargo()){
+            int row=(view.index()-(view.s.old?view.tripSize:0))/CARGO_COLUMNS;
+            if(view.s.old)view.s.oldScroll=row;else view.s.scroll=row;
+            return;
+        }
+        int row=view.index()/columns,unit=cardH+8;
         if(row*unit<view.s.scroll)view.s.scroll=row*unit;
         else if(row*unit+cardH>view.s.scroll+bottom-gridY)view.s.scroll=row*unit+cardH-(bottom-gridY);
     }
     private void store(int shop){view.store(shop);resetBox();}
     void resetFromDetails(){resetBox();reveal();}
+    void clearCargoFilters(){view.clearCargoFilters();resetFromDetails();}
     void returnMember(){
         if(view.returningToMember()){onClose();return;}
         jump(1,2,"","全部","","");
@@ -216,7 +225,6 @@ final class ShopScreen extends Screen {
         for(int idx=0;idx<TABS[s.shop].length;idx++){
             int i=idx;
             String t=caption(TABS[s.shop][idx]);
-            if(t.equals("待交货")&&!link.trip.isEmpty())t+=" "+link.trip.values().stream().mapToLong(Long::longValue).sum();
             int size=p.width(t,1.03f)+13;
             boolean here=s.tab==i;
             if(here){
@@ -258,9 +266,10 @@ final class ShopScreen extends Screen {
         }
         p.right((s.afford?"已筛 · ":"")+view.items.size()+" 项",end-2,cy+6,s.afford?p.shade:SOFT,.92f);
     }
-    private void card(Item i,int x,int y,int cw,int ch){
+    private void card(int index,int x,int y,int cw,int ch){
+        var i=view.items.get(index);
         var s=view.s;
-        boolean picked=view.selected==i,hover=p.over(x,y,cw,ch)&&p.my>=gridY&&p.my<bottom;
+        boolean picked=view.selected==i&&(!view.cargo()||s.old==(index>=view.tripSize)),hover=p.over(x,y,cw,ch)&&p.my>=gridY&&p.my<bottom;
         int face=p.itemFace(i);
         p.slot(x,y,cw,ch,picked?mix(face,p.accent,15):hover?mix(face,WHITE,18):face);
         if(picked||hover){
@@ -271,7 +280,7 @@ final class ShopScreen extends Screen {
         int a=x+8;
         if(!i.tier().isEmpty())a+=p.badge(i.tier(),a,y+6)+5;
         String qty=switch(s.section()){
-            case "回收"->"×"+link.sell.get(i.id());case "待撤"->"×"+link.trip.get(i.id());
+            case "回收"->"×"+(index>=view.tripSize?link.sell:link.trip).get(i.id());
             case "图鉴"->link.seen.contains(i.id())?"":"未发现";
             case "枪械"->s.kit?"起装":"";default->i.qty()>1?"×"+i.qty():"";};
         if(!i.available())qty="停售";
@@ -297,23 +306,59 @@ final class ShopScreen extends Screen {
         if(gem!=0)p.icon("gem",px-13,sy-1,11,hue(i.memory()));
         p.product(i,x+8,y+20,cw-16,ch-(wrap?52:43));
         int start=Math.max(gridY,y),stop=Math.min(bottom,y+ch);
-        action(x,start,cw,stop-start,()->view.choose(i),wrap?title:"");
+        action(x,start,cw,stop-start,()->view.choose(index),wrap?title:"");
         if(y+24>start)action(x+cw-25,start,25,Math.min(stop,y+24)-start,()->view.star(i),star?"取消收藏":"收藏");
+    }
+    private static final int CARGO_COLUMNS=4;
+    private int cargoSplit;
+    private void cargoGroup(boolean old,int topY,int height){
+        var totals=old?view.old:view.trip;
+        int columns=CARGO_COLUMNS;
+        int base=old?view.tripSize:0,size=(old?view.items.size():view.tripSize)-base;
+        boolean focus=old==view.s.old;
+        p.fill(l,topY,gridWidth,20,focus?p.shade:SOFT);
+        String title=old?"往期存货  ·  可直接回收":"本趟搜获  ·  交货即到账";
+        if(size<totals.kinds())title+="  ·  筛选 "+size+"/"+totals.kinds()+" 种";
+        p.shadow(title,l+7,topY+6,focus?p.accent:WHITE,.94f);
+        String total=totals.count()+" 件   "+number(totals.credits())+" G";
+        p.shadow(total,l+gridWidth-p.width(total,.97f)-7,topY+6,GOLD,.97f);
+        int rows=Math.max(1,(height-21)/84),step=(height-21)/rows;
+        int limit=Math.max(0,(size+columns-1)/columns-rows);
+        int start=Math.clamp(old?view.s.oldScroll:view.s.scroll,0,limit);
+        if(old)view.s.oldScroll=start;else view.s.scroll=start;
+        if(size==0)p.center("此组没有符合筛选条件的货物",l+gridWidth/2,topY+height/2+6,SOFT,1);
+        if(limit>0){
+            int space=height-26,thumb=Math.max(10,space*rows/(limit+rows));
+            p.fill(l+gridWidth-4,topY+23,4,space,EDGE);
+            p.fill(l+gridWidth-4,topY+23+(space-thumb)*start/limit,4,thumb,SOFT);
+        }
+        int span=gridWidth-(limit>0?3:-4);
+        for(int n=0;n<rows*columns && start*columns+n<size;n++){
+            int index=base+start*columns+n,col=n%columns,x=l+span*col/columns,y=topY+23+n/columns*step;
+            int cw=l+span*(col+1)/columns-x-4,ch=step-4;
+            card(index,x,y,cw,ch);
+        }
     }
     private void rack(){
         int size=view.items.size(),area=bottom-gridY;
+        if(view.cargo()&&size>0){
+            boolean trip=view.trip.count()>0,old=view.old.count()>0;
+            cargoSplit=trip?old?gridY+area/2:bottom:gridY;
+            if(trip)cargoGroup(false,gridY,cargoSplit-gridY-(old?3:0));
+            if(old)cargoGroup(true,cargoSplit,bottom-cargoSplit);
+            return;
+        }
         maxScroll=Math.max(0,((size+columns-1)/columns)*(cardH+8)-8-area);
         view.s.scroll=Math.clamp(view.s.scroll,0,maxScroll);
         if(size==0){
-            boolean empty=view.s.section().equals("回收")&&link.sell.isEmpty(),pending=view.s.section().equals("待撤")&&link.trip.isEmpty();
+            boolean empty=view.cargo()&&link.sell.isEmpty()&&link.trip.isEmpty();
             int cx=l+gridWidth/2,cy=gridY+area/2;
             p.slot(l,gridY,gridWidth,area,0xffb7b7b7);
-            p.icon(empty||pending?"grey":"search",cx-15,cy-48,30,SOFT);
-            p.center((empty||pending)&&link.syncing?"正在核对货单…":empty?"还没有可回收的货物":pending?"这趟还没有待交货物":"没有符合条件的商品",cx,cy-5,TEXT,1.13f);
-            if(empty||pending){
-                boolean cargo=empty&&(!link.trip.isEmpty()||link.pendingValue>0);
-                p.center(cargo?"本趟货物交付后即可回收":"探索世界中的箱桶，收集个人搜获物。",cx,cy+13,SOFT,1);
-                button(cargo?"查看待交货物":"查看搜获物图鉴","grey",cx-62,cy+33,124,25,false,true,()->{view.tab(cargo?1:3);resetBox();});
+            p.icon(empty?"grey":"search",cx-15,cy-48,30,SOFT);
+            p.center(empty&&link.syncing?"正在核对货单…":empty?"还没有可回收的货物":"没有符合条件的商品",cx,cy-5,TEXT,1.13f);
+            if(empty){
+                p.center("探索世界中的箱桶，收集个人搜获物。",cx,cy+13,SOFT,1);
+                button("查看搜获物图鉴","grey",cx-62,cy+33,124,25,false,true,()->{view.tab(2);resetBox();});
             }else button("清空搜索与筛选","reset",cx-62,cy+20,124,25,false,true,()->{view.tab(view.s.tab);view.s.fit="";view.update();resetBox();});
             return;
         }
@@ -323,7 +368,7 @@ final class ShopScreen extends Screen {
             int row=n/columns,col=n%columns,y=gridY+row*(cardH+8)-view.s.scroll;
             if(y+cardH<=gridY||y>=bottom)continue;
             int x=l+available*col/columns+col*8,cw=available*(col+1)/columns-available*col/columns;
-            card(view.items.get(n),x,y,cw,cardH);
+            card(n,x,y,cw,cardH);
         }
         p.unclip();
         if(maxScroll>0){
@@ -424,7 +469,7 @@ final class ShopScreen extends Screen {
                 button(SORT[n],s.sort==n?"tick":"",x+n%2*(width/2+3),y+n/2*33,width/2-4,27,s.sort==n,true,()->{s.sort=idx;view.filter();});
             }
             String text=switch(s.section()){
-                case "会员"->"只看可升级";case "图鉴"->"只看已发现";case "回收","待撤","扩展"->"";default->"只看买得起且已解锁";};
+                case "会员"->"只看可升级";case "图鉴"->"只看已发现";case "回收","扩展"->"";default->"只看买得起且已解锁";};
             if(!text.isEmpty())button(text,s.afford?"tick":"filter",x,y+73,width,27,s.afford,true,()->{s.afford=!s.afford;view.filter();});
             button("查看结果 · "+view.items.size()+" 项","",x,y+height-28,width,28,true,true,this::closeDialog);
             return;
@@ -472,7 +517,7 @@ final class ShopScreen extends Screen {
             }else if(page.type().equals("info")&&body.lines().count()>=3)body=body.lines().limit(2).collect(java.util.stream.Collectors.joining("\n"));
         }else if(modal.equals("我的账户")){
             body="可用余额    "+(link.balance<0?"同步中":number(link.balance)+" G")+"\n\n紫色记忆  "+link.purple+"     金色记忆  "+link.gold+"     红色记忆  "+link.red+"\n军火贸易许可  "+link.permits+"     铁锭  "+link.iron+"     钻石  "+link.diamond+
-                "\n\n待交货物估值    "+number(link.pendingValue)+" G\n"+link.route;
+                "\n\n本趟预计到账    "+number(link.pendingValue)+" G\n"+link.route;
         }else if(modal.equals("交易记录")){
             body=link.log.isEmpty()?"本次打开商店后还没有成交记录。":String.join("\n\n",link.log);
         }
@@ -568,6 +613,12 @@ final class ShopScreen extends Screen {
     }
     public boolean mouseScrolled(double x,double y,double dx,double dy){
         if(overlay())modalScroll=Math.clamp(modalScroll-(int)Math.round(dy*34),0,modalMax);
+        else if(view.cargo()){
+            boolean old=x/scale>l+gridWidth?view.s.old:y/scale>=cargoSplit;
+            int step=(int)Math.signum(dy);
+            if(old)view.s.oldScroll=Math.max(0,view.s.oldScroll-step);
+            else view.s.scroll=Math.max(0,view.s.scroll-step);
+        }
         else view.s.scroll=Math.clamp(view.s.scroll-(int)Math.round(dy*(cardH+8)),0,maxScroll);
         actions.clear();return true;
     }
@@ -590,10 +641,11 @@ final class ShopScreen extends Screen {
         if(overlay())return true;
         if(key>=49&&key<=51){store(key-49);return true;}
         if(key==69){leave();return true;}
-        int step=switch(key){case 262->1;case 263->-1;case 264->columns;case 265->-columns;default->0;};
+        int stride=view.cargo()?CARGO_COLUMNS:columns;
+        int step=switch(key){case 262->1;case 263->-1;case 264->stride;case 265->-stride;default->0;};
         if(step!=0&&view.selected!=null){
-            int idx=Math.clamp(view.items.indexOf(view.selected)+step,0,view.items.size()-1);
-            view.choose(view.items.get(idx));reveal();return true;
+            int idx=Math.clamp(view.index()+step,0,view.items.size()-1);
+            view.choose(idx);reveal();return true;
         }
         return super.keyPressed(key,scan,mods);
     }

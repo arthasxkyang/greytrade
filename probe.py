@@ -9,7 +9,7 @@ from zipfile import ZipFile
 from build import ROOT, DEV, WIN_ARGS, archive_data, javac_args, require
 
 
-def compare(stage, java, cp, jar, server, *, equipment=False, north_only=False, tech=False):
+def compare(stage, java, cp, jar, server, *, equipment=False, north_only=False, tech=False, delivery_only=False):
     require("eula=true" in (stage / "eula.txt").read_text("utf8").splitlines(), "未配置许可")
     mods = stage / "mods"
     mods.mkdir()
@@ -112,6 +112,9 @@ def compare(stage, java, cp, jar, server, *, equipment=False, north_only=False, 
     with ZipFile(jar) as package:
         for name in ("quotes","membership","attachments","tech"):
             (stage / (name+".tsv")).write_bytes(package.read("greytrade/catalog/"+name+".tsv"))
+    if delivery_only:
+        verify_delivery(stage, launch, orders, control)
+        return
     with ZipFile(server) as original:
         for name in original.namelist():
             if equipment and name.endswith(".jar") and "/mods/" in name and any(
@@ -265,6 +268,17 @@ def compare(stage, java, cp, jar, server, *, equipment=False, north_only=False, 
             and base64.b64decode(new[10], validate=True)==changed
             and done[3:6]==["resolve",new[1],"COMMIT"], "新报价快照、交付或扣款不符")
     print("冷启动改价通过，8 铁由 8 G 调至 16 G，AKM 联动至 320 G，旧单可查且旧价不能再下单")
+    verify_delivery(stage, launch, orders, control)
+    require(launch("control", "old", restart=True) == control[3:5], "旧库存原物变化")
+    require(not orders("control"), "旧库存追赠")
+    for mode in ("team", "refresh"):
+        require(launch(mode, mode, **{mode: True}) == control and not orders(mode), mode)
+    (mods / "probe.jar").unlink()
+    config.write_text("[conversion]\nrandomise_seed = true\n")
+    print("首开对照通过，17 次菜单逐格一致，9 件货物，旧库存和异常配置无发放")
+
+
+def verify_delivery(stage, launch, orders, control):
     active = launch("active", "active")
     require(len(control) == 17 and control == active and active[0] == active[1]
             and active[8].count("minecraft:stone") == 27, "逐格对照失败")
@@ -282,25 +296,62 @@ def compare(stage, java, cp, jar, server, *, equipment=False, north_only=False, 
     shutil.copytree(stage / "active",stage / "direct")
     (stage / "active/greytrade-mode.txt").write_text("r2000")
     first = rows[0].split("\t")[-3].split(",")[0].split("/")[-1]
+    def payout(history, player):
+        items = [r[-3].split(",") for r in history if r[0]==player and r[3]=="opened"]
+        require(items, "找不到本趟搜获物")
+        return [sum(int(f[2]) for f in items), *(sum(f[3]==color for f in items) for color in "紫金红")]
+
+    def balance(amounts):
+        return ",".join(map(str, amounts))
+
     launch("active", "travel", restart=True, extra=("-Dtravel=true", "-DfirstItem="+first))
-    launch("active", "death", restart=True, extra=("-Ddeath=true",))
-    history = [row.split("\t") for row in orders("active")]
-    require([r[3] for r in history[18:]] == ["finish","sell","sell","finish","sell"]
-            and history[18][4] == "EXTRACTED" and history[21][4] == "DIED", "结算重复或遗漏")
-    for player, sale in (("1",20),("2",22)):
-        goods = [r[-3].split(",") for r in history if r[0].endswith(player) and r[3]=="opened"]
-        expected = [sum(int(f[2]) for f in goods), *(sum(f[3]==color for f in goods) for color in "紫金红")]
-        require(history[sale][-1] == ",".join(map(str,expected)), "原价或记忆不符")
-    print("读条、冷却、重启、连续阵亡、回执重放和逐件全价对照通过")
-    launch("direct", "direct", restart=True, extra=("-Ddirect=true",))
-    require(orders("direct")[-1].split("\t")[-1] == history[20][-1], "直接结算差异")
-    require(launch("control", "old", restart=True) == control[3:5], "旧库存原物变化")
-    require(not orders("control"), "旧库存追赠")
-    for mode in ("team", "refresh"):
-        require(launch(mode, mode, **{mode: True}) == control and not orders(mode), mode)
-    (mods / "probe.jar").unlink()
-    config.write_text("[conversion]\nrandomise_seed = true\n")
-    print("首开对照通过，17 次菜单逐格一致，9 件货物，旧库存和异常配置无发放")
+    paid = orders("active")
+    require(paid[:-1]==rows, "交货中断、重试或第二位玩家读条产生了额外流水")
+    delivery = paid[-1].split("\t")
+    owner = rows[0].split("\t")[0]
+    require(len(delivery)==10 and delivery[0]==owner and delivery[2:9]==["16","deliver","0.4","0.2","1","-","0,0,0,0"]
+            and delivery[-1]==balance(payout([r.split("\t") for r in rows],owner)), "交货未单次全额入账")
+    launch("active", "death", restart=True, extra=("-Ddeath=true","-DfirstItem="+first))
+    history = orders("active")
+    require(history[:-2]==paid, "重登、连续阵亡或重复回收改变了已交货的账目")
+    death, sold = [r.split("\t") for r in history[-2:]]
+    other = rows[2].split("\t")[0]
+    require(death[0]==sold[0]==other and death[2:5]==["2","finish","DIED"] and sold[2:5]==["3","sell","-"]
+            and death[-2]==death[-1]==sold[-2]=="0,0,0,0"
+            and sold[-1]==balance(payout([r.split("\t") for r in rows],other)), "阵亡回收或记忆不符")
+    (stage / "direct/greytrade-mode.txt").write_text("direct")
+    launch("direct", "direct", restart=True, extra=("-Ddirect=true","-DfirstItem="+first))
+    direct = orders("direct")
+    instant = direct[-1].split("\t")
+    require(direct[:-1]==rows and instant[0]==owner and instant[2:]==delivery[2:], "直接交货和读条结算差异")
+    print("读条、冷却、中断、直接交货、重启后不重付和连续阵亡后手动回收通过")
+
+    # 仅截取本轮单测生成的历史账本副本。第 5 行的第三件货物待确认，第 7 行已按旧版撤离。
+    for label, keep in (("colored",5), ("prior",7)):
+        folder = stage / label
+        shutil.copytree(stage / "colors-EXTRACTED",folder)
+        path = folder / "greytrade/orders.tsv"
+        data = b"".join(path.read_bytes().splitlines(keepends=True)[:keep+1])
+        path.write_bytes(data)
+        (folder / "greytrade/backup.tsv").write_bytes(data)
+        (folder / "greytrade.head").write_text(hashlib.sha256(data).hexdigest())
+        (folder / "greytrade-mode.txt").write_text("direct")
+        prefix_rows = orders(label)
+        launch(label,label,extra=("-DsavedCargo="+label,))
+        result = orders(label)
+        require(result[:keep]==prefix_rows, "旧账单被改写")
+        added = [r.split("\t") for r in result[keep:]]
+        if label=="colored":
+            require([r[3] for r in added]==["confirm","deliver"] and added[-1][2]=="6"
+                    and added[-1][-2:]==["0,0,0,0","1136,1,1,1"], "三色交货未一次到账")
+        else:
+            require(prefix_rows[5].split("\t")[3:5]==["finish","EXTRACTED"] and
+                    [r[3] for r in added]==["opened","confirm","deliver","sell","sell"], "旧货与新货未分别处理")
+            current = payout(added,added[0][0])
+            combined = [a+b for a,b in zip(current,[1136,1,1,1],strict=True)]
+            require(added[2][-2:]==["0,0,0,0",balance(current)] and added[3][4].startswith("greytrade:find/spindle,")
+                    and added[-1][-1]==balance(combined), "交货误付旧货或重复回收")
+    print("三色货单交货获 1136 G 及紫金红各 1。旧版撤离结余与当趟新货可分开处理")
 
 
 def audit_tech(log):

@@ -134,6 +134,7 @@ final class Journal {
                     b.source().table(), b.source().structure(), "" + b.roll());
             case Confirm(UUID ref) -> "confirm\t" + ref;
             case Finish(Outcome outcome) -> "finish\t" + outcome.name();
+            case Deliver() -> "deliver";
             case Dispatch d -> String.join("\t","dispatch",d.dimension(),""+d.x(),""+d.y(),""+d.z(),
                     ""+d.start(),""+d.duration(),d.style());
             case Collect c -> String.join("\t","collect",c.flightId().toString(),c.before(),c.after());
@@ -159,6 +160,7 @@ final class Journal {
                     new Source(f[7], f[8]), Integer.parseInt(f[9])), f[3].equals("opened"));
             case "confirm" -> new Confirm(UUID.fromString(f[4]));
             case "finish" -> new Finish(Outcome.valueOf(f[4]));
+            case "deliver" -> new Deliver();
             case "dispatch" -> new Dispatch(f[4],Integer.parseInt(f[5]),Integer.parseInt(f[6]),Integer.parseInt(f[7]),
                     Long.parseLong(f[8]),Integer.parseInt(f[9]),f[10]);
             case "collect" -> new Collect(UUID.fromString(f[4]),f[5],f[6]);

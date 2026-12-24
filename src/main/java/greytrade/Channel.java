@@ -55,6 +55,11 @@ final class Channel {
             if (e.getEntity() instanceof ServerPlayer p) sessions.remove(p.connection);
         });
     }
+    static void delivery(ServerPlayer p,String message) {
+        var c=sessions.get(p.connection);
+        if (c!=null && c.ready && p.connection.isAcceptingMessages())
+            PacketDistributor.sendToPlayer(p,new Reply(0,JSON.toJson(Page.note("delivery",message))));
+    }
     static void award(ServerPlayer p,FindRules.Find item) {
         var c=sessions.get(p.connection);
         if (c!=null && c.ready) PacketDistributor.sendToPlayer(p,new Reply(0,JSON.toJson(Page.note("award",
@@ -89,7 +94,7 @@ final class Channel {
         }
         if (f.length==2 && f[0].equals("confirm") && c.repeat(f[1])) return c.receipt;
         if (c.revision!=a.revision()) return Page.note("error","账户修订已变化，请刷新");
-        if (body.equals("deliver")) return Page.note("result",Trips.deliver(p)==1?"已受理交货，请查看行程提示":Trips.route(p)+" · 请携带待撤货物并脱战");
+        if (body.equals("deliver")) return Trips.requestDelivery(p);
         if ((f.length==2 || f.length==3) && f[0].equals("view")) {
             String payment=f.length==2 ? "g" : f[2];
             if (!Set.of("g","material","mixed").contains(payment)) return Page.note("error","支付方式无效");

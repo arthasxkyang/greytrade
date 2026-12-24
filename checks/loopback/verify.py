@@ -18,19 +18,21 @@ def verify_ledger(folder, award):
     require((world / "greytrade.head").read_bytes() == sha.encode(), "账本摘要错误")
     head, *rows = [row.split("\t") for row in orders.decode().splitlines()]
     require(head[0] == "GT1" and len(head) == 2, "账本头")
-    require([r[3] for r in rows] == ["opened", "confirm", "finish", "sell"], "操作序列")
+    with ZipFile(folder / "server/mods" / candidate.JAR) as jar:
+        auto_pay = "greytrade/WorldLedger$Deliver.class" in jar.namelist()
+        catalog = jar.read("greytrade/catalog/finds.tsv").decode("utf8").splitlines()[1:]
+    expected = ["opened", "confirm"] + (["deliver"] if auto_pay else ["finish", "sell"])
+    require([r[3] for r in rows] == expected, "操作序列")
     player = str(uuid.UUID(launch.offline_id(PLAYER)))
     require(all(r[0] == player and int(r[2]) == i for i, r in enumerate(rows)), "玩家或修订")
-    require(rows[1][4] == rows[0][1] and rows[2][4] == "EXTRACTED", "首开确认或交货结果")
+    require(rows[1][4] == rows[0][1] and rows[2][4] == ("0.4" if auto_pay else "EXTRACTED"), "首开确认或交货结果")
     item, version, price, color = rows[0][-3].split(",")
-    with ZipFile(folder / "server/mods" / candidate.JAR) as jar:
-        catalog = jar.read("greytrade/catalog/finds.tsv").decode("utf8").splitlines()[1:]
     require("\t".join((item, price, color)) in catalog, "货单和内置目录不一致")
     require(rows[0][-3] == rows[1][-3] and version == "0.4" and int(price) > 0 and
             award == f"{item.removeprefix('greytrade:find/')} {color} {price} G", "首开与核销物品")
     require(all(r[-2] == "0,0,0,0" for r in rows) and all(r[-1] == "0,0,0,0" for r in rows[:-1]), "提前入账")
     require(rows[-1][-1].split(",") == [price, *(str(int(color == c)) for c in "紫金红")], "核销金额或记忆")
-    return head[1], sha
+    return head[1], sha, len(rows)
 
 
 def verify(folder):
@@ -74,9 +76,9 @@ def verify(folder):
     delay = int(parts[1].splitlines()[0])
     require(2000 <= delay < 5000, "未在读条中断开")
     award, = re.findall(r"^LAB_OK (.+)$", parts[1], flags=re.M)
-    identity, sha = verify_ledger(folder, award)
+    identity, sha, order_count = verify_ledger(folder, award)
     for data in (server, restart):
-        require(f"账本 {identity}，账户 1，订单 4，待核 0" in data, "专服账本状态")
+        require(f"账本 {identity}，账户 1，订单 {order_count}，待核 0" in data, "专服账本状态")
     require(f"账本 {identity}，账户 0，订单 0，待核 0" in server, "初始账本不为空")
     jar = folder / "server/mods" / candidate.JAR
     require(digest(jar) == candidate.SHA, "服务端候选摘要")

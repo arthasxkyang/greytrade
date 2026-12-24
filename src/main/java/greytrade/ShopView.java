@@ -7,7 +7,7 @@ import static greytrade.ShopCatalog.*;
 final class ShopView {
     static final String[] STORES={"格雷商行","北方兵器","泰克改枪店"};
     static final String[] SLOGANS={"带回来的宝贝，件件都算数。","挑把趁手的，弹药也给你备齐。","告诉我枪型，剩下的交给我。"};
-    static final String[][] TABS={{"回收","待撤","供货","图鉴"},{"枪械","弹药","会员","扩展"},{"全部","瞄具","枪口","握把","枪托","激光","弹匣"}};
+    static final String[][] TABS={{"回收","供货","图鉴"},{"枪械","弹药","会员","扩展"},{"全部","瞄具","枪口","握把","枪托","激光","弹匣"}};
     static final List<String> WEAPONS=List.of("手枪","冲锋枪","步枪","霰弹枪","狙击枪","机枪","重型武器");
     static final List<String> KEYS=List.of("PISTOL","SMG","RIFLE","SHOTGUN","SNIPER","MG","RPG");
     static final String[] SORT={"默认顺序","价格从低到高","价格从高到低","档位优先"};
@@ -18,7 +18,8 @@ final class ShopView {
     static final Set<String> stars=new HashSet<>();
     static final class State {
         final int shop;
-        int tab,sort,scroll;
+        int tab,sort,scroll,oldScroll;
+        boolean old;
         String category="全部",query="",fit="",selected="",pin="";
         boolean favorites,afford,kit;
         Payment payment=Payment.MIXED;
@@ -32,6 +33,22 @@ final class ShopView {
     State s;
     List<Item> items=List.of();
     Item selected;
+    int tripSize;
+    record Cargo(long count,long credits,long purple,long gold,long red,int kinds) {
+        static Cargo total(Map<String,Long> list){
+            long count=0,sum=0,purple=0,gold=0,red=0;
+            for(var e:list.entrySet()){
+                var item=get(e.getKey());long n=e.getValue();
+                count+=n;sum+=item.price()*n;
+                switch(item.tier()){case "紫"->purple+=n;case "金"->gold+=n;case "红"->red+=n;default->{}}
+            }
+            return new Cargo(count,sum,purple,gold,red,list.size());
+        }
+    }
+    Cargo trip,old;
+    boolean cargo(){return s.section().equals("回收");}
+    int index(){return cargo()&&s.old?items.lastIndexOf(selected):items.indexOf(selected);}
+    boolean hidden(){return s.old?items.size()-tripSize<old.kinds():tripSize<trip.kinds();}
     int revision=-1;
 
     ShopView(ShopLink link,int shop) {
@@ -73,7 +90,7 @@ final class ShopView {
     }
     boolean returningToMember(){return !trail.isEmpty()&&trail.peek().origin().section().equals("会员");}
     static String caption(String tab) {
-        return switch(tab){case "待撤"->"待交货";case "供货"->"物资";default->tab;};
+        return tab.equals("供货")?"物资":tab;
     }
     static String name(Item i){return i.name().replace("【机械动力】","机械 · ").replace("【安山科技】","安山 · ");}
     static String key(String category) {int n=WEAPONS.indexOf(category);return n<0?"":KEYS.get(n);}
@@ -92,7 +109,7 @@ final class ShopView {
         if (s.section().equals("图鉴")) return account.seen.contains(i.id());
         if (s.section().equals("会员")) return level(i)>=0&&!owns(i)&&tier(i)==nextTier(i)&&account.iron>=i.iron()
                 &&account.diamond>=i.diamond()&&account.permits>=i.permits();
-        if (s.section().equals("回收")||s.section().equals("待撤")) return true;
+        if (cargo()) return true;
         if(i.tab().equals("枪械")){
             if(!owns(i))return false;
             if(account.catalog.prices!=null){
@@ -107,7 +124,7 @@ final class ShopView {
     List<String> categories(){
         if(s.shop==2)return List.of("T3","T2","T1","T0");
         if(s.shop==1)return WEAPONS;
-        return s.tab==2?List.of("矿石","工厂","航运","军需","异界","许可"):List.of("工业","电子","航空","生活","文物","军需");
+        return s.section().equals("供货")?List.of("矿石","工厂","航运","军需","异界","许可"):List.of("工业","电子","航空","生活","文物","军需");
     }
     private static String compact(String line){
         return line.toLowerCase(Locale.ROOT).replace("-","").replace(".","").replace("_","").replace(" ","");
@@ -129,8 +146,7 @@ final class ShopView {
     }
     private boolean matches(Item i) {
         boolean wanted=switch(s.section()){
-            case "回收" -> account.sell.getOrDefault(i.id(),0L)>0;
-            case "待撤" -> account.trip.getOrDefault(i.id(),0L)>0;
+            case "回收" -> account.sell.getOrDefault(i.id(),0L)>0||account.trip.getOrDefault(i.id(),0L)>0;
             default -> i.tab().equals(s.section());
         };
         if(!wanted || (s.favorites&&!stars.contains(i.id())) || (s.afford&&!possible(i)))return false;
@@ -142,7 +158,8 @@ final class ShopView {
         }
         return search(i,s.query);
     }
-    void filter(){s.scroll=0;update();}
+    void filter(){s.scroll=s.oldScroll=0;update();}
+    void clearCargoFilters(){s.query="";s.category="全部";s.favorites=false;filter();}
     void update(){
         revision=account.revision;
         Comparator<Item> sort=switch(s.sort){
@@ -152,8 +169,27 @@ final class ShopView {
             default->Comparator.comparingInt(i->{int n=FIRST.indexOf(i.id());return n<0?500:n;});
         };
         items=account.catalog.shelf.stream().filter(this::matches).sorted(sort).toList();
+        if(cargo()){
+            trip=Cargo.total(account.trip);old=Cargo.total(account.sell);
+            var groups=new ArrayList<Item>();
+            for(var i:items)if(account.trip.getOrDefault(i.id(),0L)>0)groups.add(i);
+            tripSize=groups.size();
+            for(var i:items)if(account.sell.getOrDefault(i.id(),0L)>0)groups.add(i);
+            items=List.copyOf(groups);
+            if(!items.isEmpty()){
+                var wanted=get(s.selected);
+                int target=wanted==null?-1:s.old?items.lastIndexOf(wanted):items.indexOf(wanted);
+                if(target<0)target=s.old&&items.size()>tripSize?tripSize:0;
+                choose(target);
+            }else selected=null;
+            return;
+        }
         selected=items.stream().filter(i->i.id().equals(s.selected)).findFirst().orElse(items.isEmpty()?null:items.getFirst());
         if(selected!=null)s.selected=selected.id();
+    }
+    void choose(int index){
+        s.old=cargo()&&index>=tripSize;
+        choose(items.get(index));
     }
     void choose(Item i){s.selected=i.id();selected=i;}
     void star(Item i){if(!stars.remove(i.id()))stars.add(i.id());update();}

@@ -239,7 +239,7 @@ final class ShopDetails {
         label("铁锭",link.iron+" / "+i.iron(),link.iron<i.iron()?RED:TEXT);
         label("钻石",link.diamond+" / "+i.diamond(),link.diamond<i.diamond()?RED:TEXT);
         label("军火贸易许可",link.permits+" / "+i.permits(),link.permits<i.permits()?RED:TEXT);
-        if(link.permits<i.permits())jump("permit","购买军火贸易许可",()->screen.jump(0,2,PERMIT,"许可","",""));
+        if(link.permits<i.permits())jump("permit","购买军火贸易许可",()->screen.jump(0,1,PERMIT,"许可","",""));
         else jump("north","预览本档 "+i.unlock()+" 款枪械",this::showTier);
         if(level<0)buy("正在核对会员等级",()->{},false);
         else if(tier(i)!=v.nextTier(i))buy("先解锁 "+i.category()+" T"+v.nextTier(i),()->{v.member(i);screen.resetFromDetails();},true);
@@ -255,26 +255,25 @@ final class ShopDetails {
             label("图鉴记录",link.seen.contains(i.id())?"已发现":"尚未发现",TEXT);
             buy("查看可回收货物",()->screen.jump(0,0,i.id(),"全部","",""),true);return;
         }
-        boolean trip=tab.equals("待撤");
+        boolean trip=!v.s.old;
         var list=trip?link.trip:link.sell;
-        label(trip?"本趟找到":"可回收数量",list.getOrDefault(i.id(),0L)+" 件",TEXT);
-        long sum=0,total=0,purple=0,gold=0,red=0;
-        for(var e:list.entrySet()){
-            Item item=get(e.getKey());long n=e.getValue();
-            sum+=item.price()*n;total+=n;
-            switch(item.tier()){case "紫"->purple+=n;case "金"->gold+=n;case "红"->red+=n;default->{}}
-        }
-        y=bottom-99;
-        label((trip?"待交货":"整单回收")+" · "+total+" 件",number(sum)+" G",PRICE,true);
-        label("额外记忆","紫 "+purple+"    金 "+gold+"    红 "+red,TEXT);
+        label(trip?"本趟找到":"往期存货",list.getOrDefault(i.id(),0L)+" 件",TEXT);
+        var total=trip?v.trip:v.old;
+        y=bottom-119;
+        label((trip?"本趟到账":"往期合计")+" · "+total.count()+" 件",number(total.credits())+" G",PRICE,true);
+        label("额外记忆","紫 "+total.purple()+"    金 "+total.gold()+"    红 "+total.red(),TEXT);
+        note(v.hidden()?"含筛选隐藏的货物，请先查看全组。":trip?"交货后，本趟收益自动到账。":"仅回收往期和阵亡留下的货物。",1);
         if(trip){
             String where=p.fit(link.route,w,.87f);
             p.text(where,x,y+5,SOFT,.87f);screen.action(x,y,w,18,()->screen.open("我的账户"),link.route);
-            buy(link.route.contains("停留 5 秒")?"开始交货 · 5 秒":"直接交货",link::deliver,true);
+            if(link.delivering())buy("交货处理中…",()->{},false);
+            else if(v.hidden())buy("查看本趟全部货物",screen::clearCargoFilters,true);
+            else buy(link.route.contains("停留 5 秒")?"交货并回收 · 5 秒":"交货并回收",link::deliver,true);
         }else{
             String key=i.id();
             screen.button("只回收一件  "+i.price()+" G","",x,bottom-57,w,23,false,true,()->link.quote("回收",key));
-            buy("全部回收  "+number(sum)+" G",()->link.quote("回收","all"),true);
+            if(v.hidden())buy("查看全部往期存货",screen::clearCargoFilters,true);
+            else buy("回收全部往期存货  "+number(total.credits())+" G",()->link.quote("回收","all"),true);
         }
     }
     private void stage(int area){
@@ -301,8 +300,8 @@ final class ShopDetails {
         if(i==null){
             int cy=top+height/2;
             p.icon("bag",left+width/2-15,cy-50,30,WHITE);
-            p.center(v.s.shop==0?"本趟待交货物":"没有选中的商品",left+width/2,cy-7,TEXT,1.15f);
-            if(v.s.shop==0){
+            p.center(v.cargo()?"本趟预计到账":"没有选中的商品",left+width/2,cy-7,TEXT,1.15f);
+            if(v.cargo()){
                 p.center(number(link.pendingValue)+" G",left+width/2,cy+12,PRICE,1.28f);
                 p.center(p.fit(link.route,w,.87f),left+width/2,cy+36,SOFT,.87f);
             }
@@ -310,7 +309,7 @@ final class ShopDetails {
         }
         y=top+10;
         int offset=i.tier().isEmpty()?0:p.badge(i.tier(),x,y+2)+7;
-        p.text(i.category(),x+offset,y+5,SOFT);
+        p.text(i.category()+(v.cargo()?v.s.old?" · 旧货":" · 本趟":""),x+offset,y+5,SOFT);
         boolean gun=tab.equals("枪械"),star=stars.contains(i.id());
         screen.iconButton(star?"saved":"star",x+w-21,y,21,star,star?"取消收藏":"收藏",()->v.star(i));
         if(gun)screen.button(v.s.pin.isEmpty()?"对比":"取消对比","compare",x+w-99,y,73,21,false,true,()->v.s.pin=v.s.pin.isEmpty()?i.id():"");
@@ -320,17 +319,17 @@ final class ShopDetails {
         screen.action(x,y+22,w,20,()->{},i.name()+" · "+i.id());
         int reserved=switch(tab){
             case "枪械"->v.s.pin.isEmpty()?262:288;
-            case "会员"->193;case "回收","待撤"->208;case "配件","弹药"->174;default->160;};
+            case "会员"->193;case "回收"->236;case "配件","弹药"->174;default->160;};
         y+=43;
         stage(bottom-y-reserved);
         int payHeight=switch(tab){
-            case "枪械"->170;case "回收","待撤"->105;default->35;};
+            case "枪械"->170;case "回收"->125;default->35;};
         payPanel(bottom-payHeight);
         switch(tab){
             case "枪械"->{gunStats();gunOptions();checkout();}
             case "配件","弹药"->parts();
             case "会员"->member();
-            case "回收","待撤","图鉴"->loot();
+            case "回收","图鉴"->loot();
             case "供货"->{
                 label("每份数量",i.qty()+" 件",TEXT);
                 if(i.id().equals(PERMIT))label("已有许可",link.permits+" 张",TEXT);

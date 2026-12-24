@@ -1,7 +1,7 @@
 'use strict';
 const $=q=>document.querySelector(q), C=window.CATALOG;
 const stores={
- grey:{name:'格雷商行',quote:'带回来的宝贝，件件都算数。',tabs:{sell:'回收',trip:'待交货',supply:'物资',album:'图鉴'}},
+ grey:{name:'格雷商行',quote:'带回来的宝贝，件件都算数。',tabs:{sell:'回收',supply:'物资',album:'图鉴'}},
  north:{name:'北方兵器',quote:'挑把趁手的，弹药也给你备齐。',tabs:{guns:'枪械',ammo:'弹药',members:'会员',extras:'扩展'}},
  tech:{name:'泰克改枪店',quote:'告诉我枪型，剩下的交给我。',tabs:{parts:'全部',瞄具:'瞄具',枪口:'枪口',握把:'握把',枪托:'枪托',激光:'激光',弹匣:'弹匣'}}
 };
@@ -20,12 +20,12 @@ function demo(){
   trip:cargo({dossier:1,flask:2,gauge:1,board:2}),
   seen:new Set(),pages:Object.fromEntries(Object.keys(stores).map(s=>[s,initPage(s)]))}
 }
-let acc=demo(),store=Object.hasOwn(stores,location.hash.slice(1))?location.hash.slice(1):'north',s=acc.pages[store];
+let acc=demo(),store=Object.hasOwn(stores,location.hash.slice(1))?location.hash.slice(1):'grey',s=acc.pages[store];
 let selection=null,view=[],section='',returnTo=null,modal='',noticeTimer,deliveryTimer,invoice,opener;
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>n.toLocaleString('zh-CN'),money=n=>`<span class="money">${coin()}<b>${fmt(n)}</b> G</span>`;
 const crystal=(c,n=1)=>`<span class="cost" title="${c}色记忆" aria-label="${c}色记忆 ${n}">${gem(c)}<b>${n}</b></span>`;
-const hints={sell:'搜索搜获物',trip:'搜索本趟货物',supply:'搜索材料或许可',album:'搜索物品或地点',guns:'搜索枪名或弹药',ammo:'搜索弹药或枪型',members:'搜索会员线',extras:'搜索扩展装备',parts:'搜索配件或枪型'};
+const hints={sell:'搜索搜获物',supply:'搜索材料或许可',album:'搜索物品或地点',guns:'搜索枪名或弹药',ammo:'搜索弹药或枪型',members:'搜索会员线',extras:'搜索扩展装备',parts:'搜索配件或枪型'};
 function button(action,label,val='',cls='',extra=''){
  return `<button type="button" data-do="${action}" data-v="${esc(val)}" class="${cls}" ${extra}>${label}</button>`;
 }
@@ -44,7 +44,7 @@ function possible(i){
  if(!i.available)return false;
  if(section==='members')return !owned(i)&&Number(i.tier[1])===(acc.tiers[i.category]||4)-1&&mqty(iron)>=i.iron&&mqty(diamond)>=i.diamond&&mqty(permit)>=i.permit;
  if(section==='album')return acc.seen.has(i.id);
- if(['sell','trip'].includes(section))return true;
+ if(section==='sell')return true;
  if(section==='guns'){const t=pricePlan(i);return unlocked(i)&&!t.blocked&&t.due<=acc.balance}
  return unlocked(i)&&unitPrice(i)<=acc.balance&&(!i.memory||acc.mem[i.memory]>0);
 }
@@ -76,10 +76,13 @@ function back(){
  if(!returnTo)return;
  const prev=returnTo;returnTo=prev.previous;navigate(prev.store);Object.assign(s,prev.state);draw(true)
 }
+// 两组可能同时有同名货物。选择、方向键和回执都按所属货单区分。
+const rowKey=i=>i?.batch?i.batch+'|'+i.id:i?.id;
+const recycling=()=>['trip','sell'].flatMap(batch=>total(acc[batch]).lines.map(([id,n])=>({...find(id),batch,units:n})));
 function contents(){
  section=store==='tech'?'parts':s.tab;
  let list;
- if(['sell','trip'].includes(section))list=total(acc[section]).lines.map(([id])=>find(id));
+ if(section==='sell')list=recycling();
  else list=[...C[section==='album'?'finds':section]];
  if(section==='parts'){
   if(s.fit)list=list.filter(i=>i.available&&i.fits.includes(s.fit));
@@ -96,7 +99,7 @@ function contents(){
   const text=[i.name,nameOf(i),i.id,i.category,i.tier,rarity[i.tier],i.source,i.slot,i.ammoName,i.ammoId,i.spec,...(i.fits||[]).flatMap(id=>[id,resolveGun(id)?.name])].join(' ').toLowerCase();
   const normalized=text.replace(/[-.\s_]/g,'');
   return words.every(w=>section==='guns'&&/^t[1-3]$/.test(w)?i.tier.toLowerCase()===w:text.includes(w)||(w.replace(/[-.\s_]/g,'')&&normalized.includes(w.replace(/[-.\s_]/g,''))));
- }).sort((a,b)=>s.sort==='低价'?unitPrice(a)-unitPrice(b):s.sort==='高价'?unitPrice(b)-unitPrice(a):s.sort==='档位'?a.tier.localeCompare(b.tier):priorityOf(a)-priorityOf(b));
+ }).sort((a,b)=>a.batch!==b.batch?(a.batch==='trip'?-1:1):s.sort==='低价'?unitPrice(a)-unitPrice(b):s.sort==='高价'?unitPrice(b)-unitPrice(a):s.sort==='档位'?a.tier.localeCompare(b.tier):priorityOf(a)-priorityOf(b));
 }
 function renderHead(){
  document.body.dataset.store=store; document.title=`${stores[store].name} · 归航贸易 MC 风格试用`;
@@ -110,7 +113,7 @@ function renderBanner(){
  $('#portrait').innerHTML=`<div class="banner-art"></div><div class="bannerText"><h1>${spec.name}</h1><p>${spec.quote}</p></div>`;
 }
 function renderTools(){
- const tabs=Object.entries(stores[store].tabs).map(([key,name])=>button('tab',name+(key==='trip'&&total(acc.trip).qty?`<b>${total(acc.trip).qty}</b>`:''),key,s.tab===key?'active':'',`aria-pressed="${s.tab===key}"`)).join('');
+ const tabs=Object.entries(stores[store].tabs).map(([key,name])=>button('tab',name,key,s.tab===key?'active':'',`aria-pressed="${s.tab===key}"`)).join('');
  $('#tools').innerHTML=`<div class="tabs">${tabs}</div>
  <div class="searchLine"><label class="query">${ico('search')}<input id="q" type="search" value="${esc(s.q)}" placeholder="${hints[section]}" autocomplete="off" aria-label="${hints[section]}" maxlength="80"><kbd>/</kbd></label>
  ${iconBtn('favOnly','star','只看收藏','',s.fav)}
@@ -123,13 +126,13 @@ function renderFilters(){
  ${s.afford||s.sort!=='默认'?button('clearFilter',(s.afford?'已筛选':s.sort)+ico('close'),'','applied'):''}<span class="result" aria-live="polite">${view.length} 项</span>`;
 }
 function thumb(i,k){
- const group=k==='album'||k==='trip'||k==='sell'?'finds':k;
+ const group=k==='album'||k==='sell'?'finds':k;
  return `<span class="obj ${group}">${art(i,group)}</span>`;
 }
 function card(i){
  let amount=money(unitPrice(i)),corner=badge(i),count='',state='';
  if(section==='guns'&&s.kit)count='起装';
- if(['trip','sell'].includes(section))count='×'+acc[section][i.id];
+ if(section==='sell')count='×'+i.units;
  if(section==='members'){
   amount=owned(i)?'已解锁':'解锁 '+i.unlock+' 款';
   state=owned(i)?ico('tick'):'';
@@ -141,7 +144,7 @@ function card(i){
  if(['supply','ammo'].includes(section))corner=`<span class="qty">×${i.qty}</span>`;
  const picked=i===selection;
  return `<article class="card${picked?' picked':''}${s.pin===i.id?' pinned':''}" style="--tone:${tone(i)}">
- ${button('select',`<span class="meta">${corner}${count?`<b>${count}</b>`:''}${state?`<span class="stock">${state}</span>`:''}</span>${thumb(i,section)}<span class="desc"><strong>${nameOf(i)}</strong><span class="amount">${amount}</span></span>`,i.id,'pick',`aria-label="${esc(i.name)}${i.price?' '+unitPrice(i)+' G':''}" aria-pressed="${picked}" title="${esc(i.name)}"`)}
+ ${button('select',`<span class="meta">${corner}${count?`<b>${count}</b>`:''}${state?`<span class="stock">${state}</span>`:''}</span>${thumb(i,section)}<span class="desc"><strong>${nameOf(i)}</strong><span class="amount">${amount}</span></span>`,rowKey(i),'pick',`aria-label="${i.batch==='trip'?'本趟搜获 ':i.batch==='sell'?'往期存货 ':''}${esc(i.name)}${i.price?' '+unitPrice(i)+' G':''}" aria-pressed="${picked}" title="${esc(i.name)}"`)}
  ${iconBtn('star','star',(acc.fav.has(i.id)?'取消收藏':'收藏')+i.name,i.id,acc.fav.has(i.id))}</article>`;
 }
 function featured(){
@@ -149,14 +152,26 @@ function featured(){
  const i=selection, models=C.guns.filter(g=>g.category===i.category&&g.tier===i.tier);
  return `<div class="unlocked"><h3>${i.name} · ${models.length} 款枪械</h3><div class="models">${models.map(g=>button('seeGun',thumb(g,'guns')+'<span>'+nameOf(g)+'</span>',g.id,'',`title="${esc(g.name)}"`)).join('')}</div></div>`;
 }
+function recoveryList(){
+ const receipt=acc.log.find(e=>e.paidTrip);
+ let html=receipt?`<div class="paidTrip">${ico('tick')}<strong>本趟 ${receipt.paidTrip} 件已到账</strong><span>+${fmt(receipt.change)} G ${memList(receipt.mem)}</span>${button('log','查看记录')}</div>`:'';
+ for(const [batch,label] of [['trip','本趟搜获'],['sell','往期存货']]){
+  const rows=view.filter(i=>i.batch===batch);
+  if(!rows.length)continue;
+  const t=total(acc[batch]),filtered=t.lines.length!==rows.length;
+  html+=`<h3 class="batch ${batch}">${ico(batch==='trip'?'point':'grey')}${label}<small>${filtered?'全组 ':''}${t.qty} 件</small><span class="batchNote">${batch==='trip'?'交货即到账':'可直接回收'}</span><i></i>${money(t.sum)}${memList(t.mem)}</h3>`;
+  html+=rows.map(card).join('');
+ }
+ return html;
+}
 function renderList(){
  const rack=$('#rack');rack.className=section;
- if(view.length)rack.innerHTML=view.map(card).join('')+featured();
+ if(view.length)rack.innerHTML=section==='sell'?recoveryList():view.map(card).join('')+featured();
  else{
-  let noCargo=['sell','trip'].includes(section)&&!total(acc[section]).qty;
-  let msg=section==='trip'?'这趟还没收货':'可回收货物已结清';
-  rack.innerHTML=`<div class="empty">${ico(noCargo?'grey':s.fav?'star':'search')}<strong>${noCargo?msg:s.fav?'没有符合条件的收藏':'没有找到匹配的商品'}</strong>
-  ${noCargo?button('tab',section==='sell'&&total(acc.trip).qty?'查看待交货物':'浏览图鉴',section==='sell'&&total(acc.trip).qty?'trip':'album','outline'):button('clear','清空搜索与筛选','','outline')}</div>`;
+  const noCargo=section==='sell'&&!total(acc.trip).qty&&!total(acc.sell).qty;
+  const msg='货物已结清';
+  rack.innerHTML=(section==='sell'?recoveryList():'')+`<div class="empty">${ico(noCargo?'grey':s.fav?'star':'search')}<strong>${noCargo?msg:s.fav?'没有符合条件的收藏':'没有找到匹配的商品'}</strong>
+  ${noCargo?button('tab','浏览图鉴','album','outline'):button('clear','清空搜索与筛选','','outline')}</div>`;
  }
  rack.scrollTop=s.top;
 }
@@ -207,7 +222,7 @@ function listing(i){
  if(section==='supply')return `${labelrow('每批数量',i.qty)}${i.id===permit?'':labelrow('每件单价',(i.price/i.qty).toLocaleString('zh-CN',{maximumFractionDigits:6})+' G')}${labelrow('背包已有',mqty(i.id))}${labelrow('用途',i.note)}${i.id===permit?jump('查看会员升级','members','north'):''}`;
  if(section==='extras')return labelrow('装备分类',i.category)+labelrow('原定报价',money(i.price));
  return `<p class="story">${i.note}</p>${labelrow('常见地点',i.source)}${labelrow('单件回收',money(i.price)+(i.memory?crystal(i.memory):''))}
- ${section==='album'?labelrow('图鉴记录',acc.seen.has(i.id)?'已发现':'尚未发现'):labelrow(section==='trip'?'本趟找到':'可回收数量',acc[section][i.id]+' 件')}`;
+ ${section==='album'?labelrow('图鉴记录',acc.seen.has(i.id)?'已发现':'尚未发现'):labelrow(i.batch==='trip'?'本趟找到':'往期存货',i.units+' 件')}`;
 }
 function needMember(i){
  if(owned(i))return '已解锁';
@@ -215,16 +230,22 @@ function needMember(i){
  const a=[[iron,'铁锭',i.iron],[diamond,'钻石',i.diamond],[permit,'许可',i.permit]].filter(([id,,n])=>mqty(id)<n);
  return a.length?'还缺'+a.map(([id,n,q])=>` ${q-mqty(id)} ${n}`).join('、'):'';
 }
+function hiddenStock(batch){
+ return view.filter(i=>i.batch===batch).length<total(acc[batch]).lines.length;
+}
 function sellFooter(){
- const {qty,sum,mem}=total(acc[section]);
- return `<div class="bill">${labelrow(section==='trip'?`待交货 · ${qty} 件`:`整单回收 · ${qty} 件`,money(sum))}${labelrow('额外记忆',memList(mem)||'无')}</div>
- ${section==='trip'?labelrow(ico('point')+' 出生点交货区','已到达','up')+primary('deliver','开始交货 · 5 秒'):
- button('buy','只回收一件 '+money(selection.price),'one','outline secondary')+primary('buy',`全部回收 ${money(sum)}`,'all')}`;
+ const trip=selection.batch==='trip',{qty,sum,mem}=total(acc[selection.batch]);
+ const hidden=hiddenStock(selection.batch);
+ const bill=`<div class="bill">${labelrow(trip?`本趟全部 ${qty} 件`:`往期全部 ${qty} 件`,money(sum))}${labelrow('额外记忆',memList(mem)||'无')}</div>`;
+ const all=primary('allStock',trip?'查看本趟全部货物':'查看全部往期存货');
+ if(trip)return bill+(hidden?'<span>筛选隐藏了部分货物，先查看整趟清单。</span>'+all:
+   labelrow(ico('point')+' 出生点交货区','已到达','up')+primary('deliver','交货并回收 · 5 秒'));
+ return bill+button('buy','只回收一件 '+money(selection.price),'one','outline secondary')+(hidden?all:primary('buy','回收全部往期存货','all'));
 }
 function footerFor(i){
  if(!i.available)return `<p class="warning">${i.note}</p>`+primary('buy','暂停供应','',true);
- if(['trip','sell'].includes(section))return sellFooter();
- if(section==='album')return jump('查看可回收货物','sell','grey');
+ if(section==='sell')return sellFooter();
+ if(section==='album')return jump('查看回收清单','sell','grey');
  if(section==='members'){
   const reason=needMember(i);
   if(owned(i))return primary('viewLine','查看本档 '+i.unlock+' 款枪械');
@@ -260,8 +281,8 @@ function renderDetail(){
 function draw(reset=false,typing=false){
  const old=$('#rack');if(!reset)s.top=old.scrollTop;
  view=contents();
- selection=view.find(i=>i.id===s.sel)||view[0]||null;
- if(s.sel!==selection?.id){s.qty=1;s.sel=selection?.id||''}
+ selection=view.find(i=>rowKey(i)===s.sel)||view[0]||null;
+ if(s.sel!==rowKey(selection)){s.qty=1;s.sel=rowKey(selection)||''}
  if(!typing){renderHead();renderBanner();renderTools();renderFoot()}
  renderFilters();renderList();renderDetail();
  if(!selection||!matchMedia('(max-width: 820px)').matches)document.body.classList.remove('focused');
@@ -286,9 +307,10 @@ function ask(v){
  const i=selection;if(!i?.available)return;
  let price=priceFor(i),qty=s.qty*i.qty,name=i.name,mem={},sub='',materials=null,receipt=[],sold={};
  if(section==='sell'){
+  if(i.batch!=='sell'||!acc.sell[i.id]||(v==='all'&&hiddenStock('sell')))return;
   sold=v==='all'?{...acc.sell}:{[i.id]:1};
   const t=total(sold);price=-t.sum;mem=t.mem;
-  name=v==='all'?`整单回收 · ${t.qty} 件`:`回收 ${i.name} ×1`;
+  name=v==='all'?`回收往期存货 · ${t.qty} 件`:`回收 ${i.name} ×1`;
   sub=`<div class="receipt">${t.lines.map(([id,n])=>labelrow(find(id).name+' ×'+n,money(find(id).price*n))).join('')}</div>`;
  }else if(section==='members'){
   if(needMember(i))return;
@@ -337,22 +359,33 @@ function transact(){
  dismiss();s.qty=1;draw();
  flash((price<0?`回收完成，获得 ${fmt(-price)} G`:section==='members'?'已解锁 '+i.name:shipment?'已加入空投箱 · '+name:i.id===permit?'军火贸易许可已入账':'已放入背包 · '+name));
 }
-function record(name,change,mem={},extra=''){
- acc.log.unshift({name,change,mem,extra,time:new Date().toLocaleTimeString('zh-CN',{hour12:false})})
+function record(name,change,mem={},extra='',paidTrip=0){
+ acc.log.unshift({name,change,mem,extra,paidTrip,time:new Date().toLocaleTimeString('zh-CN',{hour12:false})})
 }
 function deliver(){
- if(!total(acc.trip).qty)return;
- popup('delivery','正在交货',`<p>在出生点停留 5 秒。中途取消会保留所有待交货物。</p><progress max="5000" value="0"></progress>${button('close','取消交货','','outline secondary')}`);
+ if(modal||section!=='sell'||selection?.batch!=='trip'||hiddenStock('trip'))return;
+ const current=acc.trip,t=total(current);
+ if(!t.qty)return;
+ popup('delivery','正在交货并回收',`${labelrow(ico('point')+' 出生点交货区','<span id="seconds">剩余 5 秒</span>','up')}
+ <progress aria-label="交货进度" max="5000" value="0"></progress>
+ ${labelrow(`本趟全部 ${t.qty} 件`,money(t.sum)+memList(t.mem))}
+ ${labelrow('到账后余额',money(acc.balance+t.sum))}
+ <p>停留 5 秒后自动到账。中途取消会保留本趟货物。</p>${button('close','取消交货','','outline secondary')}`);
  const start=performance.now();
- deliveryTimer=setInterval(()=>{
-  let ms=performance.now()-start;
+ const tick=()=>{
+  if(modal!=='delivery'||acc.trip!==current||deliveryTimer!==timer)return;
+  const ms=performance.now()-start;
   $('progress').value=ms;
+  $('#seconds').textContent='剩余 '+Math.max(0,Math.ceil((5000-ms)/1000))+' 秒';
   if(ms<5000)return;
-  const t=total(acc.trip);
-  for(const [id,n] of t.lines)acc.sell[id]=(acc.sell[id]||0)+n;
-  acc.trip={};record(`交货完成 · ${t.qty} 件`,0,{},'已转为可回收货物');
-  dismiss();resetPage('sell');draw(true);flash('货物已送达，回收后入账')
- },80)
+  acc.trip={};acc.balance+=t.sum;
+  for(const [color,n] of Object.entries(t.mem))acc.mem[color]+=n;
+  record(`交货并回收 · ${t.qty} 件`,t.sum,t.mem,'本趟搜获',t.qty);
+  dismiss();resetPage('sell');document.body.classList.remove('focused');draw(true);
+  const bonus=Object.entries(t.mem).filter(([,n])=>n).map(([c,n])=>` · ${c}色记忆 +${n}`).join('');
+  flash('交货完成 · +'+fmt(t.sum)+' G'+bonus);
+ };
+ const timer=deliveryTimer=setInterval(tick,80);
 }
 
 function showBag(){
@@ -362,7 +395,7 @@ function showBag(){
  popup('bag','背包',`<p class="note">格雷物资即时到账。北方和泰克的实物需开箱领取。</p>${rows||'暂无物品'}`);
 }
 function showLog(){
- popup('log','交易记录',acc.log.map(e=>`<div class="record"><b>${e.name}</b><small>${e.time}${e.extra?'　'+e.extra:''}</small><span class="${e.change>0?'up':''}">${e.change?(e.change>0?'+':'−')+fmt(Math.abs(e.change))+' G':''}${Object.entries(e.mem).map(([c,n])=>n?`${n>0?'+':''}${n}${gem(c)}`:'').join('')}</span></div>`).join('')||'<p>还没有交易。回收、交货和购买后可在这里核对收支。</p>')
+ popup('log','交易记录',acc.log.map(e=>`<div class="record"><b>${e.name}</b><small>${e.time}${e.extra?'　'+e.extra:''}</small><span class="${e.change>0?'up':''}">${e.change?(e.change>0?'+':'−')+fmt(Math.abs(e.change))+' G':''}${Object.entries(e.mem).map(([c,n])=>n?`${n>0?'+':''}${n}${gem(c)}`:'').join('')}</span></div>`).join('')||'<p>还没有交易。回收和购买后可在这里核对收支。</p>')
 }
 function chooseGun(single){
  popup(single?'fits':'choose',single?'适配枪械':'选择枪型',`<label class="query">${ico('search')}<input id="findGun" type="search" placeholder="搜索枪名、枪种或 ID" aria-label="搜索适配枪械"></label>
@@ -377,7 +410,7 @@ function gunRows(query){
 function filterPane(){
  let label=section==='members'?'只看可升级':section==='album'?'只看已发现':'只看买得起且已解锁';
  popup('filter','筛选与排序',`<div class="filterOpts">${['默认','低价','高价','档位'].map((v,i)=>button('sortBy',['默认顺序','价格从低到高','价格从高到低','档位优先'][i]+(v===s.sort?ico('tick'):''),v,v===s.sort?'chosen':'')).join('')}</div>
- ${['sell','trip','extras'].includes(section)?'':button('afford',label+`<span class="toggle ${s.afford?'yes':''}"></span>`,'','toggleRow',`aria-pressed="${s.afford}"`)}
+ ${['sell','extras'].includes(section)?'':button('afford',label+`<span class="toggle ${s.afford?'yes':''}"></span>`,'','toggleRow',`aria-pressed="${s.afford}"`)}
  ${primary('close','查看结果 · '+view.length+' 项')}`);
 }
 function showMember(i){
@@ -400,7 +433,10 @@ function handle(a,v){
   case 'sortBy':s.sort=v;s.top=0;draw(true);filterPane();return;
   case 'afford':s.afford=!s.afford;s.top=0;draw(true);filterPane();return;
   case 'select':
-   if(v!==s.sel)s.qty=1;s.sel=v;selection=find(v);
+   if(v!==s.sel)s.qty=1;
+   selection=section==='sell'?view.find(row=>rowKey(row)===v):find(v);
+   if(!selection)return;
+   s.sel=v;
    document.querySelectorAll('.pick').forEach(b=>{const on=b.dataset.v===v;b.setAttribute('aria-pressed',on);b.parentNode.classList.toggle('picked',on)});
    if(section==='members'&&s.cat!=='全部')draw();
    document.body.classList.add('focused');renderDetail();$('.details').scrollTop=0;return;
@@ -427,6 +463,10 @@ function handle(a,v){
   case 'permit':cross('grey','supply',permit,'许可');return;
   case 'viewLine':document.body.classList.remove('focused');cross('north','guns','',i.category,'',i.tier);return;
   case 'recycle':cross('grey','sell','');return;
+  case 'allStock':{
+   const key=rowKey(i);resetPage('sell');s.sel=key;draw(true);
+   $('.picked')?.scrollIntoView({block:'nearest'});return;
+  }
   case 'sell':resetPage('sell');document.body.classList.remove('focused');break;
   case 'choose':case 'fits':chooseGun(a==='fits');return;
   case 'fit':dismiss();resetPage('parts');s.fit=v;document.body.classList.remove('focused');break;
@@ -464,7 +504,7 @@ document.addEventListener('keydown',e=>{
  if(modal||e.isComposing||e.ctrlKey||e.altKey||e.metaKey)return;
  if(e.target.tagName==='INPUT'){
   if(e.key==='Escape'){e.preventDefault();s.q='';e.target.value='';e.target.blur();draw(true,true)}
-  if(e.key==='Enter'&&selection){e.preventDefault();e.target.blur();handle('select',selection.id);$('.picked .pick')?.focus({preventScroll:true})}
+  if(e.key==='Enter'&&selection){e.preventDefault();e.target.blur();handle('select',rowKey(selection));$('.picked .pick')?.focus({preventScroll:true})}
   return
  }
  if(e.key==='/'){e.preventDefault();$('#q').focus();$('#q').select()}
@@ -476,7 +516,7 @@ document.addEventListener('keydown',e=>{
   const cols=getComputedStyle($('#rack')).gridTemplateColumns.split(' ').length;
   const offset={ArrowRight:1,ArrowLeft:-1,ArrowUp:-cols,ArrowDown:cols}[e.key];
   const next=view[view.indexOf(selection)+offset];
-  if(next){e.preventDefault();handle('select',next.id);$('.picked .pick').focus({preventScroll:true});$('.picked').scrollIntoView({block:'nearest'})}
+  if(next){e.preventDefault();handle('select',rowKey(next));$('.picked .pick').focus({preventScroll:true});$('.picked').scrollIntoView({block:'nearest'})}
  }
 });
 window.addEventListener('hashchange',()=>{let dest=location.hash.slice(1);if(Object.hasOwn(stores,dest))handle('store',dest)});

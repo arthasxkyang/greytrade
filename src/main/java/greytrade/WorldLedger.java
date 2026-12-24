@@ -18,7 +18,7 @@ final class WorldLedger {
             check(roll >= 0 && roll < PPM);
         }
     }
-    sealed interface Action permits Reserve, Confirm, Finish, Sell, Dispatch, InventoryChange, Market.Resolve {}
+    sealed interface Action permits Reserve, Confirm, Finish, Deliver, Sell, Dispatch, InventoryChange, Market.Resolve {}
     sealed interface InventoryChange extends Action permits Market.Trade, Collect {
         String before();
         String after();
@@ -28,6 +28,7 @@ final class WorldLedger {
     }
     record Confirm(UUID reservation) implements Action {}
     record Finish(Outcome outcome) implements Action {}
+    record Deliver() implements Action {}
     record Sell(Optional<Find> one) implements Action {}
     record Dispatch(String dimension,int x,int y,int z,long start,int duration,String style) implements Action {
         Dispatch {
@@ -86,6 +87,8 @@ final class WorldLedger {
     private final Map<Ticket, Receipt> receipts = new HashMap<>();
     private final Map<Alias, Ticket> aliases = new HashMap<>();
     private final Map<Ticket, Receipt> unresolved = new HashMap<>();
+    // 仅追踪已交货行程中尚待确认的预记。重启随日志重建，确认后移除。
+    private final Set<Ticket> deferredPayments = new HashSet<>();
     private boolean failed;
     final TradeRules.Catalog shop;
     final SupplyPrices prices;
@@ -214,16 +217,31 @@ final class WorldLedger {
                 award = Objects.requireNonNull(catalog.rules().get(box.source)).draw(box.roll);
             }
             case Confirm(UUID ref) -> {
-                var held = unresolved.get(new Ticket(player, ref));
+                var reservation = new Ticket(player,ref);
+                var held = unresolved.get(reservation);
                 check(held != null && held.trip <= trip);
                 award = held.award;
-                boolean ended = held.trip < trip;
-                var items = new HashMap<>(ended ? pouch.settled() : pouch.pending());
-                items.merge(award, 1L, Math::addExact);
                 var discovered = new HashSet<>(pouch.discovered());
                 discovered.add(award.id());
-                pouch = new Pouch(player, Math.incrementExact(pouch.revision()),
-                        ended ? pouch.pending() : items, ended ? items : pouch.settled(), discovered);
+                if (deferredPayments.contains(reservation)) {
+                    check(held.trip < trip);
+                    credits = Math.addExact(credits,award.credits());
+                    memory = memory.plus(award.reward(1));
+                    pouch = new Pouch(player,Math.incrementExact(pouch.revision()),pouch.pending(),pouch.settled(),discovered);
+                } else {
+                    boolean ended = held.trip < trip;
+                    var items = new HashMap<>(ended ? pouch.settled() : pouch.pending());
+                    items.merge(award, 1L, Math::addExact);
+                    pouch = new Pouch(player, Math.incrementExact(pouch.revision()),
+                            ended ? pouch.pending() : items, ended ? items : pouch.settled(), discovered);
+                }
+            }
+            case Deliver() -> {
+                var paid = deliver(pouch,player,pouch.revision());
+                credits = Math.addExact(credits,paid.credits());
+                memory = memory.plus(paid.memory());
+                pouch = paid.next();
+                trip = Math.incrementExact(trip);
             }
             case Finish(Outcome outcome) -> {
                 boolean hasReservation = unresolved.values().stream().anyMatch(r ->
@@ -306,7 +324,13 @@ final class WorldLedger {
             keys(player, box).forEach(key -> aliases.put(key, ticket));
             unresolved.put(ticket, receipt);
         } else if (order.action instanceof Confirm(UUID ref)) {
-            unresolved.remove(new Ticket(player, ref));
+            var reservation = new Ticket(player,ref);
+            unresolved.remove(reservation);
+            deferredPayments.remove(reservation);
+        } else if (order.action instanceof Deliver) {
+            unresolved.forEach((key,held)->{
+                if (key.player.equals(player) && held.trip==old.trip) deferredPayments.add(key);
+            });
         }
         if (firstUse!=null) history.put(firstUse.shop.version(),firstUse);
         if (order.action instanceof Dispatch) crates.remove(player);

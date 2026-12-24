@@ -169,7 +169,7 @@ def compile_jar(stage, java, cp):
     for test, params in [("BundledCatalogTest", []), ("TradeRulesTest", [DATA / "membership.tsv"]),
                          ("FindRulesTest", [DATA]), ("LedgerTest", []), ("LedgerAudit", []), ("MarketTest", []),
                          ("InterfaceTest", []), ("ShopViewTest", []), ("ShopLinkTest", []),
-                         ("SupplyPricesTest", []), ("SupplyMarketTest", []), ("SupplyDeliveryTest", [])]:
+                         ("SupplyPricesTest", []), ("SupplyMarketTest", []), ("SupplyDeliveryTest", []), ("DeliverTest", [])]:
         subprocess.run([java, "-Dstdout.encoding=UTF-8", "-ea", "-cp", jar.name + os.pathsep + "tests",
                         "greytrade." + test, *params], cwd=stage, check=True)
     return jar
@@ -182,14 +182,20 @@ def main():
     parser.add_argument("--tech", action="store_true", help="单独诊断 TaCZ Tweaks 配件和交易恢复")
     parser.add_argument("--north", action="store_true", help="只运行北方交易与重启检查")
     parser.add_argument("--equipment", action="store_true", help="隔离核验九件扩展装备")
+    parser.add_argument("--delivery", action="store_true", help="单独核对交货即到账、旧版货单与阵亡回收")
     parser.add_argument("--probe", action="store_true", help="隔离对照 Lootr 原物和首开记录")
     parser.add_argument("--smoke", action="store_true", help="使用临时空世界验证加载与只读命令")
     opts = parser.parse_args()
     DEV.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=DEV, prefix="build-") as folder:
         stage = Path(folder)
-        java, cp = prepare(opts.server, opts.runtime, stage, opts.smoke or opts.probe or opts.equipment or opts.north or opts.tech)
+        java, cp = prepare(opts.server, opts.runtime, stage, opts.smoke or opts.probe or opts.equipment or opts.north or opts.tech or opts.delivery)
         jar = compile_jar(stage, java, cp)
+        if opts.delivery:
+            from probe import compare
+            require(not (opts.probe or opts.smoke or opts.equipment or opts.north or opts.tech), "交货专项使用独立实例")
+            compare(stage, java, cp, jar, opts.server, delivery_only=True)
+            return
         if opts.tech:
             from probe import compare
             require(not (opts.probe or opts.smoke or opts.equipment or opts.north), "泰克诊断使用独立实例")

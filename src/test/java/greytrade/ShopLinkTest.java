@@ -155,6 +155,60 @@ public final class ShopLinkTest {
     private static Page hello(SupplyPrices prices) {
         return new Page("hello",Long.toString(prices.version()),prices.wire(),List.of(),"",0);
     }
+    private static Page page(long money,long pending,List<String> labels) {
+        return new Page("page",money+" G · 紫 1 金 2 红 3 证 1 待撤 "+pending+" G",
+            "主世界 出生点 · 停留 5 秒 · 铁 0 钻 0",labels,"",1);
+    }
+    private void deliveryPush(){
+        var item=trip.keySet().iterator().next();
+        var label=rows.stream().filter(r->r.tab().equals("待撤") && r.key().equals(item.id())).findFirst().orElseThrow().label();
+        long n=trip.get(item),value=n*item.credits();
+        Page before=page(4000,value,List.of(label)),after=page(4000+value,0,List.of());
+        var done=Page.note("delivery","交货完成 · +"+value+" G");
+        var accepted=Page.note("result","已受理交货，请查看行程提示");
+        for(int order=0;order<3;order++){
+            var calls=new ArrayList<String>();
+            var client=new ShopLink((tag,body)->{id=tag;calls.add(body);},new ShopLink.Pacer(()->now));
+            client.trip.put(item.id(),n);
+            client.sell.put(item.id(),7L);
+            client.deliver();
+            assert calls.getFirst().startsWith("page|待撤|");
+            client.accept(id,before);
+            now+=125;client.tick();
+            assert calls.getLast().equals("deliver");
+            if(order==0)client.accept(0,done);
+            client.accept(id,accepted);
+            assert client.dialog==null && !client.busy;
+            if(order==1){
+                now+=125;client.quote("供货",Market.PERMIT);
+                var permit=rows.stream().filter(r->r.key().equals(Market.PERMIT)).findFirst().orElseThrow();
+                client.accept(id,page(4000,value,List.of(permit.label())));
+                now+=125;client.tick();
+                assert calls.getLast().equals("view|0");
+                client.accept(0,done);
+                client.accept(id,new Page("view",permit.label(),"变动 -300 G · 紫 0 金 0 红 0 证 1\n"+Market.PERMIT+"\n"+permit.info(),List.of(),UUID.randomUUID().toString(),0));
+                now+=125;client.tick();
+                assert client.dialog.type().equals("view") && calls.size()==4;
+                client.dismiss();
+            }
+            if(order==2)client.accept(0,Page.note("delivery","交货中断，货物保留"));
+            now+=125;client.tick();
+            assert calls.getLast().startsWith("page|待撤|");
+            client.accept(id,order==2?before:after);
+            assert client.dialog==null && !client.delivering() && !client.syncing;
+            assert client.balance==(order==2?4000:4000+value);
+            assert client.trip.isEmpty()==(order!=2) && client.sell.equals(Map.of(item.id(),7L));
+            assert client.log.size()==1 && calls.stream().filter("deliver"::equals).count()==1;
+            assert calls.stream().noneMatch(c->c.startsWith("confirm|")||c.startsWith("page|回收|"));
+            int count=calls.size();now+=8000;client.tick();
+            assert calls.size()==count;
+        }
+        var calls=new ArrayList<String>();
+        var changed=new ShopLink((tag,body)->{id=tag;calls.add(body);},new ShopLink.Pacer(()->now));
+        changed.trip.put(item.id(),n+1);
+        changed.deliver();changed.accept(id,before);now+=125;changed.tick();
+        assert changed.trip.get(item.id())==n && changed.dialog.type().equals("info") && calls.size()==1;
+    }
     private void supply() throws Exception {
         var base=SupplyPrices.defaults(data);
         var a=ShopCatalog.sync(hello(base));
@@ -295,6 +349,7 @@ public final class ShopLinkTest {
     }
     public static void main(String[] args) throws Exception {
         new ShopLinkTest().check();
+        new ShopLinkTest().deliveryPush();
         new ShopLinkTest().supply();
         new ShopLinkTest().deliveries();
         System.out.println("三店货单、会员、同步调价、枪械支付、三种空投、分批领取及迟到回执检查通过");
