@@ -4,7 +4,7 @@ import java.util.*;
 import static greytrade.ShopCatalog.Payment.*;
 import static greytrade.Counter.*;
 
-/** 按 v11 分页和连接内行号模拟延迟回复，不需要游戏或网络。 */
+/** 按 v12 分页和连接内行号模拟延迟回复，不需要游戏或网络。 */
 public final class ShopLinkTest {
     private long now=1000,last=-1000,id;
     private String body;

@@ -14,6 +14,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerContainerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import static greytrade.FindRules.*;
@@ -48,30 +49,47 @@ public final class Trips {
         var bus = NeoForge.EVENT_BUS;
         bus.addListener((ServerTickEvent.Post e) -> {
             if (e.getServer() != server) return;
+            Openings.tick();
             DropService.tick(server);
             if (server.getTickCount()%20==0) {
                 for (var p : server.getPlayerList().getPlayers())
                     if (p.containerMenu==p.inventoryMenu && online(p)) refill(p);
             }
         });
+        bus.addListener((PlayerContainerEvent.Close e) -> {
+            if (e.getEntity() instanceof ServerPlayer p && online(p)) Openings.close(p, e.getContainer());
+        });
         bus.addListener((PlayerEvent.Clone e) -> {
             if (e.getEntity() instanceof ServerPlayer p && e.getOriginal() instanceof ServerPlayer old) {
+                Openings.detach(old);
                 DropService.remove(old);
                 p.getPersistentData().putLong(COOLDOWN, old.getPersistentData().getLong(COOLDOWN));
             }
         });
         bus.addListener((PlayerEvent.PlayerLoggedOutEvent e) -> {
             if (e.getEntity() instanceof ServerPlayer p) {
+                Openings.detach(p);
                 Checkout.forget(p.getUUID());
                 DropService.remove(p);
             }
         });
         bus.addListener((PlayerEvent.PlayerChangedDimensionEvent e) -> {
-            if (e.getEntity() instanceof ServerPlayer p) DropService.remove(p);
+            if (e.getEntity() instanceof ServerPlayer p) {
+                Openings.detach(p);
+                DropService.remove(p);
+                if (online(p)) refill(p);
+            }
+        });
+        bus.addListener((PlayerEvent.PlayerRespawnEvent e) -> {
+            if (e.getEntity() instanceof ServerPlayer p && online(p)) {
+                Openings.detach(p);
+                refill(p);
+            }
         });
         bus.addListener((PlayerEvent.PlayerLoggedInEvent e) -> {
             if (e.getEntity() instanceof ServerPlayer p && online(p)) {
                 Checkout.forget(p.getUUID());
+                Openings.detach(p);
                 Checkout.recover(book,p);
                 refill(p);
                 if (waiting(p)>0 && !Checkout.grantBlocked(book,p.getUUID()))

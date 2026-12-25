@@ -92,6 +92,8 @@ def compare(stage, java, cp, jar, server, *, equipment=False, north_only=False, 
                 and not errors and "127.0.0.1:" in text, str(log))
         if extra:
             require(label.upper()+"_OK" in text, str(log))
+        if label == "active":
+            require("SEARCH_OK" in text and "RED_RANGE_OK" in text, "搜寻或红色音效对照缺失")
         return [line for line in text.splitlines() if line.startswith("PROBE ")]
 
     def orders(world):
@@ -348,6 +350,7 @@ def verify_delivery(stage, launch, orders, control, omit_confirmation):
         require(contents(grant[4]) == bags[player], "首开前的背包不符")
         check_pair((grant, done), "grant", player, Counter([item]))
         bags[player][item] += 1
+    print("首开预记、到时揭晓、搜寻中原物取放、提前关箱、断线补发、复开防重与红色近场发包通过")
     require(launch("active", "restart", restart=True) == control[3:5], "重启后原物变化")
     require(records("active") == rows, "重启后账本变化")
     shutil.copytree(stage / "active", stage / "transfer")

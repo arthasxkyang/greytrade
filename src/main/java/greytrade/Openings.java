@@ -14,6 +14,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
@@ -34,6 +35,11 @@ public final class Openings {
     private static WorldLedger ledger;
     private static Catalog catalog;
     private static final Set<String> warned = new HashSet<>();
+    // 首开预记已固定归属与结果。确认前，补发、待入包清单和图鉴都读不到这一件。
+    private enum Completion { REVEAL, CLOSE, DETACH }
+    private record Search(ServerPlayer player, ChestMenu menu, UUID request, BlockPos pos, long due) {}
+    private static final Map<UUID,Search> searches = new HashMap<>();
+    private static long ticks;
     private final ServerPlayer player;
     private final ServerboundUseItemOnPacket packet;
     private final BlockPos pos;
@@ -52,6 +58,8 @@ public final class Openings {
     static void stop() {
         CURRENT.remove();
         warned.clear();
+        searches.clear();
+        ticks = 0;
         server = null;
         ledger = null;
         catalog = null;
@@ -75,6 +83,8 @@ public final class Openings {
                     || p.gameMode.getGameModeForPlayer() != GameType.SURVIVAL || !p.isAlive()
                     || server.getPlayerList().getPlayer(p.getUUID()) != p
                     || p.containerMenu != p.inventoryMenu || LootrAPI.isFakePlayer(p)) return;
+            // 即使另一个模组直接替换了菜单，同一刻的下一次交互也要先结束上一箱。
+            finish(searches.get(p.getUUID()), Completion.REVEAL);
             var use = new Openings(p, packet);
             if (p.canInteractWithBlock(use.pos, 0) && p.serverLevel().isLoaded(use.pos))
                 CURRENT.set(use);
@@ -194,9 +204,61 @@ public final class Openings {
         var box = new Box(DIMENSION, ids, positions, source, RANDOM.nextInt(PPM));
         UUID request = UUID.randomUUID();
         var held = ledger.submit(new Order(id, request, ledger.state(id).account().revision(), new Reserve(box, true)));
-        ledger.submit(new Order(id, UUID.randomUUID(), held.after().revision(), new Confirm(request)));
-        Checkout.grant(ledger,player);
-        boolean waiting=ledger.state(id).pouch().waiting().containsKey(held.award());
-        Channel.award(player,held.award(),waiting);
+        var search = new Search(player, menu, request, pos, ticks + Reveal.ticks(held.award().color()));
+        searches.put(id, search);
+        try {
+            Channel.search(player, request, menu.containerId, held.award());
+        } catch (RuntimeException e) {
+            LogUtils.getLogger().warn("归航贸易搜索提示发送失败，仍按时发放", e);
+        }
+    }
+
+    static void tick() {
+        ++ticks;
+        if (searches.isEmpty()) return;
+        for (var search : List.copyOf(searches.values())) {
+            var p = search.player;
+            if (!Trips.survival(p) || p.serverLevel() != server.overworld()) finish(search, Completion.DETACH);
+            else if (ticks >= search.due || p.containerMenu != search.menu) finish(search, Completion.REVEAL);
+        }
+    }
+
+    static void close(ServerPlayer p, AbstractContainerMenu menu) {
+        var search = searches.get(p.getUUID());
+        if (search != null && p == search.player && menu == search.menu) finish(search, Completion.CLOSE);
+    }
+
+    // 切换玩家实体或离线时只确认归属，不向将要废弃的背包写入物品。
+    static void detach(ServerPlayer p) {
+        if (server == null || p.getServer() != server || !server.isSameThread()) return;
+        var search = searches.get(p.getUUID());
+        if (search != null && (search.player == p || Trips.online(p))) finish(search, Completion.DETACH);
+    }
+
+    private static void finish(Search search, Completion completion) {
+        if (search == null) return;
+        var p = search.player;
+        var id = p.getUUID();
+        // 关箱和到期可能在同一刻发生。先移除任务，后续回调也不能再次确认。
+        if (!searches.remove(id, search)) return;
+        Find item;
+        try {
+            var order = new Order(id, UUID.randomUUID(), ledger.state(id).account().revision(),
+                    new Confirm(search.request));
+            item = ledger.submit(order).award();
+        } catch (IOException | RuntimeException e) {
+            LogUtils.getLogger().error("归航贸易首开确认失败，保留预记供重启核对", e);
+            return;
+        }
+        if (completion == Completion.DETACH || !Trips.survival(p) || p.serverLevel() != server.overworld()) return;
+        try {
+            int added = Checkout.grant(ledger, p);
+            // NeoForge 关箱回调在背包接收旧菜单状态后、切回背包菜单前触发。
+            if (completion == Completion.CLOSE && added > 0) p.inventoryMenu.broadcastChanges();
+            boolean waiting = ledger.state(id).pouch().waiting().containsKey(item);
+            Channel.award(p, search.request, search.menu.containerId, item, waiting, search.pos);
+        } catch (RuntimeException e) {
+            LogUtils.getLogger().warn("归航贸易搜获物已确认，入包与提示状态请核对背包和货单", e);
+        }
     }
 }

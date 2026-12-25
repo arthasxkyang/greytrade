@@ -17,6 +17,7 @@ import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket;
 import net.minecraft.network.protocol.game.ClientboundTeleportEntityPacket;
 import net.minecraft.network.protocol.game.ClientboundRemoveEntitiesPacket;
+import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.resources.*;
 import net.minecraft.server.*;
 import net.minecraft.server.level.*;
@@ -39,6 +40,7 @@ public class Probe {
         });
     }
 
+    private static final List<Integer> redListeners=new ArrayList<>();
     private static final Map<Class<?>,Integer> flightPackets=new HashMap<>();
     private static final Map<Integer,Set<Integer>> displays=new HashMap<>();
     // 箱体第一件是桶身，位置 Y 即箱底。只读取发给买家的实体包，避免从账本反推画面。
@@ -76,6 +78,12 @@ public class Probe {
             @Override public boolean isAcceptingMessages() { return true; }
             @Override public void send(net.minecraft.network.protocol.Packet<?> packet) {
                 if ("flight".equals(System.getProperty("northern"))) record(id,packet);
+                if (packet instanceof ClientboundSoundPacket sound
+                        && sound.getSound().value().getLocation().toString().equals("greytrade:reveal_red")) {
+                    if (sound.getSource()!=net.minecraft.sounds.SoundSource.PLAYERS)
+                        throw new AssertionError("红色搜获未使用玩家音量通道");
+                    redListeners.add(id);
+                }
             }
         };
         var field = PlayerList.class.getDeclaredField("playersByUUID");
@@ -92,7 +100,7 @@ public class Probe {
         be.setLootTable(ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.parse(table)), 12345L);
     }
 
-    static void click(ServerPlayer p, BlockPos pos) {
+    static ChestMenu open(ServerPlayer p, BlockPos pos) {
         p.setPos(pos.getX() + .5, pos.getY(), pos.getZ() + 2);
         var hit = new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false);
         p.connection.handleUseItemOn(new ServerboundUseItemOnPacket(InteractionHand.MAIN_HAND, hit, 1));
@@ -102,6 +110,11 @@ public class Probe {
         for (int i = 0; i < c.getContainerSize(); ++i)
             slots.add(c.getItem(i).isEmpty() ? "-" : c.getItem(i).save(p.registryAccess()).toString());
         System.out.println("PROBE " + pos + " " + p.getScoreboardName() + " " + slots);
+        return menu;
+    }
+
+    static void click(ServerPlayer p, BlockPos pos) {
+        open(p,pos);
         p.closeContainer();
     }
 
@@ -147,11 +160,12 @@ public class Probe {
             send("hello|8|4","error");
             send("hello|9","error");
             send("hello|10","error");
-            var hello=send("hello|11","hello");
+            send("hello|11","error");
+            var hello=send("hello|12","hello");
             if (!hello.title().equals(System.getProperty("supplyVersion"))
                     || !hello.text().equals(java.nio.file.Files.readString(java.nio.file.Path.of("supply.tsv"))))
                 throw new AssertionError("价格表同步内容或版本不一致");
-            send("hello|11","error");
+            send("hello|12","error");
         }
 
         Reply send(String body,String expected) throws Exception {
@@ -244,23 +258,105 @@ public class Probe {
         if (grant(p)!=0) throw new AssertionError("回收后重复发放");
     }
 
+    // 合成连接只在 UUID 索引里。广播及按在线列表轮询的测试临时加入，结束后移除。
+    @SuppressWarnings("unchecked")
+    private static List<ServerPlayer> onlinePlayers(MinecraftServer server) throws Exception {
+        var field=PlayerList.class.getDeclaredField("players");
+        field.setAccessible(true);
+        return (List<ServerPlayer>)field.get(server.getPlayerList());
+    }
+
+    private static void proximity(ServerPlayer owner,BlockPos pos) throws Exception {
+        var server=owner.getServer();
+        var near=player(server,9);
+        var far=player(server,10);
+        var other=player(server,11);
+        near.setPos(pos.getCenter().add(15.5,0,0));
+        far.setPos(pos.getCenter().add(16.5,0,0));
+        other.setServerLevel(Objects.requireNonNull(server.getLevel(Level.NETHER)));
+        other.setPos(pos.getCenter());
+        var group=List.of(owner,near,far,other);
+        var listeners=onlinePlayers(server);
+        var find=Class.forName("greytrade.FindRules$Find");
+        var constructor=find.getConstructor(String.class,String.class,int.class,String.class);
+        var broadcast=Class.forName("greytrade.Channel").getDeclaredMethod("broadcastRed",ServerPlayer.class,BlockPos.class,find);
+        broadcast.setAccessible(true);
+        listeners.addAll(group);
+        try {
+            for (String row:java.nio.file.Files.readAllLines(java.nio.file.Path.of("finds.tsv"))) {
+                if (row.startsWith("id\t")) continue;
+                var entry=row.split("\t");
+                redListeners.clear();
+                broadcast.invoke(null,owner,pos,constructor.newInstance(entry[0],"0.4",Integer.parseInt(entry[1]),entry[2]));
+                if (!redListeners.equals(entry[2].equals("红")?List.of(9):List.of()))
+                    throw new AssertionError("红色搜获广播范围异常 "+entry[0]+" "+redListeners);
+            }
+        } finally { listeners.removeAll(group); }
+        System.out.println("RED_RANGE_OK");
+    }
+
+    private static void search(MinecraftServer server,ServerPlayer p,BlockPos pos) throws Exception {
+        var menu=open(p,pos);
+        var log=server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve("greytrade/orders.tsv");
+        var snapshot=java.nio.file.Files.readAllLines(log);
+        var row=snapshot.getLast().split("\t");
+        if (snapshot.size()!=2 || !row[3].equals("opened")) throw new AssertionError("首开未单独锁定结果");
+        var item=row[row.length-3].split(",");
+        int delay=switch(item[3]) {
+            case "灰" -> 16; case "绿" -> 20; case "蓝" -> 25;
+            case "紫" -> 32; case "金" -> 40; case "红" -> 48;
+            default -> throw new AssertionError("未知品质");
+        };
+        var wire=new Wire(p,SELL_PAGE);
+        // 图鉴搜索是子串匹配，例如 cipher 还会命中 cipher_radio。按图鉴目录取精确的一页。
+        var entries=java.nio.file.Files.readAllLines(java.nio.file.Path.of("finds.tsv")).stream()
+                .skip(1).map(line->line.split("\t")[0]).toList();
+        String album="page|图鉴|"+entries.indexOf(item[0])+"|1|0|";
+        // 搜寻期间实际拿起、放回原箱的一格，逐格对照仍以未安装模组的结果为准。
+        int slot=0;
+        while (slot<menu.getContainer().getContainerSize() && !menu.getSlot(slot).hasItem()) slot++;
+        if (slot==menu.getContainer().getContainerSize()) throw new AssertionError("原箱取物样本为空");
+        var original=menu.getSlot(slot).getItem().copy();
+        menu.clicked(slot,0,net.minecraft.world.inventory.ClickType.PICKUP,p);
+        if (!ItemStack.matches(original,menu.getCarried())) throw new AssertionError("搜寻期间无法取物");
+        menu.clicked(slot,0,net.minecraft.world.inventory.ClickType.PICKUP,p);
+        if (!menu.getCarried().isEmpty() || !ItemStack.matches(original,menu.getSlot(slot).getItem()))
+            throw new AssertionError("搜寻期间原物未放回");
+        ticks(server,delay-1);
+        if (!snapshot.equals(java.nio.file.Files.readAllLines(log)) || grant(p)!=0
+                || !wire.send(album,"page").labels().equals(List.of("未发现 · "+item[3]))
+                || !wire.send(SELL_PAGE,"page").text().contains("待入包 0 件"))
+            throw new AssertionError("揭晓前已可查到物品或提前发放");
+        bag(p,0);
+        ticks(server,1);
+        bag(p,1);
+        var known=wire.send(album,"page").labels();
+        if (p.containerMenu!=menu || !itemKey(p.getInventory().items.getFirst()).equals(item[0])
+                || known.size()!=1 || !known.getFirst().toString().startsWith(item[3]+" · "))
+            throw new AssertionError("揭晓未按预记发放或图鉴未更新");
+        p.closeContainer();
+        ticks(server,49);
+        bag(p,1);
+        System.out.println("SEARCH_OK "+item[3]+" "+delay);
+    }
+
     private static void fullBag(MinecraftServer server) throws Exception {
         var p=player(server,8);
         var slots=p.getInventory().items;
         for (int i=0;i<36;i++) slots.set(i,new ItemStack(Items.STONE,64));
         var pos=new BlockPos(101,80,100);
         place(server.overworld(),pos,"chest","minecraft:chests/simple_dungeon");
-        click(p,pos);
+        open(p,pos);
+        ticks(server,48);
+        if (!new Wire(p,SELL_PAGE).send(SELL_PAGE,"page").text().contains("待入包 1 件"))
+            throw new AssertionError("满包搜获未保留");
+        p.closeContainer();
         click(p,pos);
         if (grant(p)!=0 || slots.stream().anyMatch(s->!s.is(Items.STONE) || s.getCount()!=64))
             throw new AssertionError("满包覆盖物品");
         cmd(p," deliver",0);
         slots.set(35,ItemStack.EMPTY);
-        // 合成连接通常只在 UUID 索引里。将它临时放进在线列表，验证关箱后的自动补发。
-        var field=PlayerList.class.getDeclaredField("players");
-        field.setAccessible(true);
-        @SuppressWarnings("unchecked")
-        var online=(List<ServerPlayer>)field.get(server.getPlayerList());
+        var online=onlinePlayers(server);
         online.add(p);
         try {
             p.inventoryMenu.setCarried(new ItemStack(Items.STONE));
@@ -933,10 +1029,24 @@ public class Probe {
             System.out.println("PROBE_RESTART");
             return;
         }
+        boolean physical=Boolean.getBoolean("physical");
         place(level, pos, "chest", dungeon);
-        click(a, pos);
-        click(a, pos);
-        click(b, pos);
+        if (physical) search(server,a,pos);
+        else click(a,pos);
+        click(a,pos);
+        if (physical) {
+            bag(a,1);
+            open(b,pos);
+            ticks(server,1);
+            NeoForge.EVENT_BUS.post(new PlayerEvent.PlayerLoggedOutEvent(b));
+            bag(b,0);
+            b.closeContainer();
+            b=player(server,2);
+            login(b);
+            bag(b,1);
+            ticks(server,49);
+            bag(b,1);
+        } else click(b,pos);
         place(level, pos, "chest", dungeon);
         click(a, pos);
         String[] tables = {"philipsruins:chest/ancient_ruins_loot", "nova_structures:chests/dungeon_2",
@@ -946,6 +1056,7 @@ public class Probe {
             var next = pos.east(3 * (i + 1));
             place(level, next, i == 2 ? "barrel" : i == 3 ? "trapped_chest" : "chest", tables[i]);
             click(a, next);
+            if (physical && i<5) bag(a,i+2);
         }
         var left = pos.east(30);
         var right = left.east();
@@ -978,7 +1089,8 @@ public class Probe {
         fake.setPos(automatic.getCenter());
         level.getBlockState(automatic).useWithoutItem(level, fake,
                 new BlockHitResult(automatic.getCenter(), Direction.UP, automatic, false));
-        if (Boolean.getBoolean("physical")) {
+        if (physical) {
+            ticks(server,49);
             bag(a,8);
             bag(b,1);
             var keys=new HashSet<String>();
@@ -991,6 +1103,7 @@ public class Probe {
                     throw new AssertionError("搜获物注册或堆叠上限异常 "+key);
             }
             if (keys.size()!=36) throw new AssertionError("搜获物类型不足");
+            proximity(a,excluded);
             System.out.println("ACTIVE_OK");
         }
         System.out.println("PROBE_DONE");

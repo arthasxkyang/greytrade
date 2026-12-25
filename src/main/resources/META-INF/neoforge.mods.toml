@@ -4,7 +4,7 @@ license = "All Rights Reserved"
 
 [[mods]]
 modId = "greytrade"
-version = "0.6.0-preview.1"
+version = "0.6.0-preview.2"
 displayName = "归航贸易"
 description = '''新蒸程的实物搜获与三店交易。探索箱桶收集搜获物，脱战后随地回收，支持材料混付与公开空投。'''
 

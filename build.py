@@ -169,6 +169,7 @@ def compile_jar(stage, java, cp):
     for test, params in [("BundledCatalogTest", []), ("TradeRulesTest", [DATA / "membership.tsv"]),
                          ("FindRulesTest", [DATA]), ("LedgerTest", []), ("LedgerAudit", []), ("MarketTest", []),
                          ("InterfaceTest", []), ("ShopViewTest", []), ("ShopLinkTest", []),
+                         ("RevealTest", []), ("RevealLayoutTest", []),
                          ("SupplyPricesTest", []), ("SupplyMarketTest", []), ("SupplyDeliveryTest", []), ("DeliverTest", [])]:
         subprocess.run([java, "-Dstdout.encoding=UTF-8", "-ea", "-cp", jar.name + os.pathsep + "tests",
                         "greytrade." + test, *params], cwd=stage, check=True)
