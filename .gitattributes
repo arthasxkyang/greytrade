@@ -2,3 +2,4 @@
 *.csv text eol=crlf
 *.tsv text eol=lf
 *.png binary
+*.ogg binary
