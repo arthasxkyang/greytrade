@@ -152,11 +152,86 @@ public final class DeliverTest {
         catch (ArithmeticException expected) { assert overflow.pending().containsValue(Long.MAX_VALUE); }
     }
 
+    private static String slots(String... entries) {
+        var slots = new ArrayList<>(Arrays.asList(entries));
+        while (slots.size()<36) slots.add("-");
+        return String.join(",",slots);
+    }
+
+    private static void physical(Catalog catalog) throws Exception {
+        var path=Files.createDirectory(Path.of("physical"));
+        var book=new WorldLedger(path,catalog);
+        var spindle=find(catalog,"spindle");
+        var radio=find(catalog,"recorder");
+        String a=spindle.id()+"=", b=radio.id()+"=";
+        String tag="!"+spindle.id()+"~"+"a".repeat(64)+"=";
+        String empty=slots(), one=slots(a+1), two=slots(a+2);
+        open(book,catalog,"spindle");
+        book.submit(make(book,OWNER,new Finish(Outcome.DIED)));
+        open(book,catalog,"spindle");
+        assert book.state(OWNER).pouch().waiting().equals(Map.of(spindle,2L));
+        for (var bad : List.of(
+                new FindTransfer(true,empty,empty),
+                new FindTransfer(true,empty,slots(a+3)),
+                new FindTransfer(true,empty,slots(tag+1)),
+                new FindTransfer(true,one,slots(b+2)),
+                new FindTransfer(false,slots("minecraft:diamond=1"),empty),
+                new FindTransfer(false,slots("greytrade:find/unknown=1"),empty),
+                new FindTransfer(false,slots(a+65),empty),
+                new FindTransfer(false,slots(a+1,b+1),slots("-",b+2)),
+                new FindTransfer(false,slots(tag+2),one),
+                new FindTransfer(false,one,two),
+                new FindTransfer(false,one,"-"))) {
+            reject(()->book.submit(make(book,OWNER,bad)));
+        }
+        var grant=make(book,OWNER,new FindTransfer(true,empty,one));
+        book.submit(grant);
+        reject(()->book.submit(make(book,OWNER,new FindTransfer(true,empty,two))));
+        book.submit(make(book,OWNER,new Market.Resolve(grant.request(),Market.Result.CANCEL)));
+        assert book.state(OWNER).pouch().waiting().equals(Map.of(spindle,2L));
+        for (var action : List.of(new FindTransfer(true,empty,one),new FindTransfer(true,one,two))) {
+            var order=make(book,OWNER,action);
+            book.submit(order);
+            var resolve=make(book,OWNER,new Market.Resolve(order.request(),Market.Result.COMMIT));
+            var receipt=book.submit(resolve);
+            assert book.submit(resolve).equals(receipt);
+            assert receipt.after().credits()==0;
+            assert book.state(OWNER).pouch().pending().isEmpty();
+        }
+        assert book.state(OWNER).pouch().waiting().isEmpty();
+        reject(()->book.submit(make(book,OWNER,new FindTransfer(true,empty,one))));
+
+        // 受赠者不必先点亮图鉴。部分回收改名栈，保留剩余组件和其他槽位。
+        var sale=new FindTransfer(false,slots(tag+2,b+1,a+2,"minecraft:iron_ingot=8"),
+                slots(tag+1,"-","-","minecraft:iron_ingot=8"));
+        assert sale.moved(catalog).equals(Map.of(spindle,3L,radio,1L));
+        var sell=make(book,OTHER,sale);
+        var hold=book.submit(sell);
+        assert hold.after().credits()==0 && hold.after().memory().equals(Memory.ZERO);
+        var reboot=new WorldLedger(path,catalog);
+        assert reboot.outstanding(OTHER).equals(hold);
+        var receipt=make(reboot,OTHER,new Market.Resolve(sell.request(),Market.Result.COMMIT));
+        var done=reboot.submit(receipt);
+        assert done.after().credits()==608 && done.after().memory().equals(new Memory(3,1,0));
+        assert reboot.state(OTHER).pouch().discovered().isEmpty();
+        assert reboot.submit(receipt).equals(done) && reboot.submit(sell).equals(hold);
+        reject(()->reboot.submit(make(reboot,OTHER,receipt.action())));
+        var conflict=make(reboot,OTHER,new FindTransfer(false,one,empty));
+        reboot.submit(conflict);
+        reboot.submit(make(reboot,OTHER,new Market.Resolve(conflict.request(),Market.Result.CONFLICT)));
+        var finalBook=new WorldLedger(path,catalog);
+        assert finalBook.outstanding(OTHER).order().equals(conflict);
+        assert finalBook.state(OTHER).account().credits()==608;
+        assert finalBook.state(OWNER).pouch().waiting().isEmpty();
+        System.out.println("实物跨档补发、超领拒绝、改名与转赠、回收扣减、重启防重和冲突隔离通过");
+    }
+
     public static void main(String[] args) throws Exception {
         var catalog=BundledCatalog.load().loot();
         oldStock(catalog);
         late(catalog);
         atomic(catalog);
+        physical(catalog);
         System.out.println("交货一次入账、同名旧货隔离、阵亡及旧版重放、跨趟补确认、并发重试和写入中断通过");
     }
 }

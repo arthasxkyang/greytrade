@@ -142,6 +142,7 @@ final class ShopPainter {
     }
     void product(Item i,int x,int y,int w,int h) {
         if(i.tab().equals("图鉴")){
+            if(models.draw(g,i.id(),x,y,w,h))return;
             int side=Math.min(w,h),idx=0;
             for(int n=0;n<SALVAGE.size();n++)if(SALVAGE.get(n).contains(i.id().substring(i.id().lastIndexOf('/')+1)))idx=n;
             image("salvage",x+(w-side)/2,y+(h-side)/2,side,side,idx%4,idx/4,1,1,4,4,WHITE);

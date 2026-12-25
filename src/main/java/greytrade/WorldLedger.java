@@ -19,7 +19,7 @@ final class WorldLedger {
         }
     }
     sealed interface Action permits Reserve, Confirm, Finish, Deliver, Sell, Dispatch, Land, Recall, Expire, InventoryChange, Market.Resolve {}
-    sealed interface InventoryChange extends Action permits Market.Trade, PickupAction {
+    sealed interface InventoryChange extends Action permits Market.Trade, PickupAction, FindTransfer {
         String before();
         String after();
     }
@@ -202,7 +202,8 @@ final class WorldLedger {
     }
 
     synchronized State state(UUID player) {
-        return players.getOrDefault(player, new State(Account.initial(player), Pouch.empty(player), 1));
+        State current=players.get(player);
+        return current==null ? new State(Account.initial(player), Pouch.empty(player), 1) : current;
     }
 
     synchronized Map<Ticket, Receipt> pending() { return Map.copyOf(unresolved); }
@@ -355,6 +356,18 @@ final class WorldLedger {
                 flight.remainder(claim);
                 save=true;
             }
+            case FindTransfer transfer -> {
+                check(!orders.containsKey(player) && a.revision()<Long.MAX_VALUE-1);
+                var moved = transfer.moved(catalog);
+                // 写入玩家档前先验证余量及金额，实际扣减或付款只在存档确认后执行。
+                if (transfer.grant()) pouch.granted(moved);
+                else {
+                    var sale = payout(pouch,moved);
+                    Math.addExact(credits,sale.credits());
+                    memory.plus(sale.memory());
+                }
+                save=true;
+            }
             case Market.Trade t -> {
                 check(!orders.containsKey(player));
                 long version = t.intent().price();
@@ -373,7 +386,17 @@ final class WorldLedger {
             case Market.Resolve(UUID ref, Market.Result result) -> {
                 var held = orders.get(player);
                 check(held!=null && held.order.request.equals(ref) && !results.containsKey(new Ticket(player,ref)));
-                if (held.order.action instanceof PickupAction claim) {
+                if (held.order.action instanceof FindTransfer transfer) {
+                    if (result==Market.Result.COMMIT) {
+                        var moved = transfer.moved(catalog);
+                        if (transfer.grant()) pouch = pouch.granted(moved);
+                        else {
+                            var sale = payout(pouch,moved);
+                            credits = Math.addExact(credits,sale.credits());
+                            memory = memory.plus(sale.memory());
+                        }
+                    }
+                } else if (held.order.action instanceof PickupAction claim) {
                     owner=claim.buyer(player);
                     flight=flights.get(owner);
                     var key=new Ticket(player,ref);

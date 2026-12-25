@@ -3,113 +3,90 @@ package greytrade;
 import com.mojang.brigadier.arguments.LongArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.logging.LogUtils;
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.util.*;
 import net.minecraft.commands.Commands;
-import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.GameType;
-import net.minecraft.world.level.storage.LevelResource;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
-import static greytrade.WorldLedger.*;
 import static greytrade.FindRules.*;
 
 public final class Trips {
-    private record Zone(String name, int x, int y, int z) {
-        double distance(ServerPlayer p) { return Math.hypot(p.getX()-x-.5, p.getZ()-z-.5); }
-        boolean contains(ServerPlayer p) { return p.serverLevel().getWorldBorder().isWithinBounds(new BlockPos(x,y,z)) && distance(p) <= 12 && Math.abs(p.getY()-y) <= 5; }
-    }
-    private static final List<Zone> MAP = List.of(new Zone("出生点",209,69,76),
-            new Zone("聚落一",110,72,87), new Zone("聚落二",841,128,646),
-            new Zone("聚落三",219,110,-827), new Zone("聚落四",-889,66,228),
-            new Zone("聚落五",87,80,1260), new Zone("聚落六",-1927,148,280));
-    private record Reading(ServerPlayer player, Zone zone, long revision, long end) {}
-    private static final Map<UUID,Reading> active = new HashMap<>();
-    private static List<Zone> zones = List.of();
     static WorldLedger book;
     private static MinecraftServer server;
-    private static long ticks;
     private static final String COOLDOWN = "greytradeCombatUntil";
 
-    static void start(MinecraftServer owner, WorldLedger ledger) throws IOException {
-        var config = owner.getWorldPath(LevelResource.ROOT).resolve("greytrade-mode.txt");
-        var level = owner.overworld();
-        String mode = Files.exists(config) ? Files.readString(config).strip() : "auto";
-        boolean mapped = switch (mode) {
-            case "auto" -> level.getSharedSpawnPos().equals(new BlockPos(209,73,79));
-            case "r2000" -> true;
-            case "direct" -> false;
-            default -> throw new IOException("未知交货模式");
-        };
-        zones = mapped ? MAP.stream().filter(z -> level.isInWorldBounds(new BlockPos(z.x,z.y,z.z))
-                && level.getWorldBorder().isWithinBounds(new BlockPos(z.x,z.y,z.z))).toList() : List.of();
-        LogUtils.getLogger().info("归航贸易交货模式 {}", modeText());
+    static void start(MinecraftServer owner, WorldLedger ledger) {
+        LogUtils.getLogger().info("归航贸易实物搜获已启用，脱战后随地回收");
         book = ledger;
         server = owner;
     }
 
-    private static String modeText() { return zones.isEmpty() ? "直接结算（主世界 /cargo deliver）" : "交货区 " + zones.size() + " 处"; }
-
     static void stop() {
+        Checkout.clear();
         DropService.clear();
         Channel.clear();
-        active.clear();
         server = null;
         book = null;
-        zones = List.of();
-        ticks = 0;
+    }
+
+    private static void refill(ServerPlayer p) {
+        var pouch = book.state(p.getUUID()).pouch();
+        if (pouch.pending().isEmpty() && pouch.settled().isEmpty()) return;
+        int count = Checkout.grant(book,p);
+        if (count>0) tell(p,"已补发 "+count+" 件搜获物到背包");
     }
 
     static void listen() {
         var bus = NeoForge.EVENT_BUS;
         bus.addListener((ServerTickEvent.Post e) -> {
             if (e.getServer() != server) return;
-            ticks++;
             DropService.tick(server);
-            for (var reading : List.copyOf(active.values())) advance(reading);
+            if (server.getTickCount()%20==0) {
+                for (var p : server.getPlayerList().getPlayers())
+                    if (p.containerMenu==p.inventoryMenu && online(p)) refill(p);
+            }
         });
         bus.addListener((PlayerEvent.Clone e) -> {
             if (e.getEntity() instanceof ServerPlayer p && e.getOriginal() instanceof ServerPlayer old) {
                 DropService.remove(old);
-                cancel(old);
                 p.getPersistentData().putLong(COOLDOWN, old.getPersistentData().getLong(COOLDOWN));
             }
         });
         bus.addListener((PlayerEvent.PlayerLoggedOutEvent e) -> {
-            if (e.getEntity() instanceof ServerPlayer p) { DropService.remove(p); cancel(p); }
+            if (e.getEntity() instanceof ServerPlayer p) {
+                Checkout.forget(p.getUUID());
+                DropService.remove(p);
+            }
         });
         bus.addListener((PlayerEvent.PlayerChangedDimensionEvent e) -> {
-            if (e.getEntity() instanceof ServerPlayer p) { DropService.remove(p); cancel(p); }
+            if (e.getEntity() instanceof ServerPlayer p) DropService.remove(p);
         });
         bus.addListener((PlayerEvent.PlayerLoggedInEvent e) -> {
-            if (e.getEntity() instanceof ServerPlayer p && online(p)) { Checkout.recover(book,p); tell(p, modeText()); }
-        });
-        bus.addListener((PlayerEvent.PlayerRespawnEvent e) -> {
-            if (e.getEntity() instanceof ServerPlayer p && online(p)) show(p);
+            if (e.getEntity() instanceof ServerPlayer p && online(p)) {
+                Checkout.forget(p.getUUID());
+                Checkout.recover(book,p);
+                refill(p);
+                if (waiting(p)>0 && !Checkout.grantBlocked(book,p.getUUID()))
+                    tell(p,"还有 "+waiting(p)+" 件搜获物待入包，腾出背包空间后自动补发。");
+            }
         });
         bus.addListener((LivingDamageEvent.Post e) -> {
             if (e.getNewDamage() <= 0) return;
             var source = e.getSource().getEntity();
-            if (e.getEntity() instanceof ServerPlayer p && online(p)) {
-                cancel(p);
-                if (source instanceof LivingEntity) combat(p);
-            }
+            if (source instanceof LivingEntity && e.getEntity() instanceof ServerPlayer p && online(p)) combat(p);
             if (source instanceof ServerPlayer p && online(p)) combat(p);
         });
     }
 
     private static void combat(ServerPlayer p) {
-        cancel(p);
         p.getPersistentData().putLong(COOLDOWN, server.overworld().getGameTime()+300);
     }
 
@@ -125,109 +102,26 @@ public final class Trips {
     static void tell(ServerPlayer p, String msg) { p.sendSystemMessage(Component.literal(msg)); }
     static String label(Find f) { return f.id().substring(f.id().lastIndexOf('/')+1)+" "+f.color()+" "+f.credits()+" G"; }
 
-    private static void deliveryNotice(ServerPlayer p,String text) {
-        if (!p.connection.isAcceptingMessages()) return;
-        try {
-            tell(p,text);
-            Channel.delivery(p,text);
-        } catch (RuntimeException e) {
-            LogUtils.getLogger().warn("交货通知未送达，请以账本为准",e);
-        }
-    }
-
-    private static void cancel(ServerPlayer p) {
-        var r = active.get(p.getUUID());
-        if (r != null && r.player==p && active.remove(p.getUUID(),r)) deliveryNotice(p,"交货中断，货物保留");
-    }
-
-    public static void death(ServerPlayer p) {
-        if (!online(p) || !p.isDeadOrDying()) return;
-        cancel(p);
-        var id = p.getUUID();
-        var state = book.state(id);
-        if (!state.pouch().pending().isEmpty() || book.pending().values().stream().anyMatch(r ->
-                r.order().player().equals(id) && r.trip()==state.trip()))
-            finish(p,state.account().revision(),Outcome.DIED);
-    }
-
-    private static int finish(ServerPlayer p, long rev, Outcome outcome) {
-        boolean deliver = outcome == Outcome.EXTRACTED;
-        Receipt r;
-        try {
-            r = book.submit(new Order(p.getUUID(), UUID.randomUUID(),rev,deliver ? new Deliver() : new Finish(outcome)));
-        } catch (IOException | RuntimeException ex) {
-            LogUtils.getLogger().error("行程结算失败",ex);
-            if (deliver) deliveryNotice(p,"交货未确认，请核对账本与余额");
-            else tell(p,"结算失败，请核对账本");
-            return 0;
-        }
-        if (deliver) {
-            var gain = r.after().memory().minus(r.before().memory());
-            var text = "交货完成 · +"+(r.after().credits()-r.before().credits())+" G";
-            if (gain.purple()>0) text += " · 紫色记忆 +"+gain.purple();
-            if (gain.gold()>0) text += " · 金色记忆 +"+gain.gold();
-            if (gain.red()>0) text += " · 红色记忆 +"+gain.red();
-            deliveryNotice(p,text);
-        } else tell(p,"行程 "+r.trip()+" 已结束，货物全价可回收 · /cargo");
-        return 1;
-    }
-
-    private static Zone nearest(ServerPlayer p) {
-        return zones.stream().min(Comparator.comparingDouble(z -> z.distance(p))).orElse(null);
+    static boolean survival(ServerPlayer p) {
+        return online(p) && p.isAlive() && p.connection.isAcceptingMessages()
+                && p.gameMode.getGameModeForPlayer()==GameType.SURVIVAL;
     }
 
     static boolean trading(ServerPlayer p) {
-        return online(p) && p.isAlive() && p.connection.isAcceptingMessages() && cooldown(p)==0
-                && p.gameMode.getGameModeForPlayer()==GameType.SURVIVAL && p.containerMenu==p.inventoryMenu
+        return survival(p) && cooldown(p)==0 && p.containerMenu==p.inventoryMenu
                 && p.inventoryMenu.getCarried().isEmpty();
     }
 
-    private static boolean ready(ServerPlayer p) {
-        return online(p) && p.connection.isAcceptingMessages() && p.isAlive() && p.serverLevel()==server.overworld()
-                && p.gameMode.getGameModeForPlayer()==GameType.SURVIVAL && cooldown(p)==0;
+    private static long waiting(ServerPlayer p) {
+        return book.state(p.getUUID()).pouch().waiting().values().stream().mapToLong(Long::longValue).sum();
     }
 
     static String route(ServerPlayer p) {
-        var z = nearest(p);
-        return (z==null ? modeText() : "主世界 "+z.name+" ("+z.x+", "+z.y+", "+z.z+") 距 "+Math.round(z.distance(p))+" 格 · 停留 5 秒")
-                +" · 冷却 "+(cooldown(p)+19)/20+" 秒";
+        return "随地回收 · 冷却 "+(cooldown(p)+19)/20+" 秒 · 待入包 "+waiting(p)+" 件";
     }
 
     static int deliver(ServerPlayer p) {
-        var result = requestDelivery(p);
-        if (result.type().equals("result")) return 1;
-        tell(p,result.text());
-        return 0;
-    }
-
-    static Counter.Page requestDelivery(ServerPlayer p) {
-        if (!ready(p)) return Counter.Page.note("error","请在主世界生存模式下脱战 15 秒后再交货。");
-        var state=book.state(p.getUUID());
-        if (state.pouch().pending().isEmpty()) return Counter.Page.note("error","本趟没有可交的货物。");
-        var z = nearest(p);
-        long rev = state.account().revision();
-        if (z==null) {
-            if (finish(p,rev,Outcome.EXTRACTED)!=1) return Counter.Page.note("error","交货未确认，请核对账本与余额。");
-            return Counter.Page.note("result","已受理交货，收益已入账。");
-        }
-        if (!z.contains(p)) return Counter.Page.note("error","请前往交货区。"+route(p));
-        if (active.putIfAbsent(p.getUUID(),new Reading(p,z,rev,ticks+100))!=null)
-            return Counter.Page.note("error","正在交货，请留在交货区。");
-        tell(p,"交货中，请停留 5 秒");
-        return Counter.Page.note("result","已受理交货，请在交货区停留 5 秒，完成后自动入账。");
-    }
-
-    private static void advance(Reading r) {
-        var p = r.player;
-        if (active.get(p.getUUID())!=r) return;
-        if (!ready(p) || !r.zone.contains(p) || book.state(p.getUUID()).account().revision()!=r.revision) {
-            cancel(p);
-            return;
-        }
-        long left = r.end-ticks;
-        if (left>0) {
-            if (left%20==0) p.displayClientMessage(Component.literal("交货剩余 "+left/20+" 秒"),true);
-        } else if (active.remove(p.getUUID(),r)) finish(p,r.revision,Outcome.EXTRACTED);
+        return Checkout.salvage(book,p,book.state(p.getUUID()).account().revision(),"all");
     }
 
     static String wallet(TradeRules.Account a) {
@@ -238,41 +132,19 @@ public final class Trips {
     private static int show(ServerPlayer p) {
         var s = book.state(p.getUUID());
         var a = s.account();
-        tell(p,"行程 "+s.trip()+" · 修订 "+a.revision()+" · "+wallet(a)+" · "+modeText());
-        var z = nearest(p);
-        if (z!=null) tell(p,"主世界 "+z.name+" ("+z.x+", "+z.y+", "+z.z+") 水平距离 "+Math.round(z.distance(p))+" 格");
-        tell(p,"战斗冷却 "+(cooldown(p)+19)/20+" 秒 · /cargo deliver 交货");
-        s.pouch().pending().forEach((f,n)->tell(p,"待撤 "+label(f)+" × "+n));
-        s.pouch().settled().forEach((f,n)->tell(p,"可回收 "+label(f)+" × "+n));
-        tell(p,"回收确认 /cargo sell "+a.revision()+" <货名或 all> · 图鉴 /cargo album");
+        tell(p,"修订 "+a.revision()+" · "+wallet(a)+" · "+route(p));
+        Checkout.carried(p.getInventory().items).forEach((f,n)->tell(p,"背包 "+label(f)+" × "+n));
+        s.pouch().waiting().forEach((f,n)->tell(p,"待入包 "+label(f)+" × "+n));
+        tell(p,"整包回收 /cargo deliver · 指定回收 /cargo sell "+a.revision()+" <货名或 all> · 图鉴 /cargo album");
         return 1;
     }
 
     static int sell(ServerPlayer p, long rev, String key, BundledCatalog catalog) {
-        if (!online(p) || !p.connection.isAcceptingMessages() || !p.isAlive() || p.gameMode.getGameModeForPlayer()!=GameType.SURVIVAL) return 0;
-        var one = catalog.loot().items().stream().filter(f->f.id().equals("greytrade:find/"+key)).findFirst();
-        if (one.isEmpty() && !key.equals("all")) { tell(p,"未知货物"); return 0; }
-        var id = p.getUUID();
-        var request = UUID.nameUUIDFromBytes(("sell/"+id+"/"+rev+"/"+key).getBytes(StandardCharsets.UTF_8));
-        var order = new Order(id,request,rev,new Sell(one));
-        var old = book.receipt(new Ticket(id,request));
-        var state = book.state(id);
-        var goods = state.pouch().settled();
-        if (old==null && cooldown(p)>0) { tell(p,"战斗中不能回收"); return 0; }
-        if (old==null && (rev!=state.account().revision() || goods.isEmpty() || one.isPresent() && !goods.containsKey(one.get()))) {
-            tell(p,"货单已变更或无可回收货物，请查看 /cargo");
+        if (!key.equals("all") && catalog.loot().items().stream().noneMatch(f->f.id().equals("greytrade:find/"+key))) {
+            tell(p,"未知货物");
             return 0;
         }
-        try {
-            var r = book.submit(order);
-            tell(p,(old==null?"格雷回收":"历史回执")+" #"+rev+" "+key+" · +"+(r.after().credits()-r.before().credits())
-                    +" G · 当时余额 "+wallet(r.after()));
-            return 1;
-        } catch (IOException | RuntimeException ex) {
-            LogUtils.getLogger().error("格雷回收失败",ex);
-            tell(p,"回收失败，请核对账本");
-            return 0;
-        }
+        return Checkout.salvage(book,p,rev,key);
     }
 
     static void register(RegisterCommandsEvent event, BundledCatalog catalog) {

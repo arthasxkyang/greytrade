@@ -182,7 +182,7 @@ def main():
     parser.add_argument("--tech", action="store_true", help="单独诊断 TaCZ Tweaks 配件和交易恢复")
     parser.add_argument("--north", action="store_true", help="只运行北方交易与重启检查")
     parser.add_argument("--equipment", action="store_true", help="隔离核验九件扩展装备")
-    parser.add_argument("--delivery", action="store_true", help="单独核对交货即到账、旧版货单与阵亡回收")
+    parser.add_argument("--delivery", action="store_true", help="单独核对搜获物入包、旧货补发和随地回收")
     parser.add_argument("--probe", action="store_true", help="隔离对照 Lootr 原物和首开记录")
     parser.add_argument("--smoke", action="store_true", help="使用临时空世界验证加载与只读命令")
     opts = parser.parse_args()

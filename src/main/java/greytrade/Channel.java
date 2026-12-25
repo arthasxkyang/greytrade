@@ -36,7 +36,7 @@ final class Channel {
     static void register(net.neoforged.bus.api.IEventBus bus) throws java.io.IOException {
         names=descriptions();
         bus.addListener((RegisterPayloadHandlersEvent event)->{
-            var r=event.registrar("10").optional();
+            var r=event.registrar("11");
             r.playToServer(Ask.TYPE,Ask.CODEC,(msg,ctx)->{
                 var p=(ServerPlayer)ctx.player();
                 if (!net.neoforged.neoforge.network.registration.NetworkRegistry.hasChannel(p.connection,Reply.TYPE.id()) || !Trips.online(p) || Trips.book==null || !p.connection.isAcceptingMessages()) return;
@@ -77,20 +77,18 @@ final class Channel {
         }
         PacketDistributor.sendToPlayer(p,new Reply(0,JSON.toJson(page)));
     }
-    static void delivery(ServerPlayer p,String message) {
+    static void award(ServerPlayer p,FindRules.Find item,boolean waiting) {
         var c=sessions.get(p.connection);
-        if (c!=null && c.ready && p.connection.isAcceptingMessages())
-            PacketDistributor.sendToPlayer(p,new Reply(0,JSON.toJson(Page.note("delivery",message))));
-    }
-    static void award(ServerPlayer p,FindRules.Find item) {
-        var c=sessions.get(p.connection);
-        if (c!=null && c.ready) PacketDistributor.sendToPlayer(p,new Reply(0,JSON.toJson(Page.note("award",
-                "已收货 · "+item.color()+" "+names.get(item.id())[1]+" · "+item.credits()+" G · 待撤"))));
+        String status=!waiting ? "已放入背包" : Checkout.grantBlocked(Trips.book,p.getUUID())
+                ? "待入包，请重登核对" : "待入包，腾出空间后自动补发";
+        String message=names.get(item.id())[1]+" · "+item.color()+" · "+item.credits()+" G · "+status;
+        if (c!=null && c.ready) PacketDistributor.sendToPlayer(p,new Reply(0,JSON.toJson(Page.note("award",message))));
+        if (waiting || c==null || !c.ready) Trips.tell(p,message);
     }
     static Page handle(Counter c,ServerPlayer p,String body,long now) {
         var prices=Trips.book.prices;
         var data=prices.data();
-        if (body.equals("hello|10") && !c.ready) {
+        if (body.equals("hello|11") && !c.ready) {
             c.ready=true;
             return new Page("hello",Long.toString(prices.version()),prices.wire(),List.of(),"",0);
         }
@@ -104,25 +102,26 @@ final class Channel {
         if (f.length==6 && f[0].equals("page")) {
             int page=Integer.parseInt(f[2]), size=Integer.parseInt(f[3]);
             if (page<0 || page>500 || size<1 || size>8 || f[5].length()>64) throw new IllegalArgumentException();
-            var rows=list(data,names,s).stream().filter(row->row.matches(f[1],f[5],a,f[4].equals("1"))).toList();
+            var slots=Checkout.copy(p);
+            var held=Checkout.carried(slots);
+            var rows=list(data,names,s,held).stream().filter(row->row.matches(f[1],f[5],a,f[4].equals("1"))).toList();
             int begin=Math.min(page*size,rows.size());
             c.rows=rows.subList(begin,Math.min(begin+size,rows.size()));
             c.revision=a.revision();
-            long value=pouch.pending().entrySet().stream().mapToLong(e->Math.multiplyExact(e.getKey().credits(),e.getValue())).reduce(0L,Math::addExact);
-            var inv=Market.counts(Checkout.snapshot(p,Checkout.copy(p)));
-            return new Page("page",Trips.wallet(a)+" 证 "+a.permits()+" 待撤 "+value+" G",
+            long value=FindRules.payout(pouch,held).credits();
+            var inv=Market.counts(Checkout.snapshot(p,slots));
+            return new Page("page",Trips.wallet(a)+" 证 "+a.permits()+" 可收 "+value+" G",
                     Trips.route(p)+" · 铁 "+inv.getOrDefault(IRON,0L)+" 钻 "+inv.getOrDefault(DIAMOND,0L),
                     c.rows.stream().map(Row::label).toList(),"",Math.max(1,(rows.size()+size-1)/size));
         }
         if (f.length==2 && f[0].equals("confirm") && c.repeat(f[1])) return c.receipt;
         if (c.revision!=a.revision()) return Page.note("error","账户修订已变化，请刷新");
-        if (body.equals("deliver")) return Trips.requestDelivery(p);
         if ((f.length==2 || f.length==3) && f[0].equals("view")) {
             String payment=f.length==2 ? "g" : f[2];
             if (!Set.of("g","material","mixed").contains(payment)) return Page.note("error","支付方式无效");
             var row=c.rows.get(Integer.parseInt(f[1]));
             var detail=row.key()+"\n"+row.info();
-            if (Set.of("图鉴","待撤","扩展").contains(row.tab()))
+            if (Set.of("图鉴","扩展").contains(row.tab()))
                 return Page.note("info",row.label()+"\n"+(row.tab().equals("扩展")?"暂停供应\n":"")+detail);
             try {
                 var offer=preview(p,s,row,payment);
@@ -178,9 +177,13 @@ final class Channel {
         String before=Checkout.snapshot(p,slots);
         Plan plan;
         if (row.tab().equals("回收")) {
-            RedemptionOrder order=row.key().equals("all")?new RedeemAll(pouch.revision()):
-                    new RedeemOne(pouch.revision(),row.key(),pouch.settled().keySet().stream().filter(x->x.id().equals(row.key())).findFirst().orElseThrow().version());
-            plan=plan(p.getUUID(),a,pouch,new Inventory(Map.of(),Map.of()),Trips.book.shop,new Request(a.revision(),prices.version(),order));
+            var removed=Checkout.removeFinds(p,slots,row.key()).moved(prices.data().loot());
+            var sale=FindRules.payout(pouch,removed);
+            var paid=new Account(a.owner(),Math.addExact(a.revision(),2),Math.addExact(a.credits(),sale.credits()),
+                    a.permits(),a.tiers(),a.memory().plus(sale.memory()));
+            var take=new TreeMap<String,Long>();
+            removed.forEach((item,n)->take.put(item.id(),n));
+            plan=new Plan(paid,pouch,take,Map.of());
         } else {
             var part=Market.TECH.get(row.key());
             if (part!=null && part.status()!=Market.Status.OPEN) throw new IllegalArgumentException("该配件暂停供应");

@@ -146,11 +146,12 @@ public class Probe {
             send("hello|8|3","error");
             send("hello|8|4","error");
             send("hello|9","error");
-            var hello=send("hello|10","hello");
+            send("hello|10","error");
+            var hello=send("hello|11","hello");
             if (!hello.title().equals(System.getProperty("supplyVersion"))
                     || !hello.text().equals(java.nio.file.Files.readString(java.nio.file.Path.of("supply.tsv"))))
                 throw new AssertionError("价格表同步内容或版本不一致");
-            send("hello|10","error");
+            send("hello|11","error");
         }
 
         Reply send(String body,String expected) throws Exception {
@@ -204,89 +205,187 @@ public class Probe {
 
     private static final String SELL_PAGE="page|回收|0|5|0|";
 
-    private static void paid(ServerPlayer p,int revision,String item) throws Exception {
+    private static String itemKey(ItemStack stack) {
+        return BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
+    }
+
+    private static void bag(ServerPlayer p,int expected) {
+        int count=p.getInventory().items.stream().filter(s->itemKey(s).startsWith("greytrade:find/"))
+                .mapToInt(ItemStack::getCount).sum();
+        if (count!=expected) throw new AssertionError(p.getScoreboardName()+" 搜获物数量 "+count+"，预期 "+expected);
+    }
+
+    private static void login(ServerPlayer p) {
+        p.getServer().getPlayerList().load(p);
+        for (int i=0;i<2;i++) NeoForge.EVENT_BUS.post(new PlayerEvent.PlayerLoggedInEvent(p));
+    }
+
+    private static int grant(ServerPlayer p) throws Exception {
+        var book=Class.forName("greytrade.Trips").getDeclaredField("book");
+        var grant=Class.forName("greytrade.Checkout").getDeclaredMethod("grant",book.getType(),ServerPlayer.class);
+        book.setAccessible(true);
+        grant.setAccessible(true);
+        return (int)grant.invoke(null,book.get(null),p);
+    }
+
+    private static void paid(ServerPlayer p,int revision) throws Exception {
+        bag(p,0);
         cmd(p," deliver",0);
-        cmd(p," sell "+revision+" "+item,0);
+        cmd(p," sell "+revision+" spindle",0);
         cmd(p," sell "+revision+" all",0);
         var wire=new Wire(p,SELL_PAGE);
         var page=wire.send(SELL_PAGE,"page");
-        if (!page.title().endsWith("待撤 0 G") || page.labels().size()!=1
+        if (!page.title().endsWith("可收 0 G") || page.labels().size()!=1
                 || !page.labels().getFirst().toString().endsWith(" · 0 件"))
-            throw new AssertionError("交货后仍有可回收货物 "+page);
+            throw new AssertionError("回收后仍有可收货物 "+page);
         wire.send("view|0","info");
         wire.send("deliver","error");
         cmd(p," album",1);
+        if (grant(p)!=0) throw new AssertionError("回收后重复发放");
+    }
+
+    private static void fullBag(MinecraftServer server) throws Exception {
+        var p=player(server,8);
+        var slots=p.getInventory().items;
+        for (int i=0;i<36;i++) slots.set(i,new ItemStack(Items.STONE,64));
+        var pos=new BlockPos(101,80,100);
+        place(server.overworld(),pos,"chest","minecraft:chests/simple_dungeon");
+        click(p,pos);
+        click(p,pos);
+        if (grant(p)!=0 || slots.stream().anyMatch(s->!s.is(Items.STONE) || s.getCount()!=64))
+            throw new AssertionError("满包覆盖物品");
+        cmd(p," deliver",0);
+        slots.set(35,ItemStack.EMPTY);
+        // 合成连接通常只在 UUID 索引里。将它临时放进在线列表，验证关箱后的自动补发。
+        var field=PlayerList.class.getDeclaredField("players");
+        field.setAccessible(true);
+        @SuppressWarnings("unchecked")
+        var online=(List<ServerPlayer>)field.get(server.getPlayerList());
+        online.add(p);
+        try {
+            p.inventoryMenu.setCarried(new ItemStack(Items.STONE));
+            ticks(server,1);
+            bag(p,0);
+            p.inventoryMenu.setCarried(ItemStack.EMPTY);
+            ticks(server,2);
+        } finally { online.remove(p); }
+        if (!itemKey(slots.get(35)).startsWith("greytrade:find/") || grant(p)!=0)
+            throw new AssertionError("未按空位补发一次");
+        p=player(server,8);
+        login(p);
+        bag(p,1);
+        cmd(p," deliver",1);
+        paid(p,6);
+        for (int i=0;i<35;i++) if (!p.getInventory().items.get(i).is(Items.STONE)
+                || p.getInventory().items.get(i).getCount()!=64) throw new AssertionError("回收误扣原物");
     }
 
     private static void savedCargo(MinecraftServer server,String mode) throws Exception {
-        var p=player(server,7);
-        if (mode.equals("colored")) {
-            cmd(p," deliver",1);
-            paid(p,7,"spindle");
-        } else {
-            // 旧版已撤离、未手动回收的货单应保留。本趟新货自动结算后，仍可按旧流程核销。
-            cmd(p," deliver",0);
-            var pos=new BlockPos(101,80,100);
-            place(server.overworld(),pos,"chest","minecraft:chests/simple_dungeon");
-            click(p,pos);
-            cmd(p," deliver",1);
-            cmd(p," deliver",0);
-            cmd(p," sell 10 spindle",1);
-            cmd(p," sell 10 spindle",1);
-            cmd(p," sell 10 all",0);
-            interfaceOrder(p,SELL_PAGE);
-            cmd(p," sell 11 all",1);
-            paid(p,12,"spindle");
+        if (mode.equals("full")) fullBag(server);
+        else {
+            var p=player(server,7);
+            login(p);
+            grant(p);
+            bag(p,3);
+            var page=new Wire(p,SELL_PAGE).send(SELL_PAGE,"page");
+            if (!page.title().endsWith("可收 1136 G") || page.labels().size()!=4) throw new AssertionError(page);
+            if (mode.equals("colored")) {
+                cmd(p," deliver",1);
+                paid(p,10);
+            } else {
+                // 旧版已经撤离但未出售的三色货物，与新开箱实物可放在同一背包。
+                var pos=new BlockPos(101,80,100);
+                place(server.overworld(),pos,"chest","minecraft:chests/simple_dungeon");
+                click(p,pos);
+                bag(p,4);
+                cmd(p," sell 13 spindle",1);
+                cmd(p," sell 13 spindle",1);
+                cmd(p," sell 13 all",0);
+                bag(p,3);
+                interfaceOrder(p,SELL_PAGE);
+                paid(p,17);
+            }
         }
         System.out.println(mode.toUpperCase(Locale.ROOT)+"_OK PROBE_DONE");
     }
 
-    static void travel(MinecraftServer server, ServerPlayer a, ServerPlayer b) throws Exception {
-        var level = server.overworld();
-        a.setPos(209.5,69,76.5);
+    private static void travel(MinecraftServer server,ServerPlayer a) throws Exception {
+        var level=server.overworld();
+        bag(a,8);
         cmd(a,"",1);
         var original=new Wire(a,SELL_PAGE).send(SELL_PAGE,"page").title();
-        cmd(a," deliver",1);
-        ticks(server,99);
-        a.setPos(222,69,76.5);
-        ticks(server,1);
-        a.setPos(209.5,69,76.5);
-        cmd(a," deliver",1);
-        NeoForge.EVENT_BUS.post(new PlayerEvent.PlayerLoggedOutEvent(a));
-        ticks(server,101);
-        cmd(a," deliver",1);
-        NeoForge.EVENT_BUS.post(new PlayerEvent.PlayerChangedDimensionEvent(a,Level.OVERWORLD,Level.NETHER));
-        ticks(server,101);
-        cmd(a," deliver",1);
+        if (!original.endsWith("可收 "+System.getProperty("value")+" G")) throw new AssertionError(original);
+        a.gameMode.changeGameModeForPlayer(net.minecraft.world.level.GameType.CREATIVE);
+        cmd(a," deliver",0);
+        a.gameMode.changeGameModeForPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        a.containerMenu=ChestMenu.threeRows(1,a.getInventory());
+        cmd(a," deliver",0);
+        a.closeContainer();
+        a.inventoryMenu.setCarried(new ItemStack(Items.STONE));
+        cmd(a," deliver",0);
+        a.inventoryMenu.setCarried(ItemStack.EMPTY);
         var mob = new net.minecraft.world.entity.monster.Zombie(level);
         if (!a.hurt(a.damageSources().mobAttack(mob),2)) throw new IllegalStateException("no damage");
-        var clone = player(server,1);
+        var clone=player(server,1);
+        clone.getInventory().replaceWith(a.getInventory());
         NeoForge.EVENT_BUS.post(new PlayerEvent.Clone(clone,a,true));
-        a = clone;
-        a.setPos(209.5,69,76.5);
+        a=clone;
+        a.setPos(5123,100,-3432);
+        server.getWorldData().overworldData().setGameTime(level.getGameTime()+299);
+        cmd(a," deliver",0);
+        if (!mob.hurt(a.damageSources().playerAttack(a),2)) throw new IllegalStateException("no attack");
         server.getWorldData().overworldData().setGameTime(level.getGameTime()+299);
         cmd(a," deliver",0);
         server.getWorldData().overworldData().setGameTime(level.getGameTime()+1);
+        if (!new Wire(a,SELL_PAGE).send(SELL_PAGE,"page").title().equals(original))
+            throw new AssertionError("拒绝回收后钱包或背包变化");
+        // 旧版 r2000 配置不能再强制等待或限制地点。回收后不推进游戏刻即检查余额和物品。
         cmd(a," deliver",1);
-        if (!mob.hurt(a.damageSources().playerAttack(a),2)) throw new IllegalStateException("no attack");
-        cmd(a," deliver",0);
-        server.getWorldData().overworldData().setGameTime(level.getGameTime()+300);
-        var wire=new Wire(a,SELL_PAGE);
-        if (!wire.send(SELL_PAGE,"page").title().equals(original)) throw new AssertionError("中断后钱包或货单变化");
-        if (!wire.send("deliver","result").text().startsWith("已受理交货")) throw new AssertionError("未受理交货");
-        cmd(a," deliver",0);
-        ticks(server,99);
-        if (!wire.send(SELL_PAGE,"page").title().equals(original)) throw new AssertionError("第 99 刻提前结算");
-        cmd(a," sell 16 all",0);
-        cmd(a," sell 17 all",0);
-        ticks(server,1);
-        wire.send("deliver","error");
-        paid(a,17,System.getProperty("firstItem"));
-        ticks(server,105);
-        cmd(a," sell 17 all",0);
-        b.setPos(209.5,69,76.5);
-        cmd(b," deliver",1);
+        paid(a,34);
         System.out.println("TRAVEL_OK");
+    }
+
+    private static void transfer(MinecraftServer server,ServerPlayer b) throws Exception {
+        bag(b,1);
+        var wire=new Wire(b,SELL_PAGE);
+        wire.send(SELL_PAGE,"page");
+        var token=wire.send("view|1","view").token();
+        var storage=new net.minecraft.world.SimpleContainer(1);
+        storage.setItem(0,b.getInventory().removeItemNoUpdate(0));
+        wire.send("confirm|"+token,"error");
+        cmd(b," deliver",0);
+        if (grant(b)!=0) throw new AssertionError("存放到容器后重复发放");
+        var guest=player(server,5);
+        guest.setServerLevel(Objects.requireNonNull(server.getLevel(Level.NETHER)));
+        if (guest.serverLevel().dimension()!=Level.NETHER) throw new AssertionError("未切至下界");
+        var gift=storage.removeItemNoUpdate(0);
+        gift.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,net.minecraft.network.chat.Component.literal("礼物"));
+        guest.getInventory().offhand.set(0,gift);
+        cmd(guest," deliver",0);
+        guest.getInventory().items.set(28,guest.getInventory().offhand.set(0,ItemStack.EMPTY));
+        bag(guest,1);
+        cmd(guest," deliver",1);
+        paid(guest,2);
+        paid(b,4);
+        System.out.println("TRANSFER_OK");
+    }
+
+    private static void death(MinecraftServer server,ServerPlayer b) throws Exception {
+        server.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_KEEPINVENTORY).set(true,server);
+        for (int i=0;i<2;i++) {
+            bag(b,1);
+            b.hurt(b.damageSources().genericKill(),Float.MAX_VALUE);
+            if (b.isAlive()) throw new IllegalStateException("survived");
+            var next=player(server,2);
+            next.restoreFrom(b,false);
+            b=next;
+            NeoForge.EVENT_BUS.post(new PlayerEvent.PlayerRespawnEvent(b,false));
+            if (grant(b)!=0) throw new AssertionError("复活重复发放");
+        }
+        bag(b,1);
+        interfaceOrder(b,SELL_PAGE);
+        paid(b,6);
+        System.out.println("DEATH_OK");
     }
 
     static void catalog(MinecraftServer server) throws Exception {
@@ -821,29 +920,15 @@ public class Probe {
         var pos = new BlockPos(101, 80, 100);
         String dungeon = "minecraft:chests/simple_dungeon";
         if (level.getBlockEntity(pos) != null) {
+            login(a);
+            login(b);
             click(a, pos);
             click(a, pos.east(3));
-            if (Boolean.getBoolean("direct")) {
-                cmd(a," deliver",1);
-                paid(a,17,System.getProperty("firstItem"));
-                System.out.println("DIRECT_OK");
-            }
-            if (Boolean.getBoolean("travel")) travel(server,a,b);
+            if (Boolean.getBoolean("travel")) travel(server,a);
+            if (Boolean.getBoolean("transfer")) transfer(server,b);
             if (Boolean.getBoolean("death")) {
-                ticks(server,105);
-                paid(a,17,System.getProperty("firstItem"));
-                cmd(b," sell 2 all",0);
-                cmd(b," sell 3 all",0);
-                b.hurt(b.damageSources().genericKill(),Float.MAX_VALUE);
-                if (b.isAlive()) throw new IllegalStateException("survived");
-                b = player(server,2);
-                b.hurt(b.damageSources().genericKill(),Float.MAX_VALUE);
-                b = player(server,2);
-                cmd(b," deliver",0);
-                cmd(b," sell 3 all",1);
-                cmd(b," sell 3 all",1);
-                cmd(b," sell 4 all",0);
-                System.out.println("DEATH_OK");
+                paid(a,34);
+                death(server,b);
             }
             System.out.println("PROBE_RESTART");
             return;
@@ -893,6 +978,21 @@ public class Probe {
         fake.setPos(automatic.getCenter());
         level.getBlockState(automatic).useWithoutItem(level, fake,
                 new BlockHitResult(automatic.getCenter(), Direction.UP, automatic, false));
+        if (Boolean.getBoolean("physical")) {
+            bag(a,8);
+            bag(b,1);
+            var keys=new HashSet<String>();
+            for (String row:java.nio.file.Files.readAllLines(java.nio.file.Path.of("finds.tsv"))) {
+                if (row.startsWith("id\t")) continue;
+                String key=row.split("\t")[0];
+                var item=BuiltInRegistries.ITEM.getOptional(ResourceLocation.parse(key)).orElseThrow();
+                var stack=new ItemStack(item);
+                if (!keys.add(key) || stack.getMaxStackSize()!=64 || !itemKey(stack).equals(key))
+                    throw new AssertionError("搜获物注册或堆叠上限异常 "+key);
+            }
+            if (keys.size()!=36) throw new AssertionError("搜获物类型不足");
+            System.out.println("ACTIVE_OK");
+        }
         System.out.println("PROBE_DONE");
     }
 }

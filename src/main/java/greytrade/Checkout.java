@@ -17,6 +17,13 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 final class Checkout {
     private static final String MARK = "greytradeDelivery";
     private static final Set<UUID> busy = new HashSet<>();
+    private static final Set<UUID> grantPaused = new HashSet<>();
+
+    static void forget(UUID id) { grantPaused.remove(id); }
+    static void clear() { grantPaused.clear(); }
+    static boolean grantBlocked(WorldLedger book,UUID id) {
+        return grantPaused.contains(id) || book.outstanding(id)!=null;
+    }
 
     static ItemStack sample(String id) {
         var item = BuiltInRegistries.ITEM.getOptional(ResourceLocation.parse(id))
@@ -61,10 +68,10 @@ final class Checkout {
     }
 
     static String snapshot(ServerPlayer p, List<ItemStack> slots) {
-        return snapshot(p,slots,true);
+        return snapshot(p,slots,true,false);
     }
 
-    private static String snapshot(ServerPlayer p, List<ItemStack> slots, boolean recognizeProducts) {
+    private static String snapshot(ServerPlayer p, List<ItemStack> slots, boolean recognizeProducts, boolean finds) {
         var text = new StringJoiner(",");
         for (var stack : slots) {
             if (stack.isEmpty()) text.add("-");
@@ -74,7 +81,9 @@ final class Checkout {
                 // 只将与标准样本完全一致的栈计入可合并数量，手改或已装弹的枪保留整栈摘要。
                 String hash = digest(p,stack.copyWithCount(1));
                 String key = recognizeProducts ? SAMPLE_IDS.get(hash) : null;
-                if (key!=null && stack.getCount()<=SAMPLES.get(key).limit())
+                if (finds && FindItems.find(stack)!=null)
+                    text.add("!"+FindItems.find(stack).id()+"~"+hash+"="+stack.getCount());
+                else if (key!=null && stack.getCount()<=SAMPLES.get(key).limit())
                     text.add("@"+key+"~"+hash+"="+stack.getCount());
                 else text.add("#"+(stack.getCount()==1 ? hash : digest(p,stack)));
             }
@@ -138,7 +147,7 @@ final class Checkout {
             var marker = p.getPersistentData().getString(MARK);
             // S05 的未决交易把所有额外组件都按整栈记录，按原订单格式核对。
             boolean tagged = trade.before().contains("@") || trade.after().contains("@");
-            var slots = snapshot(p,copy(p),tagged);
+            var slots = snapshot(p,copy(p),tagged,trade instanceof FindTransfer);
             // 旧版订单可能同时包含带标签的枪和仅以摘要记录的配件。
             if (tagged && trade instanceof Trade old && old.intent().price()==PRICE) {
                 var tokens = slots.split(",");
@@ -231,14 +240,104 @@ final class Checkout {
         return 0;
     }
 
+    static Map<FindRules.Find,Long> carried(List<ItemStack> slots) {
+        var goods = new LinkedHashMap<FindRules.Find,Long>();
+        for (var stack : slots) {
+            var item = FindItems.find(stack);
+            if (item!=null) goods.merge(item,(long)stack.getCount(),Math::addExact);
+        }
+        return goods;
+    }
+
+    private static boolean canGrant(ServerPlayer p) {
+        return Trips.survival(p) && p.containerMenu.getCarried().isEmpty()
+                && (p.containerMenu==p.inventoryMenu || p.containerMenu instanceof net.minecraft.world.inventory.ChestMenu);
+    }
+
+    /** 首开可以在箱子仍打开时入包。只修改玩家的 36 格，满包部分仍在原账本。 */
+    static int grant(WorldLedger book,ServerPlayer p) {
+        var id = p.getUUID();
+        if (!canGrant(p) || grantBlocked(book,id) || !busy.add(id)) return 0;
+        try {
+            var state = book.state(id);
+            var waiting = state.pouch().waiting();
+            if (waiting.isEmpty()) return 0;
+            var slots = copy(p);
+            int added = 0;
+            for (var item : book.prices.data().loot().items()) {
+                long count = waiting.getOrDefault(item,0L);
+                if (count>0) added+=Math.toIntExact(count-move(slots,FindItems.stack(item,1),count,true));
+            }
+            if (added==0) return 0;
+            var action = new FindTransfer(true,snapshot(p,copy(p),true,true),snapshot(p,slots,true,true));
+            var order = new Order(id,UUID.randomUUID(),state.account().revision(),action);
+            return transfer(book,p,order,slots)==1 ? added : 0;
+        } catch (IOException | RuntimeException ex) {
+            // 持久化错误和正常满包区分处理，避免每秒重写问题存档。
+            grantPaused.add(id);
+            com.mojang.logging.LogUtils.getLogger().error("搜获物入包中断",ex);
+            tell(p,"搜获物入包未确认，请重登核对背包与 /cargo");
+            return 0;
+        } finally { busy.remove(id); }
+    }
+
+    /** 预览与成交按同一顺序取货。物品的来源、原主人和显示名均不决定回收价。 */
+    static FindTransfer removeFinds(ServerPlayer p, List<ItemStack> slots, String key) {
+        String before = snapshot(p,slots,true,true);
+        boolean all = key.equals("all");
+        boolean found = false;
+        for (int i=0;i<slots.size();i++) {
+            var stack = slots.get(i);
+            var item = FindItems.find(stack);
+            if (item==null || !all && !item.id().equals(key)) continue;
+            found = true;
+            slots.set(i,all || stack.getCount()==1 ? ItemStack.EMPTY : stack.copyWithCount(stack.getCount()-1));
+            if (!all) break;
+        }
+        if (!found) throw new IllegalArgumentException("背包里没有可回收的搜获物");
+        return new FindTransfer(false,before,snapshot(p,slots,true,true));
+    }
+
+    static int salvage(WorldLedger book,ServerPlayer p,long revision,String key) {
+        var id=p.getUUID();
+        if (!busy.add(id)) return 0;
+        try {
+            var ref=UUID.nameUUIDFromBytes(("sell/"+id+"/"+revision+"/"+key).getBytes(UTF_8));
+            var ticket=new Ticket(id,ref);
+            var prior=book.receipt(ticket);
+            if (prior!=null) {
+                if (prior.order().action() instanceof Sell) return report(p,prior);
+                check(prior.order().action() instanceof FindTransfer t && !t.grant());
+                var result=book.result(ticket);
+                if (result==null) { tell(p,"回收待核，请重登核对"); return 0; }
+                return report(p,result);
+            }
+            if (!Trips.trading(p)) { tell(p,"请脱战 15 秒，关闭容器并清空鼠标持物后回收"); return 0; }
+            if (book.outstanding(id)!=null) { tell(p,"有未决交易，请重登核对"); return 0; }
+            if (book.state(id).account().revision()!=revision) { tell(p,"货单已变化，请查看 /cargo"); return 0; }
+            var slots=copy(p);
+            var action=removeFinds(p,slots,key.equals("all") ? key : "greytrade:find/"+key);
+            return transfer(book,p,new Order(id,ref,revision,action),slots);
+        } catch (IOException | RuntimeException ex) {
+            if (ex instanceof IllegalArgumentException && book.outstanding(id)==null) tell(p,"未回收 · "+ex.getMessage());
+            else {
+                com.mojang.logging.LogUtils.getLogger().warn("搜获物回收中断",ex);
+                tell(p,"回收未确认，请重登核对");
+            }
+            return 0;
+        } finally { busy.remove(id); }
+    }
+
     /** 领取和交易共用存档核验流程。落盘前不动在线背包，提交成功前不减少箱内物品。 */
     private static int transfer(WorldLedger book,ServerPlayer p,Order order,List<ItemStack> slots) throws IOException {
         var id=p.getUUID();
         var ref=order.request();
         var action=(InventoryChange)order.action();
+        boolean finds=action instanceof FindTransfer;
+        boolean grant=action instanceof FindTransfer t && t.grant();
         check(order.player().equals(id) && book.receipt(new Ticket(id,ref))==null);
         save(p,"before/"+ref);
-        if (!Trips.trading(p) || !action.before().equals(snapshot(p,copy(p)))) {
+        if (!(grant ? canGrant(p) : Trips.trading(p)) || !action.before().equals(snapshot(p,copy(p),true,finds))) {
             tell(p,"背包或交易状态变化"); return 0;
         }
         if (action instanceof Pickup claim) landed(book,p,claim.owner(),claim.flightId());
@@ -251,18 +350,23 @@ final class Checkout {
             }
             p.getInventory().setChanged();
             save(p,"after/"+ref);
-            check(action.after().equals(snapshot(p,copy(p))));
+            check(action.after().equals(snapshot(p,copy(p),true,finds)));
         } catch (IOException | RuntimeException ex) {
             // 存档未验证时，不允许未确认的物品留在在线背包中。
             originals.forEach(live::set);
             p.getPersistentData().putString(MARK,"conflict/"+ref);
             p.getInventory().setChanged();
             finish(book,id,ref,Result.CONFLICT);
-            p.inventoryMenu.broadcastChanges();
+            p.containerMenu.broadcastChanges();
             throw ex;
         }
         var receipt=finish(book,id,ref,Result.COMMIT);
-        p.inventoryMenu.broadcastChanges();
+        p.containerMenu.broadcastChanges();
+        if (grant) return 1;
+        if (finds) {
+            tell(p,"格雷回收 · +"+(receipt.after().credits()-receipt.before().credits())+" G · 余额 "+Trips.wallet(receipt.after()));
+            return 1;
+        }
         return report(p,receipt);
     }
 
