@@ -1,4 +1,4 @@
-"""从现有报价与配置表生成客户端目录。物品模型由游戏提供。"""
+"""生成客户端目录、搜获物模型和像素贴图。"""
 import csv
 import json
 import os
@@ -114,10 +114,16 @@ def client_path(root):
     return os.pathsep.join(map(str, paths))
 
 
-def icon(shop):
+def png16(pixel):
     def chunk(key, data):
         return struct.pack(">I", len(data)) + key + data + struct.pack(">I", zlib.crc32(key + data))
 
+    raw = b"".join(b"\0" + bytes.fromhex("".join(pixel(x, y) for x in range(16))) for y in range(16))
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", 16, 16, 8, 6, 0, 0, 0))
+            + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b""))
+
+
+def icon(shop):
     def pixel(x, y):
         a, b = abs(x - 7.5), abs(y - 7.5)
         if shop == "grey" and a < 7 and b < 6:
@@ -128,9 +134,58 @@ def icon(shop):
             return "62ffd4ff"
         return "00000000"
 
-    raw = b"".join(b"\0" + bytes.fromhex("".join(pixel(x, y) for x in range(16))) for y in range(16))
-    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", 16, 16, 8, 6, 0, 0, 0))
-            + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b""))
+    return png16(pixel)
+
+
+PALETTE = {
+    "0": "1a1625", "1": "343449", "2": "556782", "3": "849ab1", "4": "bdd6dc", "5": "f5ffef",
+    "d": "60342a", "c": "995139", "C": "d0773d", "y": "ec9f36", "Y": "ffdb63", "W": "fff1ae",
+    "r": "822439", "R": "dc393b", "P": "ff8972", "o": "42482f", "O": "80824a", "A": "c7bc77",
+    "g": "165445", "G": "16935c", "L": "8ee85e", "t": "146073", "T": "18beaf", "U": "8dfff4",
+    "b": "203d7b", "B": "3274c9", "H": "76d5ff", "v": "563b88", "V": "b564ed", "F": "efb2ff",
+}
+
+
+def find_texture(rows):
+    # 原稿仅画主体，居中并给轮廓和孔洞补一像素暗边。
+    w, h = max(map(len, rows)), len(rows)
+    if w > 14 or h > 14:
+        raise ValueError("搜获物贴图超出 14×14")
+    dots = {(x + (16 - w) // 2, y + (16 - h) // 2): PALETTE[c] + "ff"
+            for y, row in enumerate(rows) for x, c in enumerate(row) if c != "."}
+
+    def pixel(x, y):
+        if (x, y) in dots:
+            return dots[x, y]
+        if any(p in dots for p in ((x-1, y), (x+1, y), (x, y-1), (x, y+1))):
+            return PALETTE["0"] + "ff"
+        return "00000000"
+    return png16(pixel)
+
+
+def find_assets(model, files, zh):
+    en = {"tooltip.greytrade.find": "%s find · Sell for %s G each",
+          "tooltip.greytrade.memory": "+1 %s Memory per item"}
+    zh.update({"tooltip.greytrade.find": "%s搜获物 · 每件回收 %s G",
+               "tooltip.greytrade.memory": "每件另得 1 点%s记忆"})
+    for key, color, name in (("gray", "灰色", "Gray"), ("green", "绿色", "Green"), ("aqua", "蓝色", "Blue"),
+                             ("light_purple", "紫色", "Purple"), ("gold", "金色", "Gold"), ("red", "红色", "Red")):
+        zh["tooltip.greytrade.grade." + key] = color
+        en["tooltip.greytrade.grade." + key] = name
+    names = {item["id"]: item["name"] for item in model["finds"]}
+    for block in (RES / "finds.pixel").read_text("utf8").strip().split("\n\n"):
+        title, *rows = block.splitlines()
+        key, english = title.split(" ", 1)
+        item = "greytrade:find/" + key
+        translation = "item.greytrade.find." + key
+        zh[translation] = names.pop(item)
+        en[translation] = english
+        files[f"assets/greytrade/textures/item/find/{key}.png"] = find_texture(rows)
+        files[f"assets/greytrade/models/item/find/{key}.json"] = json.dumps({
+            "parent": "minecraft:item/generated", "textures": {"layer0": "greytrade:item/find/" + key}}).encode()
+    if names:
+        raise ValueError("缺少搜获物贴图 " + min(names))
+    files["assets/greytrade/lang/en_us.json"] = json.dumps(en).encode()
 
 
 def resources(model):
@@ -142,6 +197,7 @@ def resources(model):
             "required_server_mods": ["greytrade"], "click": [f"static_method:greytrade.Sidebar:{key}"]}).encode()
         lang["sidebar_button.greytrade."+key] = name
         lang["sidebar_button.greytrade."+key+".tooltip"] = "打开"+name
+    find_assets(model, files, lang)
     files["assets/greytrade/lang/zh_cn.json"] = json.dumps(lang).encode()
     for group in ("goods", "guns", "ammo", "extended", "attachments", "finds"):
         for q in model[group]:

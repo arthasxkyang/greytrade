@@ -195,7 +195,8 @@ public final class Openings {
         UUID request = UUID.randomUUID();
         var held = ledger.submit(new Order(id, request, ledger.state(id).account().revision(), new Reserve(box, true)));
         ledger.submit(new Order(id, UUID.randomUUID(), held.after().revision(), new Confirm(request)));
-        Channel.award(player, held.award());
-        Trips.tell(player, "已收货 " + Trips.label(held.award()) + " · /cargo 查看货单");
+        Checkout.grant(ledger,player);
+        boolean waiting=ledger.state(id).pouch().waiting().containsKey(held.award());
+        Channel.award(player,held.award(),waiting);
     }
 }

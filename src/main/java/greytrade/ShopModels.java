@@ -29,7 +29,7 @@ final class ShopModels {
     }
 
     private Preview preview(String key) {
-        if (key == null || key.isBlank() || key.equals(Market.PERMIT) || key.startsWith("greytrade:find/")) return EMPTY;
+        if (key == null || key.isBlank() || key.equals(Market.PERMIT)) return EMPTY;
         return previews.computeIfAbsent(key, ShopModels::build);
     }
 

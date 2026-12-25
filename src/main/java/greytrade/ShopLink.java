@@ -15,9 +15,9 @@ final class ShopLink {
     Payment payment=Payment.G;
     private String gunKey;
     private ShopCatalog.Estimate estimate;
-    long balance=-1, purple, gold, red, permits, iron, diamond, pendingValue;
+    long balance=-1, purple, gold, red, permits, iron, diamond, resaleValue;
     String route="";
-    final Map<String,Long> sell=new LinkedHashMap<>(), trip=new LinkedHashMap<>();
+    final Map<String,Long> sell=new LinkedHashMap<>();
     final Set<String> seen=new HashSet<>();
     final Map<String,Integer> levels=new HashMap<>();
     final List<String> log=new ArrayList<>();
@@ -25,9 +25,9 @@ final class ShopLink {
     boolean busy, syncing;
     int revision;
 
-    private static final Pattern WALLET=Pattern.compile("(\\d+) G · 紫 (\\d+) 金 (\\d+) 红 (\\d+) 证 (\\d+) 待撤 (\\d+) G");
+    private static final Pattern WALLET=Pattern.compile("(\\d+) G · 紫 (\\d+) 金 (\\d+) 红 (\\d+) 证 (\\d+) 可收 (\\d+) G");
     private static final Pattern STOCK=Pattern.compile("(.+) · 铁 (\\d+) 钻 (\\d+)");
-    private static final Pattern HOLD=Pattern.compile("持有 (\\d+)");
+    private static final Pattern STACK=Pattern.compile("回收 1 件 · (.+) ×([1-9]\\d*)");
     private static final Pattern LEVEL=Pattern.compile("当前 T([0-3]) · .*");
     private static final Pattern ALL=Pattern.compile("整单回收 · (\\d+) 件");
     private static final Pattern DELTA=Pattern.compile("变动 (-?\\d+) G · 紫 (-?\\d+) 金 (-?\\d+) 红 (-?\\d+) 证 (-?\\d+)");
@@ -71,10 +71,8 @@ final class ShopLink {
     private Runnable current;
     private record Request(String body,Consumer<Page> reply) {}
     private Request request;
-    private long pending, sentAt, validUntil, collectAt, pollAt;
-    private long deliveryNumber;
-    private boolean refreshTrip,checkingTrip;
-    boolean delivering(){return collectAt!=0 || refreshTrip || checkingTrip;}
+    private long pending, sentAt, validUntil, pollAt;
+    private final Runnable loadStock=()->stock(0,new LinkedHashMap<>(),-1);
     private long allowCrateActionAt=Long.MIN_VALUE;
     private Page offer;
     private String action="";
@@ -94,6 +92,14 @@ final class ShopLink {
     }
     void inventory(Map<String,Long> next) {
         if (!next.equals(inventory)) {
+            if (balance>=0 && finds.values().stream().anyMatch(k->!Objects.equals(inventory.get(k),next.get(k)))) {
+                // 拾取或补发会改变可回收清单。后台重读，已发出的确认请求仍等原回执。
+                if (current==loadStock || action.equals("回收") && !submitted && (busy || offer!=null)) {
+                    current=null; request=null; pending=0;
+                    if (busy || offer!=null) show(Page.note("info","背包里的搜获物已变化，请重新核对。"));
+                }
+                if (!jobs.contains(loadStock)) jobs.addFirst(loadStock);
+            }
             inventory=Map.copyOf(next);
             revision++;
         }
@@ -109,9 +115,9 @@ final class ShopLink {
         long money=number(a,1), v=number(a,2), g=number(a,3), r=number(a,4), pass=number(a,5);
         long value=number(a,6), fe=number(b,2), gem=number(b,3);
         if (balance!=money || purple!=v || gold!=g || red!=r || permits!=pass ||
-                pendingValue!=value || iron!=fe || diamond!=gem || !route.equals(b.group(1))) {
+                resaleValue!=value || iron!=fe || diamond!=gem || !route.equals(b.group(1))) {
             balance=money; purple=v; gold=g; red=r; permits=pass;
-            pendingValue=value; iron=fe; diamond=gem; route=b.group(1); revision++;
+            resaleValue=value; iron=fe; diamond=gem; route=b.group(1); revision++;
         }
     }
     private void ask(String body,Consumer<Page> reply) {
@@ -127,7 +133,7 @@ final class ShopLink {
         });
     }
     private void stop(String message) {
-        jobs.clear(); current=null; pending=0; request=null; checkingTrip=false;
+        jobs.clear(); current=null; pending=0; request=null;
         if(action.equals("空投箱"))crate=Map.of();
         show(Page.note("error",message));
     }
@@ -139,10 +145,6 @@ final class ShopLink {
     private void resume() {
         if (publicOnly || busy || request!=null || offer!=null || inCrate()) return;
         current=null;
-        if(refreshTrip){
-            current=this::syncTrip;
-            current.run();
-        }
         while (request==null && !jobs.isEmpty()) {
             current=jobs.removeFirst();
             current.run();
@@ -158,10 +160,6 @@ final class ShopLink {
             return;
         }
         if (offer!=null && now>=validUntil) show(Page.note("error","报价已过期，请重新查看。"));
-        if (collectAt!=0 && now>=collectAt) {
-            collectAt=0;
-            refreshTrip=true;
-        }
         if (inCrate() && !dialog.title().equals("待投放") && now>=pollAt && request==null)
             inspectCrate();
         resume();
@@ -177,26 +175,6 @@ final class ShopLink {
         catch (RuntimeException ex) { stop("连接中断，请先核对账户和聊天记录。"); }
     }
     void accept(long id,Page p) {
-        if(id==0 && "delivery".equals(p.type())){
-            if(publicOnly)return;
-            deliveryNumber++;
-            collectAt=0;
-            refreshTrip=true;
-            log.addFirst(p.text());
-            if(log.size()>50)log.removeLast();
-            revision++;
-            // 直接交货的最终通知有时先于受理回执。只结束本次交货请求，其他操作继续等待各自的回复。
-            if(busy && submitted && action.equals("待撤")){
-                pending=0;request=null;
-                show(null);
-            }
-            if(!busy && offer==null && !inCrate() && current!=null){
-                jobs.addFirst(current);
-                current=null;request=null;pending=0;
-            }
-            resume();
-            return;
-        }
         if (id==0 || id!=pending || request==null) return;
         var callback=request.reply;
         pending=0; request=null;
@@ -213,7 +191,7 @@ final class ShopLink {
         if (publicOnly || busy || offer!=null || syncing) return;
         dialog=null;
         jobs.clear();
-        jobs.add(this::cargo);
+        jobs.add(loadStock);
         jobs.add(()->members(0,new HashSet<>()));
         jobs.add(()->album(0,new HashSet<>()));
         revision++;
@@ -238,21 +216,7 @@ final class ShopLink {
         check(i>=0);
         return p.text().substring(i+key.length()+2);
     }
-    private void cargo() {
-        pendingGoods(0,new LinkedHashMap<>(),items->{
-            replace(trip,items);
-            settled(0,new LinkedHashMap<>(),-1);
-        });
-    }
-    private void syncTrip(){
-        refreshTrip=false;
-        checkingTrip=true;
-        pendingGoods(0,new LinkedHashMap<>(),items->{
-            replace(trip,items);
-            checkingTrip=false;
-        });
-    }
-    private void settled(int index,Map<String,Long> items,long expected) {
+    private void stock(int index,Map<String,Long> items,long expected) {
         page("回收",index,"",p->{
             var labels=p.labels();
             long count=expected;
@@ -261,32 +225,16 @@ final class ShopLink {
                 check(m.matches());
                 count=number(m,1);
             }
-            long n=count;
-            inspect(labels,index==0?1:0,false,new HashSet<>(),items,()->{
-                if (index+1<p.pages()) { settled(index+1,items,n); return; }
-                check(items.values().stream().reduce(0L,Math::addExact)==n);
-                replace(sell,items);
-                if (pendingValue==0) replace(trip,Map.of());
-            });
-        });
-    }
-    private void replace(Map<String,Long> target,Map<String,Long> items) {
-        if (!target.equals(items)) {
-            target.clear(); target.putAll(items); revision++;
-        }
-    }
-    private void pendingGoods(int index,Map<String,Long> items,Consumer<Map<String,Long>> complete) {
-        page("待撤",index,"",p->{
-            for (String title:p.labels()) {
-                int at=title.lastIndexOf(" ×");
-                var key=finds.get(title.substring(0,at));
-                long n=Long.parseLong(title.substring(at+2));
-                check(n>0 && key!=null && items.put(key,n)==null);
+            for (int i=index==0?1:0;i<labels.size();i++) {
+                var m=STACK.matcher(labels.get(i));
+                check(m.matches());
+                String key=finds.get(m.group(1));
+                check(key!=null && items.put(key,number(m,2))==null);
             }
-            if (index+1<p.pages()) pendingGoods(index+1,items,complete);
-            else {
-                check(value(items)==pendingValue);
-                complete.accept(items);
+            if (index+1<p.pages()) { stock(index+1,items,count); return; }
+            check(items.values().stream().reduce(0L,Math::addExact)==count && value(items)==resaleValue);
+            if (!sell.equals(items)) {
+                sell.clear(); sell.putAll(items); revision++;
             }
         });
     }
@@ -297,29 +245,23 @@ final class ShopLink {
         return total;
     }
     private void members(int index,Set<String> done) {
-        page("会员",index,"",p->inspect(p.labels(),0,true,done,Map.of(),()->{
+        page("会员",index,"",p->inspectMembers(p.labels(),0,done,()->{
             if (index+1<p.pages()) members(index+1,done);
             else check(done.size()==TradeRules.Weapon.values().length);
         }));
     }
-    private void inspect(List<String> labels,int index,boolean member,Set<String> done,
-                         Map<String,Long> items,Runnable complete) {
+    private void inspectMembers(List<String> labels,int index,Set<String> done,Runnable complete) {
         if (index>=labels.size()) { complete.run(); return; }
         String label=labels.get(index);
-        String key=member ? members.get(label) : finds.get(label.substring("回收 1 件 · ".length()));
+        String key=members.get(label);
         check(key!=null);
-        Runnable next=()->inspect(labels,index+1,member,done,items,complete);
-        if (member && !done.add(key)) { next.run(); return; }
+        Runnable next=()->inspectMembers(labels,index+1,done,complete);
+        if (!done.add(key)) { next.run(); return; }
         ask("view|"+index,p->{
-            var m=(member?LEVEL:HOLD).matcher(detail(p,label,key));
+            var m=LEVEL.matcher(detail(p,label,key));
             check(m.matches());
-            if (member) {
-                int level=Integer.parseInt(m.group(1));
-                if (!Objects.equals(levels.put(key,level),level)) revision++;
-            } else {
-                long n=number(m,1);
-                check(n>0 && items.put(key,n)==null);
-            }
+            int level=Integer.parseInt(m.group(1));
+            if (!Objects.equals(levels.put(key,level),level)) revision++;
             next.run();
         });
     }
@@ -357,7 +299,7 @@ final class ShopLink {
             if (key.equals("all")) {
                 long n=sell.values().stream().reduce(0L,Math::addExact);
                 title="整单回收 · "+n+" 件";
-            } else title="回收 1 件 · "+title;
+            } else title="回收 1 件 · "+title+" ×"+sell.getOrDefault(key,0L);
         }
         locate(row,key,title,0);
         tick();
@@ -367,11 +309,23 @@ final class ShopLink {
         page(action,index,term.substring(0,Math.min(term.length(),64)),p->{
             int position=p.labels().indexOf(title);
             if (position<0 && index+1<p.pages()) { locate(row,key,title,index+1); return; }
+            if (action.equals("回收") && (position<0 || value(sell)!=resaleValue)) {
+                stockChanged();
+                return;
+            }
             check(position>=0 && position==p.labels().lastIndexOf(title));
             ask("view|"+position+(estimate==null?"":"|"+payment.code),detail->{
                 String info=detail(detail,title,row.key());
                 if ("info".equals(detail.type())) { show(detail); return; }
-                check(!Set.of("图鉴","扩展","待撤").contains(action) && !info.startsWith("暂停供应"));
+                check(!Set.of("图鉴","扩展").contains(action) && !info.startsWith("暂停供应"));
+                if (action.equals("回收")) {
+                    boolean all=key.equals("all");
+                    if ((!all && !info.equals("持有 "+sell.get(key))) ||
+                            !lines(detail.text(),"扣除 ").equals(all?sell:Map.of(key,1L))) {
+                        stockChanged();
+                        return;
+                    }
+                }
                 check(UUID.fromString(detail.token()).toString().equals(detail.token()));
                 verify(row,key,detail.text());
                 offer=detail;
@@ -379,6 +333,10 @@ final class ShopLink {
                 show(detail);
             });
         });
+    }
+    private void stockChanged() {
+        if (!jobs.contains(loadStock)) jobs.addFirst(loadStock);
+        show(Page.note("info","背包里的搜获物已变化，请重新核对。"));
     }
     private void verify(Row row,String key,String text) {
         var m=DELTA.matcher(text.lines().findFirst().orElseThrow());
@@ -443,7 +401,10 @@ final class ShopLink {
     }
     String summary(Page page) {
         var body=new StringJoiner("\n");
-        if (action.equals("回收")) body.add("仅回收往期存货 · "+page.title());
+        if (action.equals("回收")) {
+            var stack=STACK.matcher(page.title());
+            body.add(stack.matches()?"只回收 1 件 · "+stack.group(1):"背包搜获物 · "+page.title());
+        }
         else if (estimate==null) body.add(page.title());
         else body.add(ShopView.name(catalog.product(gunKey))+" · "+(gunKey.startsWith("kit:")?"起装":"裸枪")+" · "+payment.label);
         body.add("");
@@ -525,29 +486,12 @@ final class ShopLink {
             check("result".equals(p.type()) && p.text().startsWith("成交 #"));
             log.addFirst(p.text());
             if (log.size()>50) log.removeLast();
-            if (action.equals("回收")) jobs.addFirst(this::cargo);
+            if (action.equals("回收")) {
+                if (!jobs.contains(loadStock)) jobs.addFirst(loadStock);
+            }
             else if (action.equals("会员")) jobs.addFirst(()->members(0,new HashSet<>()));
             else jobs.addFirst(()->page("供货",0,"greytrade:northern_permit",ignored->{}));
             show(p);
-        });
-        tick();
-    }
-    void deliver() {
-        if (busy || offer!=null || delivering() || trip.isEmpty()) return;
-        begin("待撤");
-        long before=deliveryNumber;
-        pendingGoods(0,new LinkedHashMap<>(),items->{
-            if (before!=deliveryNumber || !items.equals(trip)) {
-                replace(trip,items);
-                show(before!=deliveryNumber?null:Page.note("info","本趟货单已变化，请核对后再交货。"));
-                return;
-            }
-            submitted=true;
-            ask("deliver",result->{
-                check("result".equals(result.type()) && result.text().startsWith("已受理交货"));
-                if (before==deliveryNumber) collectAt=pacer.now()+(route.contains("停留 5 秒")?6800:1000);
-                show(null);
-            });
         });
         tick();
     }

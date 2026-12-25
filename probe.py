@@ -1,5 +1,6 @@
 """同一原包分别运行无归航贸易、启用、重启和异常配置的专服。"""
 import base64
+from collections import Counter
 import io
 import hashlib
 import json
@@ -110,10 +111,10 @@ def compare(stage, java, cp, jar, server, *, equipment=False, north_only=False, 
         control = launch("control", "control")
     shutil.copyfile(jar, mods / jar.name)
     with ZipFile(jar) as package:
-        for name in ("quotes","membership","attachments","tech"):
+        for name in ("quotes","membership","attachments","tech","finds"):
             (stage / (name+".tsv")).write_bytes(package.read("greytrade/catalog/"+name+".tsv"))
     if delivery_only:
-        verify_delivery(stage, launch, orders, control)
+        verify_delivery(stage, launch, orders, control, omit_confirmation)
         return
     with ZipFile(server) as original:
         for name in original.namelist():
@@ -284,7 +285,7 @@ def compare(stage, java, cp, jar, server, *, equipment=False, north_only=False, 
             and base64.b64decode(new[10], validate=True)==changed
             and done[3:6]==["resolve",new[1],"COMMIT"], "新报价快照、交付或扣款不符")
     print("冷启动改价通过，8 铁由 8 G 调至 16 G，AKM 联动至 320 G，旧单可查且旧价不能再下单")
-    verify_delivery(stage, launch, orders, control)
+    verify_delivery(stage, launch, orders, control, omit_confirmation)
     require(launch("control", "old", restart=True) == control[3:5], "旧库存原物变化")
     require(not orders("control"), "旧库存追赠")
     for mode in ("team", "refresh"):
@@ -294,55 +295,100 @@ def compare(stage, java, cp, jar, server, *, equipment=False, north_only=False, 
     print("首开对照通过，17 次菜单逐格一致，9 件货物，旧库存和异常配置无发放")
 
 
-def verify_delivery(stage, launch, orders, control):
-    active = launch("active", "active")
+def verify_delivery(stage, launch, orders, control, omit_confirmation):
+    active = launch("active", "active", extra=("-Dphysical=true",))
     require(len(control) == 17 and control == active and active[0] == active[1]
             and active[8].count("minecraft:stone") == 27, "逐格对照失败")
-    rows = orders("active")
-    require(len(rows) == 18, "首开数量错误")
+    catalog = {key: (int(price), color) for key, price, color in (
+        line.split("\t") for line in (stage / "finds.tsv").read_text("utf8").splitlines()[1:])}
+
+    def records(world):
+        return [r.split("\t") for r in orders(world)]
+
+    def contents(snapshot):
+        slots = snapshot.split(",")
+        require(len(slots) == 36, "主背包快照长度不符")
+        result = Counter()
+        for token in slots:
+            if token.startswith(("greytrade:find/", "!greytrade:find/")):
+                tagged, count = token.split("=")
+                key = tagged.lstrip("!").split("~")[0]
+                require(key in catalog and 0 < int(count) <= 64, "未知物品或超限")
+                result[key] += int(count)
+        return result
+
+    def payout(items):
+        price = sum(catalog[k][0]*n for k, n in items.items())
+        return [price, *(sum(n for k, n in items.items() if catalog[k][1] == c) for c in "紫金红")]
+
+    def check_pair(pair, kind, player, expected):
+        order, done = pair
+        require(order[3] == kind and done[3:6] == ["resolve", order[1], "COMMIT"]
+                and order[0] == done[0] == player and int(order[2])+1 == int(done[2]), "实物订单或回执不符")
+        before, after = map(contents, order[4:6])
+        low, high = (before, after) if kind == "grant" else (after, before)
+        require(low + expected == high, "实物发放或回收数量不符")
+        delta = payout(expected) if kind == "salvage" else [0]*4
+        credited = [int(y)-int(x) for x, y in zip(done[-2].split(","), done[-1].split(","), strict=True)]
+        require(order[-2] == order[-1] == done[-2] and credited == delta, "回执金额、记忆或入账时点不符")
+
+    rows = records("active")
+    require(len(rows) == 36, "首开数量错误")
+    owner, other = rows[0][0], rows[4][0]
+    bags = {owner: Counter(), other: Counter()}
     for i, x in enumerate([101, 101, 104, 107, 110, 113, 116, 131, 137]):
-        opened, confirmed = [row.split("\t") for row in rows[i * 2:i * 2 + 2]]
-        require(opened[3] == "opened" and confirmed[3] == "confirm" and confirmed[4] == opened[1]
-                and confirmed[0] == opened[0] and opened[0].endswith("2" if i == 1 else "1")
+        opened, confirmed, grant, done = rows[i * 4:i * 4 + 4]
+        player = opened[0]
+        require(opened[3] == "opened" and confirmed[3:5] == ["confirm", opened[1]]
+                and confirmed[0] == player and player.endswith("2" if i == 1 else "1")
                 and len(opened[5].split(",")) == (2 if i >= 7 else 1)
                 and sorted(int(v) >> 38 for v in opened[6].split(",")) == ([x, x + 1] if i >= 7 else [x]),
                 "身份、别名或确认错误")
+        item = opened[-3].split(",")[0]
+        require(contents(grant[4]) == bags[player], "首开前的背包不符")
+        check_pair((grant, done), "grant", player, Counter([item]))
+        bags[player][item] += 1
     require(launch("active", "restart", restart=True) == control[3:5], "重启后原物变化")
-    require(orders("active") == rows, "重启后账本变化")
-    shutil.copytree(stage / "active",stage / "direct")
+    require(records("active") == rows, "重启后账本变化")
+    shutil.copytree(stage / "active", stage / "transfer")
+    launch("transfer", "transfer", restart=True, extra=("-Dtransfer=true",))
+    gifted = records("transfer")
+    require(gifted[:-2] == rows and gifted[-2][0].endswith("5") and "!greytrade:find/" in gifted[-2][4],
+            "存箱、赠送、改名或副手触发额外回收")
+    check_pair(gifted[-2:], "salvage", gifted[-2][0], bags[other])
+
+    def repaired(actual, original):
+        # 已有玩家存档，唯独最后的确认记录缺失。重登只应替换这条回执的请求号。
+        end = len(original)-1
+        require(actual[:end] == original[:end] and actual[end][0] == original[end][0]
+                and actual[end][2:] == original[end][2:] and actual[end][1] != original[end][1],
+                "恢复时未按背包证据补回执")
+
     (stage / "active/greytrade-mode.txt").write_text("r2000")
-    first = rows[0].split("\t")[-3].split(",")[0].split("/")[-1]
-    def payout(history, player):
-        items = [r[-3].split(",") for r in history if r[0]==player and r[3]=="opened"]
-        require(items, "找不到本趟搜获物")
-        return [sum(int(f[2]) for f in items), *(sum(f[3]==color for f in items) for color in "紫金红")]
+    omit_confirmation(stage / "active")
+    launch("active", "travel", restart=True, extra=("-Dtravel=true", "-Dvalue="+str(payout(bags[owner])[0])))
+    paid = records("active")
+    repaired(paid, rows)
+    require(len(paid) == len(rows)+2, "冷却、容器、非生存或重复回收产生额外流水")
+    check_pair(paid[-2:], "salvage", owner, bags[owner])
+    omit_confirmation(stage / "active")
+    launch("active", "death", restart=True, extra=("-Ddeath=true",))
+    sold = records("active")
+    repaired(sold, paid)
+    require(len(sold) == len(paid)+2, "连续阵亡后出现额外流水")
+    check_pair(sold[-2:], "salvage", other, bags[other])
+    print("实物入包、存箱转赠、改名、跨维度、冷却、异地即收、缺回执重启恢复、两次保留背包重生通过")
 
-    def balance(amounts):
-        return ",".join(map(str, amounts))
+    launch("full", "full", extra=("-DsavedCargo=full",))
+    full = records("full")
+    require(len(full) == 6 and full[0][3] == "opened" and full[1][3:5] == ["confirm",full[0][1]]
+            and full[2][4].split(",") == ["minecraft:stone=64"]*35+["-"], "满包重开或补发异常")
+    item = Counter([full[0][-3].split(",")[0]])
+    check_pair(full[2:4], "grant", full[0][0], item)
+    check_pair(full[4:], "salvage", full[0][0], item)
 
-    launch("active", "travel", restart=True, extra=("-Dtravel=true", "-DfirstItem="+first))
-    paid = orders("active")
-    require(paid[:-1]==rows, "交货中断、重试或第二位玩家读条产生了额外流水")
-    delivery = paid[-1].split("\t")
-    owner = rows[0].split("\t")[0]
-    require(len(delivery)==10 and delivery[0]==owner and delivery[2:9]==["16","deliver","0.4","0.2","1","-","0,0,0,0"]
-            and delivery[-1]==balance(payout([r.split("\t") for r in rows],owner)), "交货未单次全额入账")
-    launch("active", "death", restart=True, extra=("-Ddeath=true","-DfirstItem="+first))
-    history = orders("active")
-    require(history[:-2]==paid, "重登、连续阵亡或重复回收改变了已交货的账目")
-    death, sold = [r.split("\t") for r in history[-2:]]
-    other = rows[2].split("\t")[0]
-    require(death[0]==sold[0]==other and death[2:5]==["2","finish","DIED"] and sold[2:5]==["3","sell","-"]
-            and death[-2]==death[-1]==sold[-2]=="0,0,0,0"
-            and sold[-1]==balance(payout([r.split("\t") for r in rows],other)), "阵亡回收或记忆不符")
-    (stage / "direct/greytrade-mode.txt").write_text("direct")
-    launch("direct", "direct", restart=True, extra=("-Ddirect=true","-DfirstItem="+first))
-    direct = orders("direct")
-    instant = direct[-1].split("\t")
-    require(direct[:-1]==rows and instant[0]==owner and instant[2:]==delivery[2:], "直接交货和读条结算差异")
-    print("读条、冷却、中断、直接交货、重启后不重付和连续阵亡后手动回收通过")
-
-    # 仅截取本轮单测生成的历史账本副本。第 5 行的第三件货物待确认，第 7 行已按旧版撤离。
+    # 从旧账本分别恢复第三件尚未确认、已经撤离但尚未出售的三色货单。
+    colors = Counter("greytrade:find/"+name for name in ("spindle","recorder","dossier"))
     for label, keep in (("colored",5), ("prior",7)):
         folder = stage / label
         shutil.copytree(stage / "colors-EXTRACTED",folder)
@@ -351,24 +397,27 @@ def verify_delivery(stage, launch, orders, control):
         path.write_bytes(data)
         (folder / "greytrade/backup.tsv").write_bytes(data)
         (folder / "greytrade.head").write_text(hashlib.sha256(data).hexdigest())
-        (folder / "greytrade-mode.txt").write_text("direct")
-        prefix_rows = orders(label)
+        prefix = records(label)
         launch(label,label,extra=("-DsavedCargo="+label,))
-        result = orders(label)
-        require(result[:keep]==prefix_rows, "旧账单被改写")
-        added = [r.split("\t") for r in result[keep:]]
-        if label=="colored":
-            require([r[3] for r in added]==["confirm","deliver"] and added[-1][2]=="6"
-                    and added[-1][-2:]==["0,0,0,0","1136,1,1,1"], "三色交货未一次到账")
+        result = records(label)
+        require(result[:keep] == prefix, "旧账单被改写")
+        added = result[keep:]
+        player = prefix[0][0]
+        if label == "colored":
+            require(added[0][3:5] == ["confirm", prefix[-1][1]] and added[-1][-1] == "1136,1,1,1",
+                    "迟到确认、三色金额或记忆错误")
+            check_pair(added[1:3], "grant", player, colors)
+            check_pair(added[3:], "salvage", player, colors)
         else:
-            require(prefix_rows[5].split("\t")[3:5]==["finish","EXTRACTED"] and
-                    [r[3] for r in added]==["opened","confirm","deliver","sell","sell"], "旧货与新货未分别处理")
-            current = payout(added,added[0][0])
-            combined = [a+b for a,b in zip(current,[1136,1,1,1],strict=True)]
-            require(added[2][-2:]==["0,0,0,0",balance(current)] and added[3][4].startswith("greytrade:find/spindle,")
-                    and added[-1][-1]==balance(combined), "交货误付旧货或重复回收")
-    print("三色货单交货获 1136 G 及紫金红各 1。旧版撤离结余与当趟新货可分开处理")
-
+            require(prefix[5][3:5] == ["finish","EXTRACTED"] and added[2][3] == "opened"
+                    and added[3][3:5] == ["confirm",added[2][1]], "旧存货或新首开错误")
+            current = Counter([added[2][-3].split(",")[0]])
+            one = Counter(["greytrade:find/spindle"])
+            check_pair(added[:2], "grant", player, colors)
+            check_pair(added[4:6], "grant", player, current)
+            check_pair(added[6:8], "salvage", player, one)
+            check_pair(added[8:], "salvage", player, colors+current-one)
+    print("满包补发、旧版待确认与已撤离存货转实物、单件和整单回收通过")
 
 def audit_tech(log):
     source = json.loads((ROOT / "outputs/steam-181/grey-trade/data/attachment_source.json").read_text("utf8"))

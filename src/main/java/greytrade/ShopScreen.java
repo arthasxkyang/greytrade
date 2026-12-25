@@ -66,18 +66,18 @@ final class ShopScreen extends Screen {
     }
     public void tick(){
         if(!ClientUI.connected()||link.catalog!=ClientUI.catalog()){minecraft.setScreen(null);return;}
-        if(!link.publicOnly())syncInventory();
         var before=link.dialog;
+        if(!link.publicOnly())syncInventory();
         link.tick();
         if(before!=link.dialog){actions.clear();modalScroll=0;}
-        if(view.revision!=link.revision)view.update();
+        if(view.revision!=link.revision){actions.clear();view.update();}
     }
-    // 与服务端订单快照一致，材料只取主背包及快捷栏内没有额外组件的普通物品。
+    // 主背包和快捷栏内的改名搜获物也可回收，普通交易材料仍须没有额外组件。
     private void syncInventory(){
         if(minecraft.player==null)return;
         var items=new HashMap<String,Long>();
         for(var stack:minecraft.player.getInventory().items){
-            if(stack.isEmpty()||!stack.getComponentsPatch().isEmpty())continue;
+            if(stack.isEmpty()||!stack.getComponentsPatch().isEmpty()&&FindItems.find(stack)==null)continue;
             String id=net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
             items.merge(id,(long)stack.getCount(),Math::addExact);
         }
@@ -86,9 +86,6 @@ final class ShopScreen extends Screen {
     void accept(long id,Counter.Page page){
         var before=link.dialog;
         link.accept(id,page);
-        if(id==0&&page.type().equals("delivery")){
-            toast(page.text());noticeUntil=System.currentTimeMillis()+6000;
-        }
         if(before!=link.dialog){
             actions.clear();
             if(before==null||!before.type().equals("crate")||!link.inCrate()||!before.token().equals(link.dialog.token()))
@@ -279,7 +276,7 @@ final class ShopScreen extends Screen {
     private void card(int index,int x,int y,int cw,int ch){
         var i=view.items.get(index);
         var s=view.s;
-        boolean picked=view.selected==i&&(!view.cargo()||s.old==(index>=view.tripSize));
+        boolean picked=view.selected==i;
         boolean hover=p.over(x,y,cw,ch)&&p.my>=gridY&&p.my<bottom;
         int face=p.itemFace(i);
         p.slot(x,y,cw,ch,picked?mix(face,p.accent,15):hover?mix(face,WHITE,18):face);
@@ -297,7 +294,7 @@ final class ShopScreen extends Screen {
         if(!i.available())qty="停售";
         boolean lock=view.locked(i),star=stars.contains(i.id());
         String count=p.fit(qty,x+cw-23-a-(lock?12:0),.89f);
-        p.shadow(count,a,y+7,view.cargo()&&index<view.tripSize?ACCENT[0]:WHITE,.89f);
+        p.shadow(count,a,y+7,WHITE,.89f);
         if(lock)p.icon("lock",a+p.width(count,.89f),y+5,11,WHITE);
         p.icon(star?"saved":"star",x+cw-18,y+5,12,star||p.over(x+cw-22,y+3,20,16)?GOLD:WHITE);
         String title=name(i);
@@ -324,13 +321,13 @@ final class ShopScreen extends Screen {
         maxScroll=layout.maxScroll(size);
         view.s.scroll=Math.clamp(view.s.scroll,0,maxScroll);
         if(size==0){
-            boolean empty=view.cargo()&&link.sell.isEmpty()&&link.trip.isEmpty();
+            boolean empty=view.cargo()&&link.sell.isEmpty();
             int cx=gridX+width/2,cy=gridY+area/2;
             p.slot(gridX,gridY,width,area,0xffb7b7b7);
             p.icon(empty?"grey":"search",cx-15,cy-48,30,SOFT);
-            p.center(empty&&link.syncing?"正在核对货单…":empty?"还没有可回收的货物":"没有符合条件的商品",cx,cy-5,TEXT,1.13f);
+            p.center(empty&&link.syncing?"正在核对背包…":empty?"背包里没有可回收的搜获物":"没有符合条件的商品",cx,cy-5,TEXT,1.13f);
             if(empty){
-                p.center("探索世界中的箱桶，收集个人搜获物。",cx,cy+13,SOFT,1);
+                p.center("开箱搜获或把货物放回主背包和快捷栏。",cx,cy+13,SOFT,1);
                 button("查看搜获物图鉴","grey",cx-62,cy+33,124,25,false,true,()->{view.tab(2);resetBox();});
             }else button("清空搜索与筛选","reset",cx-62,cy+20,124,25,false,true,()->{view.tab(view.s.tab);view.s.fit="";view.update();resetBox();});
             return;
@@ -484,7 +481,7 @@ final class ShopScreen extends Screen {
             }else if(page.type().equals("info")&&body.lines().count()>=3)body=body.lines().limit(2).collect(java.util.stream.Collectors.joining("\n"));
         }else if(modal.equals("我的账户")){
             body="可用余额    "+(link.balance<0?"同步中":number(link.balance)+" G")+"\n\n紫色记忆  "+link.purple+"     金色记忆  "+link.gold+"     红色记忆  "+link.red+"\n军火贸易许可  "+link.permits+"     铁锭  "+link.iron+"     钻石  "+link.diamond+
-                "\n\n本趟预计到账    "+number(link.pendingValue)+" G\n"+link.route;
+                "\n\n背包可回收    "+number(link.resaleValue)+" G\n"+link.route;
         }else if(modal.equals("交易记录")){
             body=link.log.isEmpty()?"本次打开商店后还没有成交记录。":String.join("\n\n",link.log);
         }

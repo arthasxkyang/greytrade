@@ -4,7 +4,7 @@ import java.util.*;
 import static greytrade.ShopCatalog.Payment.*;
 import static greytrade.Counter.*;
 
-/** 按 v8 分页和连接内行号模拟延迟回复，不需要游戏或网络。 */
+/** 按 v11 分页和连接内行号模拟延迟回复，不需要游戏或网络。 */
 public final class ShopLinkTest {
     private long now=1000,last=-1000,id;
     private String body;
@@ -16,9 +16,9 @@ public final class ShopLinkTest {
     private final TradeRules.Account account;
     private final BundledCatalog data;
     private final List<Row> rows;
-    private final Map<FindRules.Find,Long> sell=new HashMap<>(),trip=new HashMap<>();
-    private final long pending;
-    private int confirms, deliveries;
+    private final Map<FindRules.Find,Long> sell=new HashMap<>();
+    private final long resaleValue;
+    private int confirms;
     private String issued;
 
     private ShopLinkTest() throws Exception {
@@ -31,11 +31,14 @@ public final class ShopLinkTest {
             if (++n==36) break;
             discovered.add(item.id());
             if (n<=30) sell.put(item,(long)n);
-            if (n>=22) trip.put(item,(long)n+1);
         }
-        pending=trip.entrySet().stream().mapToLong(e->e.getKey().credits()*e.getValue()).sum();
-        var pouch=new FindRules.Pouch(owner,1,trip,sell,discovered);
-        rows=list(data,descriptions(),new WorldLedger.State(account,pouch,0));
+        resaleValue=sell.entrySet().stream().mapToLong(e->e.getKey().credits()*e.getValue()).sum();
+        // 首次开箱记录、旧账待补发与实际携带的搜获物彼此独立。
+        discovered.remove(data.loot().items().getFirst().id());
+        discovered.add(data.loot().items().getLast().id());
+        var pouch=new FindRules.Pouch(owner,1,Map.of(data.loot().items().getLast(),2L),
+                Map.of(data.loot().items().get(34),1L),discovered);
+        rows=list(data,descriptions(),new WorldLedger.State(account,pouch,0),sell);
     }
     private Page reply() {
         assert body!=null;
@@ -48,8 +51,8 @@ public final class ShopLinkTest {
                 var list=rows.stream().filter(r->r.matches(f[1],f[5],account,false)).toList();
                 int begin=Math.min(index*size,list.size());
                 counter.rows=list.subList(begin,Math.min(begin+size,list.size()));
-                return new Page("page","4000 G · 紫 4 金 3 红 2 证 1 待撤 "+pending+" G",
-                        "主世界 出生点 (209, 73, 79) 距 1 格 · 停留 5 秒 · 冷却 0 秒 · 铁 88 钻 10",
+                return new Page("page","4000 G · 紫 4 金 3 红 2 证 1 可收 "+resaleValue+" G",
+                        "随地回收 · 冷却 0 秒 · 待入包 2 件 · 铁 88 钻 10",
                         counter.rows.stream().map(Row::label).toList(),"",Math.max(1,(list.size()+size-1)/size));
             }
             case "view" -> {
@@ -63,11 +66,13 @@ public final class ShopLinkTest {
                 if ("会员".equals(r.tab())) pass=-data.membership().get(new TradeRules.Level(
                         TradeRules.Weapon.valueOf(r.key()),r.quantity())).permits();
                 if (!r.color().isEmpty()) changes[colors.indexOf(r.color())]=-1;
+                var taken=new TreeMap<String,Long>();
                 if ("回收".equals(r.tab())) {
                     for (var e:sell.entrySet()) {
                         boolean all=r.key().equals("all");
                         if (!all && !e.getKey().id().equals(r.key())) continue;
                         long units=all?e.getValue():1;
+                        taken.put(e.getKey().id(),units);
                         delta+=e.getKey().credits()*units;
                         int color=colors.indexOf(e.getKey().color());
                         if (color>=0) changes[color]+=units;
@@ -75,16 +80,12 @@ public final class ShopLinkTest {
                 }
                 issued=UUID.randomUUID().toString();
                 String change="变动 "+delta+" G · 紫 "+changes[0]+" 金 "+changes[1]+" 红 "+changes[2]+" 证 "+pass;
-                return new Page("view",r.label(),change+"\n结余 0 G · 紫 0 金 0 红 0 证 0\n"+text,List.of(),issued,0);
+                return new Page("view",r.label(),change+"\n结余 0 G · 紫 0 金 0 红 0 证 0\n"+(taken.isEmpty()?"":"扣除 "+taken+"\n")+text,List.of(),issued,0);
             }
             case "confirm" -> {
                 assert issued.equals(f[1]);
                 confirms++;
                 return Page.note("result","成交 #0 · 核对");
-            }
-            case "deliver" -> {
-                deliveries++;
-                return Page.note("result","已受理交货，请查看行程提示");
             }
             default -> throw new AssertionError(f[0]);
         }
@@ -107,22 +108,23 @@ public final class ShopLinkTest {
         drain();
         assert link.dialog.type().equals("view") && link.dialog.title().startsWith("起装");
         link.dismiss(); drain();
-        assert link.dialog==null && confirms==0 && deliveries==0;
+        assert link.dialog==null && confirms==0;
         assert link.balance==4000 && link.purple==4 && link.gold==3 && link.red==2 && link.permits==1;
-        assert link.iron==88 && link.diamond==10 && link.pendingValue==pending && link.route.contains("出生点");
+        assert link.iron==88 && link.diamond==10 && link.resaleValue==resaleValue && link.route.equals("随地回收 · 冷却 0 秒 · 待入包 2 件");
         assert link.seen.size()==35 && link.levels.size()==7 && link.levels.get("PISTOL")==3 && link.levels.get("RIFLE")==0;
-        assert link.sell.size()==sell.size() && link.trip.size()==trip.size();
+        assert link.sell.size()==sell.size();
+        assert !link.seen.contains(data.loot().items().getFirst().id());
+        assert link.sell.containsKey(data.loot().items().getFirst().id());
         sell.forEach((k,v)->{ assert link.sell.get(k.id()).equals(v); });
-        trip.forEach((k,v)->{ assert link.trip.get(k.id()).equals(v); });
         for (var r:rows) {
-            if (List.of("待撤","图鉴").contains(r.tab())) continue;
+            if (r.tab().equals("图鉴")) continue;
             String key=r.tab().equals("会员")?r.key()+":"+r.quantity():r.key();
             link.quote(r.tab(),key); drain();
             boolean denied=r.info().startsWith("暂停供应") || key.equals("PISTOL:3") || r.tab().equals("扩展");
             assert link.dialog.type().equals(denied?"info":"view") : key+" "+link.dialog;
             link.dismiss();
         }
-        assert confirms==0 && deliveries==0;
+        assert confirms==0;
         for (int test=0;test<4;test++) {
             link.quote("枪械","tacz:ak47");
             advance(); now+=125; link.tick();
@@ -140,10 +142,6 @@ public final class ShopLinkTest {
         link.dismiss(); link.quote("供货",Market.PERMIT); drain();
         link.confirm(); link.confirm(); link.dismiss(); drain();
         assert confirms==1 && link.log.size()==1 && link.dialog.type().equals("result");
-        link.dismiss(); link.deliver(); link.deliver(); drain();
-        assert deliveries==1;
-        now+=6100; link.tick(); drain();
-        assert deliveries==1 && confirms==1;
         link.dismiss(); link.quote("回收","all"); drain(); link.confirm();
         now+=125; link.tick();
         assert body.startsWith("confirm|");
@@ -155,59 +153,71 @@ public final class ShopLinkTest {
     private static Page hello(SupplyPrices prices) {
         return new Page("hello",Long.toString(prices.version()),prices.wire(),List.of(),"",0);
     }
-    private static Page page(long money,long pending,List<String> labels) {
-        return new Page("page",money+" G · 紫 1 金 2 红 3 证 1 待撤 "+pending+" G",
-            "主世界 出生点 · 停留 5 秒 · 铁 0 钻 0",labels,"",1);
+    private static Page page(long value,List<String> labels) {
+        return new Page("page","4000 G · 紫 1 金 2 红 3 证 1 可收 "+value+" G",
+            "随地回收 · 冷却 0 秒 · 待入包 0 件 · 铁 0 钻 0",labels,"",1);
     }
-    private void deliveryPush(){
-        var item=trip.keySet().iterator().next();
-        var label=rows.stream().filter(r->r.tab().equals("待撤") && r.key().equals(item.id())).findFirst().orElseThrow().label();
-        long n=trip.get(item),value=n*item.credits();
-        Page before=page(4000,value,List.of(label)),after=page(4000+value,0,List.of());
-        var done=Page.note("delivery","交货完成 · +"+value+" G");
-        var accepted=Page.note("result","已受理交货，请查看行程提示");
-        for(int order=0;order<3;order++){
+    private void stockChanges() {
+        String key="greytrade:find/recorder";
+        var title="回收 1 件 · "+rows.stream().filter(r->r.tab().equals("图鉴") && r.key().equals(key)).findFirst().orElseThrow().label();
+        String single=title+" ×3",all="整单回收 · 3 件";
+        var full=page(960,List.of(all,single));
+        var reduced=page(640,List.of("整单回收 · 2 件",title+" ×2"));
+        String summary="变动 320 G · 紫 0 金 1 红 0 证 0\n扣除 {"+key+"=1}\n"+key+"\n持有 3";
+        String token=UUID.randomUUID().toString();
+        var quote=new Page("view",single,summary,List.of(),token,0);
+        for (int test=0;test<7;test++) {
             var calls=new ArrayList<String>();
             var client=new ShopLink((tag,body)->{id=tag;calls.add(body);},new ShopLink.Pacer(()->now));
-            client.trip.put(item.id(),n);
-            client.sell.put(item.id(),7L);
-            client.deliver();
-            assert calls.getFirst().startsWith("page|待撤|");
-            client.accept(id,before);
-            now+=125;client.tick();
-            assert calls.getLast().equals("deliver");
-            if(order==0)client.accept(0,done);
-            client.accept(id,accepted);
-            assert client.dialog==null && !client.busy;
-            if(order==1){
-                now+=125;client.quote("供货",Market.PERMIT);
-                var permit=rows.stream().filter(r->r.key().equals(Market.PERMIT)).findFirst().orElseThrow();
-                client.accept(id,page(4000,value,List.of(permit.label())));
+            client.inventory(Map.of(key,3L));
+            client.sell.put(key,3L);
+            boolean whole=test==4 || test==5;
+            client.quote("回收",whole?"all":key);
+            assert calls.getFirst().startsWith("page|回收|");
+            client.accept(id,test==0?reduced:full);
+            if (test!=0) {
                 now+=125;client.tick();
-                assert calls.getLast().equals("view|0");
-                client.accept(0,done);
-                client.accept(id,new Page("view",permit.label(),"变动 -300 G · 紫 0 金 0 红 0 证 1\n"+Market.PERMIT+"\n"+permit.info(),List.of(),UUID.randomUUID().toString(),0));
-                now+=125;client.tick();
-                assert client.dialog.type().equals("view") && calls.size()==4;
-                client.dismiss();
+                assert calls.getLast().startsWith("view|");
+                String bulk="变动 960 G · 紫 0 金 3 红 0 证 0\n扣除 {"+key+"=3}\nall\n回收主背包和快捷栏中的搜获物";
+                client.accept(id,switch(test) {
+                    case 1 -> new Page("view",single,summary.replace("持有 3","持有 2"),List.of(),token,0);
+                    case 2 -> new Page("view",single,summary.replace("320 G","319 G"),List.of(),token,0);
+                    case 4 -> new Page("view",all,bulk.replace(key,"greytrade:find/coin"),List.of(),token,0);
+                    case 5 -> new Page("view",all,bulk,List.of(),token,0);
+                    default -> quote;
+                });
             }
-            if(order==2)client.accept(0,Page.note("delivery","交货中断，货物保留"));
-            now+=125;client.tick();
-            assert calls.getLast().startsWith("page|待撤|");
-            client.accept(id,order==2?before:after);
-            assert client.dialog==null && !client.delivering() && !client.syncing;
-            assert client.balance==(order==2?4000:4000+value);
-            assert client.trip.isEmpty()==(order!=2) && client.sell.equals(Map.of(item.id(),7L));
-            assert client.log.size()==1 && calls.stream().filter("deliver"::equals).count()==1;
-            assert calls.stream().noneMatch(c->c.startsWith("confirm|")||c.startsWith("page|回收|"));
-            int count=calls.size();now+=8000;client.tick();
-            assert calls.size()==count;
+            if (test==3) client.inventory(Map.of(key,2L));
+            if (test<5) {
+                assert client.dialog.type().equals(test==2?"error":"info");
+                client.confirm();
+                now+=125;client.tick();
+                assert calls.stream().noneMatch(s->s.startsWith("confirm|"));
+                if (test==2) continue;
+                assert calls.getLast().equals("page|回收|0|8|0|");
+                client.accept(id,reduced);
+                assert client.sell.equals(Map.of(key,2L)) && client.resaleValue==640;
+            } else {
+                assert client.dialog.type().equals("view");
+                assert client.summary(client.dialog).contains("航空黑匣子 ×"+(whole?3:1));
+                now+=125;client.confirm();client.confirm();
+                assert calls.getLast().equals("confirm|"+token);
+                client.inventory(whole?Map.of():Map.of(key,2L));
+                client.accept(id,Page.note("result","成交 #0 · 背包搜获物"));
+                now+=125;client.tick();
+                assert calls.getLast().equals("page|回收|0|8|0|");
+                client.accept(id,whole?page(0,List.of("整单回收 · 0 件")):reduced);
+                assert client.sell.equals(whole?Map.of():Map.of(key,2L));
+                assert !client.syncing && calls.size()==4 && client.log.size()==1;
+            }
         }
-        var calls=new ArrayList<String>();
-        var changed=new ShopLink((tag,body)->{id=tag;calls.add(body);},new ShopLink.Pacer(()->now));
-        changed.trip.put(item.id(),n+1);
-        changed.deliver();changed.accept(id,before);now+=125;changed.tick();
-        assert changed.trip.get(item.id())==n && changed.dialog.type().equals("info") && calls.size()==1;
+        for (var invalid:List.of(page(959,full.labels()),page(960,List.of(all,title+" ×4")),
+                page(960,List.of(all,title+" ×2",title+" ×1")))) {
+            var client=new ShopLink((tag,body)->id=tag,new ShopLink.Pacer(()->now));
+            client.refresh();
+            client.accept(id,invalid);
+            assert client.dialog.type().equals("error") && client.sell.isEmpty();
+        }
     }
     private void supply() throws Exception {
         var base=SupplyPrices.defaults(data);
@@ -264,7 +274,7 @@ public final class ShopLinkTest {
             now+=125;
             client.quote("枪械",kit,MIXED);
             assert calls.getLast().startsWith("page|枪械|");
-            client.accept(id,new Page("page","500 G · 紫 0 金 0 红 0 证 0 待撤 0 G","主世界 · 铁 30 钻 0",List.of(row.label()),"",1));
+            client.accept(id,new Page("page","500 G · 紫 0 金 0 红 0 证 0 可收 0 G","随地回收 · 冷却 0 秒 · 待入包 0 件 · 铁 30 钻 0",List.of(row.label()),"",1));
             now+=125; client.tick();
             assert calls.getLast().equals("view|0|mixed");
             String text="变动 -251 G · 紫 0 金 0 红 0 证 0\n结余 249 G · 紫 0 金 0 红 0 证 0\n交付 {tacz:ak47=1, tacz:762x39=10}"+
@@ -351,7 +361,7 @@ public final class ShopLinkTest {
         // 右键公开箱不查询自己的待投放清单，也不能使用过期凭据领取。
         calls.clear();
         var guest=new ShopLink((tag,body)->{id=tag;calls.add(body);},new ShopLink.Pacer(()->now));
-        guest.openPublic(opened);guest.refresh();guest.dispatch();guest.accept(0,Page.note("delivery","交货中断"));
+        guest.openPublic(opened);guest.refresh();guest.dispatch();guest.accept(0,Page.note("award","搜获物已入包"));
         assert guest.publicOnly() && guest.inCrate() && guest.crate.size()==2 && calls.isEmpty();
         now+=1000;guest.tick();
         long previous=id;
@@ -394,7 +404,7 @@ public final class ShopLinkTest {
     }
     public static void main(String[] args) throws Exception {
         new ShopLinkTest().check();
-        new ShopLinkTest().deliveryPush();
+        new ShopLinkTest().stockChanges();
         new ShopLinkTest().supply();
         new ShopLinkTest().deliveries();
         System.out.println("三店货单、会员、同步调价、枪械支付、公共空投箱、分批领取及迟到回执检查通过");

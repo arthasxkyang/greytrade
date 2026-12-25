@@ -17,7 +17,7 @@ public final class VersionGate implements IMixinConfigPlugin {
                 "Lootr 版本未验证，停用首开发放");
     }
     public boolean shouldApplyMixin(String target, String mixin) { if (mixin.endsWith(".SidebarMixin")) return LoadingModList.get().getMods().stream().anyMatch(m -> m.getModId().equals("ftblibrary") && m.getVersion().toString().equals("2101.1.37"));
-        return enabled || mixin.endsWith(".PlayerSave") || mixin.endsWith(".DeathMixin"); }
+        return enabled || mixin.endsWith(".PlayerSave"); }
     public String getRefMapperConfig() { return null; }
     public List<String> getMixins() { return null; }
     public void acceptTargets(Set<String> targets, Set<String> others) {}
