@@ -133,6 +133,7 @@ final class Journal {
             case Reserve(Box b, boolean witnessed) -> String.join("\t", witnessed ? "opened" : "reserve", b.dimension(), join(b.ids()), join(b.positions()),
                     b.source().table(), b.source().structure(), "" + b.roll());
             case Confirm(UUID ref) -> "confirm\t" + ref;
+            case FindTransfer t -> String.join("\t", t.grant() ? "grant" : "salvage", t.before(), t.after());
             case Finish(Outcome outcome) -> "finish\t" + outcome.name();
             case Deliver() -> "deliver";
             case Dispatch d -> String.join("\t","dispatch",d.dimension(),""+d.x(),""+d.y(),""+d.z(),
@@ -164,6 +165,7 @@ final class Journal {
                     Arrays.stream(f[6].split(",")).map(Long::valueOf).collect(Collectors.toSet()),
                     new Source(f[7], f[8]), Integer.parseInt(f[9])), f[3].equals("opened"));
             case "confirm" -> new Confirm(UUID.fromString(f[4]));
+            case "grant", "salvage" -> new FindTransfer(f[3].equals("grant"),f[4],f[5]);
             case "finish" -> new Finish(Outcome.valueOf(f[4]));
             case "deliver" -> new Deliver();
             case "dispatch" -> new Dispatch(f[4],Integer.parseInt(f[5]),Integer.parseInt(f[6]),Integer.parseInt(f[7]),

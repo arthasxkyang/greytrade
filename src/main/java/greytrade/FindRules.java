@@ -15,7 +15,7 @@ import java.util.UUID;
 
 /**
  * 每次只读一个玩家和当前逻辑容器的一个首开键。服务端按世界分账，负责双箱归并、
- * 拆放防重、开箱资格、结构定位、随机数、撤离条件与玩家身份。首开键和货单同事务写入。
+ * 拆放防重、开箱资格、结构定位、随机数与玩家身份。首开预记确认后才可发放实物。
  * 回收增量与货单、钱包版本、请求回执同事务提交，重试用原回执，禁止重复加款。
  */
 public final class FindRules {
@@ -186,7 +186,7 @@ public final class FindRules {
         public Claim { Objects.requireNonNull(key); }
     }
 
-    /** 待撤和可回收两组货单均绑定玩家。图鉴以 ID 点亮，回收按 ID 和发放版本区分。 */
+    /** 兼容旧账本的两组存货。实物版只用它们记录尚未放入背包的奖励。 */
     public record Pouch(UUID owner, long revision, Map<Find, Long> pending, Map<Find, Long> settled,
                         Set<String> discovered) {
         public Pouch {
@@ -209,6 +209,25 @@ public final class FindRules {
         }
         public static Pouch empty(UUID owner) {
             return new Pouch(owner, 0, Map.of(), Map.of(), Set.of());
+        }
+        Map<Find,Long> waiting() {
+            return add(pending, settled);
+        }
+        Pouch granted(Map<Find,Long> moved) {
+            var recent = new HashMap<>(pending);
+            var legacy = new HashMap<>(settled);
+            moved.forEach((item, count) -> {
+                long left = count;
+                for (var stock : List.of(recent, legacy)) {
+                    long available = stock.getOrDefault(item, 0L);
+                    long take = Math.min(left, available);
+                    if (take == available) stock.remove(item);
+                    else stock.put(item, available - take);
+                    left -= take;
+                }
+                require(count > 0 && left == 0, "待发搜获物不足");
+            });
+            return new Pouch(owner, Math.incrementExact(revision), recent, legacy, discovered);
         }
         private void checkOwner(UUID actor) {
             require(owner.equals(actor), "玩家不匹配");
@@ -261,7 +280,7 @@ public final class FindRules {
         return payout(next, p.pending);
     }
 
-    private static Redemption payout(Pouch next, Map<Find,Long> stock) {
+    static Redemption payout(Pouch next, Map<Find,Long> stock) {
         long delta = 0;
         Memory memory = Memory.ZERO;
         for (var entry : stock.entrySet()) {

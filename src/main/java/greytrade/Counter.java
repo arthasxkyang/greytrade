@@ -83,14 +83,17 @@ final class Counter {
         return Map.copyOf(map);
     }
     static List<Row> list(BundledCatalog data, Map<String,String[]> names, WorldLedger.State state) {
+        return list(data,names,state,Map.of());
+    }
+    static List<Row> list(BundledCatalog data, Map<String,String[]> names, WorldLedger.State state,
+                          Map<FindRules.Find,Long> carried) {
         var result=new ArrayList<Row>();
         var pouch=state.pouch();
-        result.add(new Row("回收","all",1,"整单回收 · "+pouch.settled().values().stream().mapToLong(Long::longValue).sum()+" 件","按获得时原价核销",0,""));
+        result.add(new Row("回收","all",1,"整单回收 · "+carried.values().stream().mapToLong(Long::longValue).sum()+" 件","回收主背包和快捷栏中的搜获物",0,""));
         for (var f : data.loot().items()) {
             var n=names.get(f.id());
             var title=f.color()+" · "+n[1]+" · "+f.credits()+" G";
-            if (pouch.settled().containsKey(f)) result.add(new Row("回收",f.id(),1,"回收 1 件 · "+title,"持有 "+pouch.settled().get(f),0,""));
-            if (pouch.pending().containsKey(f)) result.add(new Row("待撤",f.id(),1,title+" ×"+pouch.pending().get(f),n[2],0,""));
+            if (carried.containsKey(f)) result.add(new Row("回收",f.id(),1,"回收 1 件 · "+title+" ×"+carried.get(f),"持有 "+carried.get(f),0,""));
             boolean known=pouch.discovered().contains(f.id());
             result.add(new Row("图鉴",f.id(),1,known?title:"未发现 · "+f.color(),known?n[2]:"探索更多箱桶",0,""));
         }

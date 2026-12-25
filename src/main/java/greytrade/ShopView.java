@@ -19,7 +19,6 @@ final class ShopView {
     static final class State {
         final int shop;
         int tab,sort,scroll;
-        boolean old;
         String category="全部",query="",fit="",selected="",pin="";
         boolean favorites,afford,kit;
         Payment payment=Payment.MIXED;
@@ -33,7 +32,6 @@ final class ShopView {
     State s;
     List<Item> items=List.of();
     Item selected;
-    int tripSize;
     record Cargo(long count,long credits,long purple,long gold,long red,int kinds) {
         static Cargo total(Map<String,Long> list){
             long count=0,sum=0,purple=0,gold=0,red=0;
@@ -45,10 +43,10 @@ final class ShopView {
             return new Cargo(count,sum,purple,gold,red,list.size());
         }
     }
-    Cargo trip,old;
+    Cargo stock;
     boolean cargo(){return s.section().equals("回收");}
-    int index(){return cargo()&&s.old?items.lastIndexOf(selected):items.indexOf(selected);}
-    boolean hidden(){return s.old?items.size()-tripSize<old.kinds():tripSize<trip.kinds();}
+    int index(){return items.indexOf(selected);}
+    boolean hidden(){return cargo()&&items.size()<stock.kinds();}
     int revision=-1;
 
     ShopView(ShopLink link,int shop) {
@@ -146,7 +144,7 @@ final class ShopView {
     }
     private boolean matches(Item i) {
         boolean wanted=switch(s.section()){
-            case "回收" -> account.sell.getOrDefault(i.id(),0L)>0||account.trip.getOrDefault(i.id(),0L)>0;
+            case "回收" -> account.sell.getOrDefault(i.id(),0L)>0;
             default -> i.tab().equals(s.section());
         };
         if(!wanted || (s.favorites&&!stars.contains(i.id())) || (s.afford&&!possible(i)))return false;
@@ -159,9 +157,7 @@ final class ShopView {
         return search(i,s.query);
     }
     String cargoLabel(int index){
-        boolean prior=index>=tripSize;
-        String prefix=trip.count()>0&&old.count()>0?(prior?"可收 ":"待交 "):"";
-        return prefix+"×"+(prior?account.sell:account.trip).get(items.get(index).id());
+        return "×"+account.sell.get(items.get(index).id());
     }
     void filter(){s.scroll=0;update();}
     void clearCargoFilters(){s.query="";s.category="全部";s.favorites=false;filter();}
@@ -174,26 +170,11 @@ final class ShopView {
             default->Comparator.comparingInt(i->{int n=FIRST.indexOf(i.id());return n<0?500:n;});
         };
         items=account.catalog.shelf.stream().filter(this::matches).sorted(sort).toList();
-        if(cargo()){
-            trip=Cargo.total(account.trip);old=Cargo.total(account.sell);
-            var groups=new ArrayList<Item>();
-            for(var i:items)if(account.trip.getOrDefault(i.id(),0L)>0)groups.add(i);
-            tripSize=groups.size();
-            for(var i:items)if(account.sell.getOrDefault(i.id(),0L)>0)groups.add(i);
-            items=List.copyOf(groups);
-            if(!items.isEmpty()){
-                var wanted=get(s.selected);
-                int target=wanted==null?-1:s.old?items.lastIndexOf(wanted):items.indexOf(wanted);
-                if(target<0)target=s.old&&items.size()>tripSize?tripSize:0;
-                choose(target);
-            }else selected=null;
-            return;
-        }
+        if(cargo())stock=Cargo.total(account.sell);
         selected=items.stream().filter(i->i.id().equals(s.selected)).findFirst().orElse(items.isEmpty()?null:items.getFirst());
         if(selected!=null)s.selected=selected.id();
     }
     void choose(int index){
-        s.old=cargo()&&index>=tripSize;
         choose(items.get(index));
     }
     void choose(Item i){s.selected=i.id();selected=i;}
