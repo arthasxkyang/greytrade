@@ -42,6 +42,7 @@ public final class GreyTrade {
         try {
             var catalog = BundledCatalog.load();
             FindItems.register(bus, catalog.loot());
+            FindSounds.register(bus);
             Trips.listen();
             Channel.register(bus);
             NeoForge.EVENT_BUS.addListener((ServerStartingEvent event) -> {

@@ -163,6 +163,23 @@ def find_texture(rows):
     return png16(pixel)
 
 
+def find_sounds(files, zh, en):
+    sounds = {}
+    for grade, color in zip(("gray", "green", "blue", "purple", "gold", "red"), "灰绿蓝紫金红"):
+        for phase in ("search", "reveal"):
+            key = f"{phase}_{grade}"
+            subtitle = "subtitles.greytrade." + ("search" if phase == "search" else key)
+            zh[subtitle] = "翻找物品" if phase == "search" else f"发现{color}色搜获物"
+            en[subtitle] = "Searching" if phase == "search" else f"{grade.title()} find discovered"
+            sounds[key] = {"subtitle": subtitle, "sounds": ["greytrade:" + key]}
+            path = f"assets/greytrade/sounds/{key}.ogg"
+            data = (RES / path).read_bytes()
+            if data[:4] != b"OggS" or data[28:40] != b"\x01vorbis\x00\x00\x00\x00\x01":
+                raise ValueError("搜获音效须为单声道 Ogg Vorbis " + path)
+            files[path] = data
+    files["assets/greytrade/sounds.json"] = json.dumps(sounds).encode()
+
+
 def find_assets(model, files, zh):
     en = {"tooltip.greytrade.find": "%s find · Sell for %s G each",
           "tooltip.greytrade.memory": "+1 %s Memory per item"}
@@ -185,6 +202,7 @@ def find_assets(model, files, zh):
             "parent": "minecraft:item/generated", "textures": {"layer0": "greytrade:item/find/" + key}}).encode()
     if names:
         raise ValueError("缺少搜获物贴图 " + min(names))
+    find_sounds(files, zh, en)
     files["assets/greytrade/lang/en_us.json"] = json.dumps(en).encode()
 
 

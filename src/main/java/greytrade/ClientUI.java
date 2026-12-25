@@ -7,7 +7,6 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
-import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.registration.NetworkRegistry;
 
@@ -15,22 +14,22 @@ import net.neoforged.neoforge.network.registration.NetworkRegistry;
 public final class ClientUI {
     private static ClientPacketListener active;
     private static ShopCatalog catalog;
-    private static String award="";
-    private static long until;
     static boolean connected() { return catalog!=null && active!=null && active==Minecraft.getInstance().getConnection(); }
     static ShopCatalog catalog() { return catalog; }
     @SubscribeEvent
     public static void leave(ClientPlayerNetworkEvent.LoggingOut e) {
         active=null;
         catalog=null;
-        award="";
+        ClientReveal.reset();
+        Channel.discovery=signal->{};
         Channel.receive=(id,page)->{};
     }
     @SubscribeEvent
     public static void login(ClientPlayerNetworkEvent.LoggingIn e) {
         active=null;
         catalog=null;
-        award="";
+        ClientReveal.reset();
+        Channel.discovery=signal->{};
         Channel.receive=(id,page)->{};
         var mc=Minecraft.getInstance();
         var link=mc.getConnection();
@@ -53,21 +52,11 @@ public final class ClientUI {
                 if (mc.screen==null && mc.level!=null && mc.player!=null && mc.player.isAlive())
                     mc.setScreen(new ShopScreen(page));
             }
-            else if (connected() && page.type().equals("award")) {
-                award=page.text();
-                until=System.currentTimeMillis()+8000;
-            } else if (connected() && mc.screen instanceof ShopScreen shop) shop.accept(id,page);
+            else if (connected() && mc.screen instanceof ShopScreen shop) shop.accept(id,page);
         };
-        PacketDistributor.sendToServer(new Channel.Ask(0,"hello|11"));
-    }
-    @SubscribeEvent
-    public static void overlay(ScreenEvent.Render.Post e) {
-        if (!connected() || award.isEmpty() || System.currentTimeMillis()>until ||
-                !(e.getScreen() instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>)) return;
-        var font=Minecraft.getInstance().font;
-        int x=(e.getScreen().width-font.width(award))/2;
-        int y=e.getScreen().height-14;
-        e.getGuiGraphics().fill(x-4,y-2,x+font.width(award)+4,y+11,0xef132126);
-        e.getGuiGraphics().drawString(font,Component.literal(award),x,y,0xffe6a3);
+        Channel.discovery=signal->{
+            if (connected() && link==mc.getConnection()) ClientReveal.accept(mc,signal,catalog);
+        };
+        PacketDistributor.sendToServer(new Channel.Ask(0,"hello|12"));
     }
 }

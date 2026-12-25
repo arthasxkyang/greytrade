@@ -3,7 +3,9 @@ package greytrade;
 import java.util.*;
 import java.util.function.BiConsumer;
 import com.google.gson.Gson;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.codec.StreamCodec;
@@ -28,6 +30,20 @@ final class Channel {
         static final StreamCodec<FriendlyByteBuf,Reply> CODEC=StreamCodec.of((b,v)->b.writeLong(v.id).writeUtf(v.body,131072),b->new Reply(b.readLong(),b.readUtf(131072)));
         public Type<Reply> type() { return TYPE; }
     }
+    record Discovery(Reveal signal) implements CustomPacketPayload {
+        static final Type<Discovery> TYPE=new Type<>(ResourceLocation.fromNamespaceAndPath("greytrade","discovery"));
+        static final StreamCodec<FriendlyByteBuf,Discovery> CODEC=StreamCodec.of((buf,msg)->{
+            Reveal r=msg.signal();
+            buf.writeUUID(r.request());
+            buf.writeVarInt(r.menuId());
+            buf.writeVarInt(r.tier());
+            buf.writeEnum(r.status());
+            buf.writeUtf(r.itemId(),96);
+        },buf->new Discovery(new Reveal(buf.readUUID(),buf.readVarInt(),buf.readVarInt(),
+                buf.readEnum(Reveal.Status.class),buf.readUtf(96))));
+        public Type<Discovery> type() { return TYPE; }
+    }
+    static java.util.function.Consumer<Reveal> discovery=signal->{};
     static final Gson JSON=new com.google.gson.GsonBuilder().disableHtmlEscaping().create();
     static BiConsumer<Long,Page> receive=(id,page)->{};
     private static final Map<Object,Counter> sessions=new IdentityHashMap<>();
@@ -36,7 +52,8 @@ final class Channel {
     static void register(net.neoforged.bus.api.IEventBus bus) throws java.io.IOException {
         names=descriptions();
         bus.addListener((RegisterPayloadHandlersEvent event)->{
-            var r=event.registrar("11");
+            var r=event.registrar("12");
+            r.playToClient(Discovery.TYPE,Discovery.CODEC,(msg,ctx)->discovery.accept(msg.signal()));
             r.playToServer(Ask.TYPE,Ask.CODEC,(msg,ctx)->{
                 var p=(ServerPlayer)ctx.player();
                 if (!net.neoforged.neoforge.network.registration.NetworkRegistry.hasChannel(p.connection,Reply.TYPE.id()) || !Trips.online(p) || Trips.book==null || !p.connection.isAcceptingMessages()) return;
@@ -77,18 +94,42 @@ final class Channel {
         }
         PacketDistributor.sendToPlayer(p,new Reply(0,JSON.toJson(page)));
     }
-    static void award(ServerPlayer p,FindRules.Find item,boolean waiting) {
+    static void search(ServerPlayer p,UUID request,int menuId,FindRules.Find item) {
         var c=sessions.get(p.connection);
-        String status=!waiting ? "已放入背包" : Checkout.grantBlocked(Trips.book,p.getUUID())
-                ? "待入包，请重登核对" : "待入包，腾出空间后自动补发";
-        String message=names.get(item.id())[1]+" · "+item.color()+" · "+item.credits()+" G · "+status;
-        if (c!=null && c.ready) PacketDistributor.sendToPlayer(p,new Reply(0,JSON.toJson(Page.note("award",message))));
-        if (waiting || c==null || !c.ready) Trips.tell(p,message);
+        if (c!=null && c.ready) {
+            var start=new Reveal(request,menuId,Reveal.tier(item.color()),Reveal.Status.SEARCHING,"");
+            PacketDistributor.sendToPlayer(p,new Discovery(start));
+        }
+    }
+
+    static void award(ServerPlayer p,UUID request,int menuId,FindRules.Find item,boolean waiting,BlockPos pos) {
+        var c=sessions.get(p.connection);
+        var status=!waiting ? Reveal.Status.STORED : Checkout.grantBlocked(Trips.book,p.getUUID())
+                ? Reveal.Status.CHECK : Reveal.Status.WAITING;
+        if (c!=null && c.ready) {
+            var result=new Reveal(request,menuId,Reveal.tier(item.color()),status,item.id());
+            PacketDistributor.sendToPlayer(p,new Discovery(result));
+        }
+        if (waiting || c==null || !c.ready) {
+            String hint=switch (status) {
+                case WAITING -> "待入包，腾出空间并关箱后自动补发";
+                case CHECK -> "待入包，请重登核对";
+                default -> status.label;
+            };
+            Trips.tell(p,names.get(item.id())[1]+" · "+item.color()+"色 · 回收价 "+item.credits()+" G · "+hint);
+        }
+        broadcastRed(p,pos,item);
+    }
+
+    // 开箱者按本人的揭晓回执播放，其他玩家只听到从原箱位置传来的红色揭晓声。
+    static void broadcastRed(ServerPlayer opener,BlockPos pos,FindRules.Find item) {
+        if (item.color().equals("红"))
+            opener.serverLevel().playSound(opener,pos,FindSounds.get(Reveal.tier("红"),true),SoundSource.PLAYERS,0.82f,1.0f);
     }
     static Page handle(Counter c,ServerPlayer p,String body,long now) {
         var prices=Trips.book.prices;
         var data=prices.data();
-        if (body.equals("hello|11") && !c.ready) {
+        if (body.equals("hello|12") && !c.ready) {
             c.ready=true;
             return new Page("hello",Long.toString(prices.version()),prices.wire(),List.of(),"",0);
         }
