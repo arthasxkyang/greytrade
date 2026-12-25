@@ -2,7 +2,7 @@
 
 为《你好，新蒸程！》打造的 Minecraft 模组。开箱时有机会找到 36 种搜获物中的一件，脱战后就地回收换取 G 和记忆。你可以在格雷商行补给物资，也可以向北方兵器和泰克改枪店下单，呼叫降落伞空投。
 
-**[下载预发布版 JAR · 0.6.0-preview.2](https://github.com/arthasxkyang/greytrade/releases/download/v0.6.0-preview.2/greytrade-0.6.0-preview.2.jar)**　·　[版本说明](https://github.com/arthasxkyang/greytrade/releases/tag/v0.6.0-preview.2)　·　[SHA-256 校验文件](https://github.com/arthasxkyang/greytrade/releases/download/v0.6.0-preview.2/greytrade-0.6.0-preview.2.jar.sha256)
+**[下载预发布版 JAR · 0.6.0-preview.2](https://github.com/arthasxkyang/greytrade/releases/download/v0.6.0-preview.2/greytrade-0.6.0-preview.2.jar)**　·　[AGPLv3](LICENSE)　·　[版本说明](https://github.com/arthasxkyang/greytrade/releases/tag/v0.6.0-preview.2)　·　[SHA-256 校验文件](https://github.com/arthasxkyang/greytrade/releases/download/v0.6.0-preview.2/greytrade-0.6.0-preview.2.jar.sha256)
 
 Minecraft **1.21.1**　·　NeoForge **21.1.264**　·　需要 **Lootr**　·　客户端与服务端同步安装（协议 v12）
 
@@ -90,6 +90,10 @@ Minecraft **1.21.1**　·　NeoForge **21.1.264**　·　需要 **Lootr**　·�
 - 落地时伞面和伞绳立即消失。任何玩家都能靠近并右键开箱，买家也可从商店查看。实际领取沿用交易条件，需在 4 格内且视线无遮挡，处于生存模式、已脱战、关闭其他容器并清空鼠标持物。物品进入领取者的背包，装不下的留在箱中，其他人仍可取走。所有人共用同一份库存。
 - 领空立即移除货箱。落地 6,000 游戏刻后（正常服速下 5 分钟）自动清理，将未领取的物品并回购买者的待投放清单。已领取的物品不退，不返还 G 或材料。关服期间计时暂停，重启按世界游戏时间继续。领取中断时先保留待核部分，待领取者重登核对，避免重复发货。
 - 展示只发送给落点附近 96 格内的玩家。落地后停止动画，仅在区块已加载且有人靠近时创建一个临时右键交互区。无人时撤去展示和交互区，有人回来且未过期时再恢复。货箱不修改地形，不写入区块存档，不强制加载区块。途中区块卸载后，重新加载时补查已经经过的高度范围。若一直未加载，按飞抵世界底部后再等 6,000 刻退回。世界账本记录实际落点、原购买者、实际领取者和退回数量。升级前已经发出的空投仍按原定时长结算。
+
+## 开源协议
+
+归航贸易采用 [GNU Affero 通用公共许可证第 3 版（AGPL-3.0-only）](LICENSE)。三店预览使用的 GNU Unifont 字体子集遵循 [SIL Open Font License 1.1](docs/shops/font/OFL.txt)。
 
 ## 开发与验证
 
