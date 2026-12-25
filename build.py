@@ -123,6 +123,7 @@ def resources():
                              q.get("type", ""), q.get("tier", ""), q.get("ammo", "")])
     files = {
         "greytrade.mixins.json": (ROOT / "src/main/resources/greytrade.mixins.json").read_text("utf8").encode("utf8"),
+        "META-INF/LICENSE": (ROOT / "LICENSE").read_text("utf8").encode("utf8"),
         "META-INF/MANIFEST.MF": b"Manifest-Version: 1.0\r\nFMLModType: MOD\r\n\r\n",
         "META-INF/neoforge.mods.toml": MODS.read_text("utf8").encode("utf8"),
         "greytrade/catalog/tech.tsv": (ROOT / "src/main/resources/tech.tsv").read_text("utf8").encode("utf8"),
