@@ -1050,8 +1050,9 @@ public class Probe {
         place(level, pos, "chest", dungeon);
         click(a, pos);
         String[] tables = {"philipsruins:chest/ancient_ruins_loot", "nova_structures:chests/dungeon_2",
-                "dungeons_arise:chests/bathhouse/bathhouse_barrels", dungeon, "philipsruins:chest/ancient_ruins",
-                "minecraft:chests/spawn_bonus_chest", "minecraft:chests/end_city_treasure"};
+                "dungeons_arise:chests/bathhouse/bathhouse_barrels",
+                "integrated_villages:chests/pirate_village/pirate_village", "philipsruins:chest/ancient_ruins",
+                "openingprobe:unknown", "openingprobe:other"};
         for (int i = 0; i < tables.length; i++) {
             var next = pos.east(3 * (i + 1));
             place(level, next, i == 2 ? "barrel" : i == 3 ? "trapped_chest" : "chest", tables[i]);

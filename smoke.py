@@ -43,7 +43,7 @@ def verify(stage, java, jar, args, evidence):
                 send("greytrade ledger")
                 wait_for(f"账本 {world_id}，账户 2，订单 5，待核 1", 15)
                 send("greytrade status")
-                wait_for("搜获物 36，房间 125，供货 48，会员 21，枪械 78，弹药 24，扩展 9，配件 126", 15)
+                wait_for("搜获物 36，房间 869，供货 48，会员 21，枪械 78，弹药 24，扩展 9，配件 126", 15)
                 for path, label in [("extract", "撤离"), ("death", "阵亡")]:
                     send("greytrade preview " + path)
                     wait_for(label + "试算 | 三色货单 1136 G，外部记忆紫 1、金 1、红 1。未写入账户。", 15)

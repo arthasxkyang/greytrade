@@ -17,7 +17,7 @@ def compare(stage, java, cp, jar, server, *, equipment=False, north_only=False, 
     shutil.copyfile(stage / "lootr.jar", mods / "lootr.jar")
     subprocess.run([*javac_args(), "-cp", cp, "-d", "probe",
                     ROOT / "src/probe/Probe.java", ROOT / "src/probe/TechProbe.java"], cwd=stage, check=True)
-    fixtures = {"data/nova_structures/item_modifier/loot_modifier.json",
+    fixtures = {"data/integrated_villages/loot_table/chests/pirate_village/pirate_village.json","data/nova_structures/item_modifier/loot_modifier.json",
                 "data/nova_structures/loot_table/chests/dungeon_2.json",
                 "data/philipsruins/loot_table/chest/ancient_ruins_loot.json",
                 "data/dungeons_arise/loot_table/chests/bathhouse/bathhouse_barrels.json"}
@@ -28,12 +28,22 @@ def compare(stage, java, cp, jar, server, *, equipment=False, north_only=False, 
             probe.write(p, p.relative_to(stage / "probe"))
         for name in original.namelist():
             if "/mods/" in name and name.endswith(".jar") and any(
-                    key in name.lower() for key in ("philips-ruins", "taverns-v4", "arise-1")):
+                    key in name.lower() for key in ("philips-ruins", "taverns-v4", "arise-1", "integrated_villages-")):
                 with ZipFile(io.BytesIO(archive_data(original, name))) as z:
                     for path in fixtures.intersection(z.namelist()):
-                        probe.writestr(path, z.read(path))
+                        content = z.read(path)
+                        if path.startswith("data/integrated_villages/"):
+                            # Small Lootr fixture lacks Create and Supplementaries.
+                            for item, vanilla in [(b"create:copper_nugget", b"minecraft:iron_nugget"),
+                                                  (b"supplementaries:candle_holder_black", b"minecraft:black_candle"),
+                                                  (b"supplementaries:rope", b"minecraft:string"),
+                                                  (b"supplementaries:goblet", b"minecraft:glass_bottle")]:
+                                content = content.replace(item, vanilla)
+                        probe.writestr(path, content)
                         fixtures.remove(path)
         require(not fixtures, str(fixtures))
+        for name in ("unknown", "other"):
+            probe.writestr(f"data/openingprobe/loot_table/{name}.json", '{"type":"minecraft:chest","pools":[]}')
         probe.writestr("data/philipsruins/loot_table/chest/ancient_ruins.json", json.dumps({
             "type": "minecraft:chest", "pools": [{"rolls": 27, "entries": [
                 {"type": "minecraft:item", "name": "minecraft:stone"}]}]}))
