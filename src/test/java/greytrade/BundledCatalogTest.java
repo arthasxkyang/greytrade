@@ -23,7 +23,27 @@ public final class BundledCatalogTest {
         var data = BundledCatalog.load();
         assert TradeRules.VERSION.equals("0.4") && FindRules.LOOT_VERSION.equals("0.2");
         assert data.loot().items().stream().allMatch(item -> item.version().equals(TradeRules.VERSION));
-        assert data.loot().rules().size() == 125 && data.loot().items().size() == 36;
+        assert data.loot().rules().size() == 869 && data.loot().items().size() == 36;
+        var owner = new java.util.UUID(1, 2);
+        var pouch = FindRules.Pouch.empty(owner);
+        int pirates = 0;
+        for (var line : BundledCatalog.rows("loot_aliases.tsv").stream().skip(1).toList()) {
+            String[] pair = line.split("\t");
+            var first = data.loot().select(pair[0], java.util.List.of()).orElseThrow();
+            assert first == data.loot().select(pair[1], java.util.List.of()).orElseThrow();
+            var key = new FindRules.Key(FindRules.DIMENSION, java.util.UUID.nameUUIDFromBytes(
+                    pair[0].getBytes(java.nio.charset.StandardCharsets.UTF_8)), owner);
+            var blank = new FindRules.Claim(key, false);
+            var opened = data.loot().open(pouch, blank, true, pair[0], java.util.List.of(), 999999);
+            assert opened.received().orElseThrow() == first.draw(999999);
+            assert data.loot().open(opened.next(), opened.claim(), true, pair[0], java.util.List.of(), 0)
+                    .received().isEmpty();
+            assert data.loot().open(pouch, blank, false, pair[0], java.util.List.of(), 0).received().isEmpty();
+            if (pair[0].startsWith("integrated_villages:chests/pirate_village/")) pirates++;
+        }
+        assert pirates == 13;
+        reject("loot_aliases.tsv", "\tminecraft:chests/simple_dungeon", "\ttest:unknown");
+        reject("loot_aliases.tsv", "minecraft:chests/spawn_bonus_chest", "minecraft:chests/simple_dungeon");
         assert data.membership().size() == 21 && data.quotes().size() == 159;
         assert data.attachments().size() == 126;
         assert data.samples().size()==102;

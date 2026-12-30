@@ -126,6 +126,7 @@ def resources():
         "META-INF/LICENSE": (ROOT / "LICENSE").read_text("utf8").encode("utf8"),
         "META-INF/MANIFEST.MF": b"Manifest-Version: 1.0\r\nFMLModType: MOD\r\n\r\n",
         "META-INF/neoforge.mods.toml": MODS.read_text("utf8").encode("utf8"),
+        "greytrade/catalog/loot_aliases.tsv": (ROOT / "src/main/resources/loot_aliases.tsv").read_bytes(),
         "greytrade/catalog/tech.tsv": (ROOT / "src/main/resources/tech.tsv").read_text("utf8").encode("utf8"),
         "greytrade/catalog/north.tsv": (ROOT / "src/main/resources/north.tsv").read_text("utf8").encode("utf8"),
         "greytrade/catalog/supply.tsv": (ROOT / "src/main/resources/supply.tsv").read_text("utf8").encode("utf8"),
