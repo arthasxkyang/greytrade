@@ -41,7 +41,8 @@ record BundledCatalog(FindRules.Catalog loot, Map<Level, Cost> membership,
     }
 
     static BundledCatalog load(Resource files) throws IOException {
-        var loot = new FindRules.Catalog(files.rows("finds.tsv"), files.rows("rolls.tsv"));
+        var loot = new FindRules.Catalog(files.rows("finds.tsv"), files.rows("rolls.tsv"), files.rows("loot_aliases.tsv"));
+        require(loot.rules().size() == 869, "缺少箱表映射");
         var costs = TradeRules.parseCosts(files.rows("membership.tsv"));
         var parts = TradeRules.parseAttachments(files.rows("attachments.tsv"));
         require(parts.size() == 126, "配件数量");

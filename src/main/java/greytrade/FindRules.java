@@ -115,6 +115,10 @@ public final class FindRules {
         }
 
         Catalog(List<String> finds, List<String> rolls) {
+            this(finds, rolls, List.of());
+        }
+
+        Catalog(List<String> finds, List<String> rolls, List<String> aliases) {
             require(finds.size() == ITEMS + 1 && finds.getFirst().equals("id\tprice\tcolor"), "搜获物表头或数量不符");
             var list = new ArrayList<Find>();
             var ids = new HashSet<String>();
@@ -138,6 +142,17 @@ public final class FindRules {
             require(defaults == 119, "默认表数量不符");
             for (Source key : profiles.keySet()) {
                 require(profiles.containsKey(new Source(key.table, "")), "结构例外缺少默认表");
+            }
+            if (!aliases.isEmpty()) {
+                require(aliases.size() == 745 && aliases.getFirst().equals("table\tprofile"), "箱表映射数量或表头错误");
+                var originals = Map.copyOf(profiles);
+                for (String row : aliases.subList(1, aliases.size())) {
+                    String[] fields = row.split("\t", -1);
+                    require(fields.length == 2, "箱表映射格式错误");
+                    var profile = originals.get(new Source(fields[1], ""));
+                    require(profile != null, "箱表引用了未知权重");
+                    require(profiles.putIfAbsent(new Source(fields[0], ""), profile) == null, "箱表重复");
+                }
             }
             rules = Map.copyOf(profiles);
         }
